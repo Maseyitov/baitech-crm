@@ -18,22 +18,20 @@ import { DictionaryTab } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
 import {
   blockerConfig,
-  designConfig,
-  inputConfig,
-  mobConfig,
-  stageConfig,
-  stateConfig,
-  taskConfig,
-} from "./configs";
-import {
   commentConfig,
+  designConfig,
   documentConfig,
+  inputConfig,
   materialUseConfig,
+  mobConfig,
   projectEventConfig,
   ptoConfig,
   remarkConfig,
+  stageConfig,
+  stateConfig,
   systemProgressConfig,
-} from "./records";
+  taskConfig,
+} from "@/widgets/site-work";
 import { siteWorkTabs } from "./tabs";
 
 export const SiteWorkPage = () => (

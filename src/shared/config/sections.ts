@@ -31,7 +31,7 @@ export const navGroups: { title: string; items: Section[] }[] = [
     title: "Главное",
     items: [
       { path: "/dashboard", title: "Сводки", icon: LayoutDashboard },
-      { path: "/projects", title: "Объекты", icon: Building2 },
+      { path: "/projects", title: "Объекты", icon: Building2, perm: "projects.view" },
       { path: "/chats", title: "Чаты", icon: MessagesSquare },
     ],
   },

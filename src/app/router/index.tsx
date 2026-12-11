@@ -69,10 +69,12 @@ import {
   SystemsTab,
   TasksTab,
 } from "@/pages/site-work";
+import { ProjectPage, ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
 const pages: Record<string, React.ReactNode> = {
+  "/projects": <ProjectsPage />,
   "/dashboard": <DashboardPage />,
   "/chats": <ChatsPage />,
   "/employees": <EmployeesPage />,
@@ -217,12 +219,7 @@ export const router = createBrowserRouter([
           },
           { path: "/employees/:id", handle: { title: "Сотрудник" }, element: <EmployeePage /> },
           { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
-          // Карточки из глобального поиска; экраны появятся с подключением разделов.
-          {
-            path: "/projects/:id",
-            handle: { title: "Объект" },
-            element: <SectionPage title="Объект" />,
-          },
+          { path: "/projects/:id", handle: { title: "Объект" }, element: <ProjectPage /> },
           { path: "/catalog/:id", handle: { title: "Товар" }, element: <ProductPage /> },
           { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
         ],

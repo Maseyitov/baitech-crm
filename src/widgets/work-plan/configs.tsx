@@ -11,7 +11,7 @@ import {
   type PlanItem,
   type TrialCheck,
 } from "@/entities/plan";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import { Badge, DateText, DueDate, Money, StatusBadge, Text } from "@/shared/ui";
 import type { DictionaryConfig } from "@/widgets/dictionary";
 import { labelOf } from "@/entities/meta";
@@ -103,11 +103,10 @@ export const planItemConfig: DictionaryConfig<PlanItem> = {
     },
     {
       name: "project",
-      label: "Объект №",
-      type: "ref",
+      label: "Объект",
+      type: "lookup",
+      useOptions: useProjectOptions,
       required: true,
-      placeholder: "5",
-      hint: "Выбор из списка появится с подключением раздела «Объекты».",
     },
     {
       name: "target",

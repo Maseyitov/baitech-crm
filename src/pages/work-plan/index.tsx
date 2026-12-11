@@ -1,7 +1,7 @@
 import { planEventQueries, planItemQueries, trialCheckQueries } from "@/entities/plan";
 import { DictionaryTab } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
-import { checkConfig, eventConfig, planItemConfig } from "./configs";
+import { checkConfig, eventConfig, planItemConfig } from "@/widgets/work-plan";
 import { workPlanTabs } from "./tabs";
 
 export const WorkPlanPage = () => (

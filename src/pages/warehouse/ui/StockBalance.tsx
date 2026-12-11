@@ -1,3 +1,4 @@
+import { ProjectFilter } from "@/widgets/dictionary";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { usePermission } from "@/entities/session";
@@ -10,7 +11,6 @@ import {
   Badge,
   DataTable,
   Empty,
-  Input,
   SearchInput,
   Select,
   Toolbar,
@@ -121,14 +121,7 @@ export function StockBalanceTab() {
             ))}
           </Select>
         )}
-        <Input
-          className="w-32"
-          inputMode="numeric"
-          placeholder="Объект №"
-          aria-label="Номер объекта"
-          value={list.values.project}
-          onChange={(e) => list.set({ project: e.target.value.replace(/\D/g, "") })}
-        />
+        <ProjectFilter value={list.values.project} onChange={(v) => list.set({ project: v })} />
       </Toolbar>
       {isError ? (
         <Alert>{getErrorMessage(error)}</Alert>

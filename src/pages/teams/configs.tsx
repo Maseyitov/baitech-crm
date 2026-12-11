@@ -15,7 +15,7 @@ import {
 } from "@/entities/crew";
 import { UserName, useEmployeeOptions } from "@/entities/employee";
 import { labelOf } from "@/entities/meta";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import { Badge, DateText, Flag, Money, Text } from "@/shared/ui";
 import type { DictionaryConfig } from "@/widgets/dictionary";
 import { Projects } from "./ui/Projects";
@@ -199,11 +199,10 @@ export const projectTeamConfig: DictionaryConfig<ProjectTeam> = {
     { name: "team", label: "Команда", type: "lookup", required: true, useOptions: useCrewOptions },
     {
       name: "project",
-      label: "Объект №",
-      type: "ref",
+      label: "Объект",
+      type: "lookup",
+      useOptions: useProjectOptions,
       required: true,
-      placeholder: "5",
-      hint: "Номер объекта. Выбор из списка появится с подключением раздела «Объекты».",
     },
   ],
 };

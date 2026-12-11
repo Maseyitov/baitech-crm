@@ -1,6 +1,6 @@
 import { UserName, useEmployeeOptions } from "@/entities/employee";
 import { labelOf } from "@/entities/meta";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import {
   blockerStatuses,
   designStages,
@@ -29,11 +29,10 @@ const yesNo = (yes: string, no: string) => [
 
 export const projectField: DictionaryField = {
   name: "project",
-  label: "Объект №",
-  type: "ref",
+  label: "Объект",
+  type: "lookup",
+  useOptions: useProjectOptions,
   required: true,
-  placeholder: "5",
-  hint: "Выбор из списка появится с подключением раздела «Объекты».",
 };
 
 const projectColumn = {

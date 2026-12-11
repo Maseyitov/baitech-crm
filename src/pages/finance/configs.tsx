@@ -22,7 +22,7 @@ import { labelOf } from "@/entities/meta";
 import { compareMoney } from "@/shared/lib/money";
 import { Badge } from "@/shared/ui";
 import type { DictionaryConfig, DictionaryField } from "@/widgets/dictionary";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import { DateText, Flag, Money, Text } from "@/shared/ui";
 import { PaidState, Status } from "./ui/cells";
 import { ActDetails } from "./ui/ActDetails";
@@ -33,11 +33,10 @@ const today = () => dayjs().format("YYYY-MM-DD");
 
 const project: DictionaryField = {
   name: "project",
-  label: "Объект №",
-  type: "ref",
+  label: "Объект",
+  type: "lookup",
+  useOptions: useProjectOptions,
   required: true,
-  placeholder: "5",
-  hint: "Номер объекта. Выбор из списка появится с подключением раздела «Объекты».",
 };
 const currency: DictionaryField = {
   name: "currency",

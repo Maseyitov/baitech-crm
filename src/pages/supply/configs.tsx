@@ -1,6 +1,6 @@
 import { UserName } from "@/entities/employee";
 import { useProductOptions } from "@/entities/product";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import { fundingKinds, type Supply, type SupplyRequest } from "@/entities/supply";
 import { formatQty } from "@/shared/lib/qty";
 import { DateText, Money, Text } from "@/shared/ui";
@@ -12,11 +12,10 @@ import { SupplyDetails } from "./ui/SupplyDetails";
 
 const project: DictionaryField = {
   name: "project",
-  label: "Объект №",
-  type: "ref",
+  label: "Объект",
+  type: "lookup",
+  useOptions: useProjectOptions,
   required: true,
-  placeholder: "5",
-  hint: "Номер объекта. Выбор из списка появится с подключением раздела «Объекты».",
 };
 
 const projectColumn = <T extends { project: number }>() => ({

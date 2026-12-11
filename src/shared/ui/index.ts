@@ -25,3 +25,4 @@ export { InfoList } from "./InfoList";
 export { Segments } from "./Segments";
 export { AuthImage } from "./AuthImage";
 export { UploadButton } from "./UploadButton";
+export { FileSlot } from "./FileSlot";

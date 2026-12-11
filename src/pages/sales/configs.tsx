@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { UserName } from "@/entities/employee";
 import { currencies } from "@/entities/finance";
 import { labelOf } from "@/entities/meta";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import {
   ClientLink,
   clientKinds,
@@ -39,9 +39,9 @@ const client = (required = false): DictionaryField => ({
 });
 const project: DictionaryField = {
   name: "project",
-  label: "Объект №",
-  type: "ref",
-  hint: "Номер объекта. Выбор из списка появится с подключением раздела «Объекты».",
+  label: "Объект",
+  type: "lookup",
+  useOptions: useProjectOptions,
 };
 const clientColumn = <T extends { client: number | null }>() => ({
   key: "client",

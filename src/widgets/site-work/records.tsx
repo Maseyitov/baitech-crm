@@ -1,6 +1,6 @@
 import { UserName } from "@/entities/employee";
 import { labelOf } from "@/entities/meta";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useObjectSystemOptions } from "@/entities/project";
 import {
   docDirections,
   docKinds,
@@ -25,6 +25,7 @@ import type { DictionaryConfig } from "@/widgets/dictionary";
 import { projectField } from "./configs";
 import { DocumentDetails, PtoDetails } from "./ui/DocumentDetails";
 import { Percent } from "./ui/Percent";
+import { SystemName } from "./ui/SystemName";
 
 export const remarkConfig: DictionaryConfig<Remark> = {
   noun: { one: "замечание", acc: "замечание" },
@@ -316,7 +317,7 @@ export const systemProgressConfig: DictionaryConfig<SystemProgress> = {
   filters: [{ name: "status", all: "Все статусы", options: systemStatuses }],
   emptyTitle: "Готовность систем пока не отмечена",
   columns: [
-    { key: "system", header: "Система", sort: "system", cell: (s) => `Система №${s.system}` },
+    { key: "system", header: "Система", sort: "system", cell: (s) => <SystemName id={s.system} /> },
     {
       key: "status",
       header: "Статус",
@@ -338,7 +339,14 @@ export const systemProgressConfig: DictionaryConfig<SystemProgress> = {
     },
   ],
   fields: [
-    { name: "system", label: "Система №", type: "ref", required: true },
+    {
+      name: "system",
+      label: "Система",
+      type: "lookup",
+      useOptions: () => useObjectSystemOptions(),
+      required: true,
+      hint: "Инженерная система из паспорта объекта.",
+    },
     { name: "status", label: "Статус", type: "select", options: systemStatuses },
     { name: "progress", label: "Готовность, %", type: "int", placeholder: "0–100" },
     { name: "weight", label: "Вес в общей готовности", type: "int" },

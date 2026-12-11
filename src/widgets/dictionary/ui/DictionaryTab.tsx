@@ -17,12 +17,12 @@ import {
   Modal,
   Pagination,
   SearchInput,
-  Select,
   Toolbar,
   type Column,
 } from "@/shared/ui";
-import type { DictionaryConfig, FormValues, ListFilter } from "../model/types";
+import type { DictionaryConfig, FormValues } from "../model/types";
 import { DictionaryForm } from "./DictionaryForm";
+import { FilterSelect, ProjectFilter } from "./filters";
 import { changedFields, emptyValues, normalize, toFormValues } from "../model/normalize";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- тип входных данных задаёт конкретный справочник
@@ -33,36 +33,6 @@ const filterNames = (c: DictionaryConfig<never>) => [
   ...(c.period ? [`${c.period.field}__gte`, `${c.period.field}__lte`] : []),
   ...(c.projectFilter ? ["project"] : []),
 ];
-
-function FilterSelect({
-  filter,
-  value,
-  onChange,
-}: {
-  filter: ListFilter;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const loaded = filter.useOptions?.();
-  const options = filter.useOptions ? loaded : filter.options;
-  if (!options) return null;
-  return (
-    <Select
-      className="w-auto max-w-60"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label={filter.all}
-    >
-      <option value="">{filter.all}</option>
-      {value && !options.some((o) => o.code === value) && <option value={value}>№{value}</option>}
-      {options.map((o) => (
-        <option key={o.code} value={o.code}>
-          {o.label}
-        </option>
-      ))}
-    </Select>
-  );
-}
 
 export function DictionaryTab<T extends { id: number }>({
   config,
@@ -86,7 +56,8 @@ export function DictionaryTab<T extends { id: number }>({
   const allowed = (perm?: string) => !perm || hasPermission(me, perm);
   // Поля, заданные вложенным списком (например клиент на его карточке), в форме не нужны.
   const fields = config.fields.filter((f) => allowed(f.perm) && !(fixed && f.name in fixed));
-  const columns = config.columns.filter((c) => allowed(c.perm));
+  // Внутри карточки (fixed) колонка с тем же значением повторялась бы в каждой строке.
+  const columns = config.columns.filter((c) => allowed(c.perm) && !(fixed && c.key in fixed));
   const urlList = useListParams<string>(filterNames(config as DictionaryConfig<never>));
   const localList = useLocalListParams();
   const list = fixed ? localList : urlList;
@@ -173,14 +144,10 @@ export function DictionaryTab<T extends { id: number }>({
             onChange={(v) => list.set({ [f.name]: v })}
           />
         ))}
-        {config.projectFilter && (
-          <Input
-            className="w-32"
-            inputMode="numeric"
-            placeholder="Объект №"
-            aria-label="Номер объекта"
+        {config.projectFilter && !fixed?.project && (
+          <ProjectFilter
             value={list.values.project ?? ""}
-            onChange={(e) => list.set({ project: e.target.value.replace(/\D/g, "") })}
+            onChange={(v) => list.set({ project: v })}
           />
         )}
         {config.period && (

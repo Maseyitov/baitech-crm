@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { UserName } from "@/entities/employee";
 import { labelOf } from "@/entities/meta";
 import { ProductName, useProductOptions } from "@/entities/product";
-import { ProjectLink } from "@/entities/project";
+import { ProjectLink, useProjectOptions } from "@/entities/project";
 import {
   assetKinds,
   assetStatuses,
@@ -29,11 +29,11 @@ const EDIT = "supply.edit";
 
 const project: DictionaryField = {
   name: "project",
-  label: "Объект №",
-  type: "ref",
+  label: "Объект",
+  type: "lookup",
+  useOptions: useProjectOptions,
   nullable: true,
-  placeholder: "5",
-  hint: "Необязательно. Выбор из списка появится с подключением раздела «Объекты».",
+  hint: "Необязательно.",
 };
 
 const projectColumn = <T extends { project: number | null }>() => ({
