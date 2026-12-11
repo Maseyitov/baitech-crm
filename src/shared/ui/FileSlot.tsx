@@ -35,7 +35,11 @@ export function FileSlot({
       <span className="mr-auto text-sm">
         {label && <span className="font-medium">{label}: </span>}
         {url ? (
-          label ? "файл приложен" : "Файл приложен"
+          label ? (
+            "файл приложен"
+          ) : (
+            "Файл приложен"
+          )
         ) : (
           <span className="text-muted">{label ? "файл не приложен" : "Файл не приложен"}</span>
         )}
