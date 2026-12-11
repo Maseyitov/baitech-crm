@@ -3,22 +3,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-ctl border font-medium transition active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white hover:bg-primary/90",
-        ghost: "text-slate-700 hover:bg-slate-100",
-        danger: "bg-danger text-white hover:bg-danger/90",
+        primary:
+          "border-green bg-linear-to-b from-[#07a65a] to-green text-white shadow-pri hover:from-[#059650] hover:to-green-dark",
+        secondary: "border-line bg-surface text-ink hover:bg-surface2",
+        navy: "border-navy bg-navy text-white hover:bg-navy-act",
+        danger: "border-line bg-surface text-bad hover:bg-bad-soft",
+        ghost: "border-transparent bg-transparent text-ink hover:bg-surface2",
       },
-      size: { sm: "h-8 px-3", md: "h-10 px-4" },
+      size: { sm: "min-h-8 px-2.5 text-[13px]", md: "min-h-10 px-3.5 text-sm" },
     },
-    defaultVariants: { variant: "primary", size: "md" },
+    defaultVariants: { variant: "secondary", size: "md" },
   },
 );
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants>;
 
-export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+export function Button({ className, variant, size, type = "button", ...props }: ButtonProps) {
+  return (
+    <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />
+  );
 }

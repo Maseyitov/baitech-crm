@@ -1,67 +1,63 @@
-import { Link, NavLink, Outlet } from "react-router";
-import { LayoutDashboard, LogOut, Users, Handshake } from "lucide-react";
-import { useMe } from "@/entities/session";
-import { labelOf, useMeta } from "@/entities/meta";
-import { useLogout } from "@/features/auth";
-import { cn } from "@/shared/lib/cn";
+import { useState } from "react";
+import { Outlet, useLocation, useMatches } from "react-router";
+import { Dialog } from "radix-ui";
+import { Menu, X } from "lucide-react";
+import { Sidebar } from "./Sidebar";
+import { UserMenu } from "./UserMenu";
 
-const nav = [
-  { to: "/clients", label: "Клиенты", icon: Users },
-  { to: "/deals", label: "Сделки", icon: Handshake, soon: true },
-  { to: "/dashboard", label: "Аналитика", icon: LayoutDashboard, soon: true },
-];
+const usePageTitle = () => {
+  const matches = useMatches();
+  const handle = matches.at(-1)?.handle as { title?: string } | undefined;
+  return handle?.title ?? "";
+};
 
 export function AppLayout() {
-  const logout = useLogout();
-  const { data: user } = useMe();
-  const { data: meta } = useMeta();
+  const title = usePageTitle();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
-        <div className="px-5 py-5 text-lg font-semibold tracking-tight">
-          Bai<span className="text-primary">Tech</span>
-        </div>
-        <nav className="flex-1 space-y-1 px-3">
-          {nav.map(({ to, label, icon: Icon, soon }) =>
-            soon ? (
-              <span
-                key={to}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400"
-                title="Скоро"
-              >
-                <Icon size={18} /> {label}
-              </span>
-            ) : (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100",
-                    isActive && "bg-primary/10 font-medium text-primary hover:bg-primary/10",
-                  )
-                }
-              >
-                <Icon size={18} /> {label}
-              </NavLink>
-            ),
-          )}
-        </nav>
-        <Link to="/profile" className="mx-3 rounded-lg px-3 py-2 hover:bg-slate-100">
-          <div className="truncate text-sm font-medium">{user?.full_name}</div>
-          <div className="truncate text-xs text-slate-500">{labelOf(meta?.roles, user?.role)}</div>
-        </Link>
-        <button
-          onClick={logout}
-          className="m-3 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
-        >
-          <LogOut size={18} /> Выйти
-        </button>
+    <div className="flex min-h-screen">
+      <aside className="sticky top-0 hidden h-screen w-62 flex-none [scrollbar-width:thin] [scrollbar-color:#34568c_transparent] overflow-y-auto bg-grid-navy lg:block">
+        <Sidebar />
       </aside>
-      <main className="min-w-0 flex-1 p-8">
-        <Outlet />
-      </main>
+
+      <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-navy-deep/50 lg:hidden" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-grid-navy lg:hidden"
+          >
+            <Dialog.Title className="sr-only">Меню</Dialog.Title>
+            <Dialog.Close
+              className="absolute top-4 right-3 grid size-10 place-items-center rounded-ctl text-side-ink hover:bg-navy-act"
+              aria-label="Закрыть меню"
+            >
+              <X size={20} />
+            </Dialog.Close>
+            <Sidebar onNavigate={() => setMenuOpen(false)} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex items-center gap-2.5 border-b border-line bg-white/85 px-4 py-2.5 backdrop-blur-md sm:px-5">
+          <button
+            onClick={() => setMenuOpen(true)}
+            className="grid size-11 cursor-pointer place-items-center rounded-ctl hover:bg-surface2 lg:hidden"
+            aria-label="Открыть меню"
+          >
+            <Menu size={22} />
+          </button>
+          <h1 className="truncate text-[17px]">{title}</h1>
+          <div className="flex-1" />
+          <UserMenu />
+        </header>
+        <main key={pathname} className="w-full max-w-[1500px] p-4 sm:p-5">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

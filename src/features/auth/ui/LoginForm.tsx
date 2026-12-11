@@ -48,11 +48,14 @@ export function LoginForm() {
         />
       </Field>
       {errors.root && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="rounded-ctl border border-[#edb9b3] bg-bad-soft px-3 py-2 text-[13.5px] text-bad"
+        >
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" className="w-full" disabled={login.isPending}>
+      <Button type="submit" variant="primary" className="w-full" disabled={login.isPending}>
         {login.isPending ? "Входим…" : "Войти"}
       </Button>
     </form>

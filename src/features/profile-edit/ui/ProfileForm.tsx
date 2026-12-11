@@ -41,7 +41,7 @@ export function ProfileForm({ user }: { user: User }) {
       <Field label="Телефон" error={errors.phone?.message}>
         <Input type="tel" autoComplete="tel" aria-invalid={!!errors.phone} {...register("phone")} />
       </Field>
-      <Button type="submit" disabled={!isDirty || save.isPending}>
+      <Button type="submit" variant="primary" disabled={!isDirty || save.isPending}>
         {save.isPending ? "Сохраняем…" : "Сохранить"}
       </Button>
     </form>

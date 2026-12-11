@@ -60,7 +60,7 @@ export function PasswordForm() {
           {...register("confirm")}
         />
       </Field>
-      <Button type="submit" disabled={change.isPending}>
+      <Button type="submit" variant="primary" disabled={change.isPending}>
         {change.isPending ? "Меняем…" : "Сменить пароль"}
       </Button>
     </form>
