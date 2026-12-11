@@ -62,6 +62,36 @@ function OptionsSelect({
   );
 }
 
+/** Связанная запись из списка (клиент, КП…); без списка — ввод номера. */
+function LookupSelect({
+  field,
+  invalid,
+  reg,
+  current,
+}: {
+  field: DictionaryField;
+  invalid: boolean;
+  reg: UseFormRegisterReturn;
+  current: string;
+}) {
+  const options = field.useOptions?.();
+  if (!options)
+    return <Input inputMode="numeric" placeholder="Номер" aria-invalid={invalid} {...reg} />;
+  return (
+    <Select aria-invalid={invalid} {...reg}>
+      <option value="">{field.required ? "Выберите…" : "Не указано"}</option>
+      {current && !options.some((o) => o.code === current) && (
+        <option value={current}>№{current}</option>
+      )}
+      {options.map((o) => (
+        <option key={o.code} value={o.code}>
+          {o.label}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
 /** Сотрудник: список, если есть доступ к сотрудникам, иначе номер. */
 function UserSelect({
   field,
@@ -134,6 +164,15 @@ export function DictionaryForm({
       case "select":
         return (
           <OptionsSelect
+            field={f}
+            invalid={invalid}
+            reg={reg}
+            current={String(getValues(f.name) ?? "")}
+          />
+        );
+      case "lookup":
+        return (
+          <LookupSelect
             field={f}
             invalid={invalid}
             reg={reg}

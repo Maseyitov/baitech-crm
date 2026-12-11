@@ -5,9 +5,9 @@ import { labelOf } from "@/entities/meta";
 import { DictionaryTab } from "@/widgets/dictionary";
 import { actLineConfig } from "../nested";
 import { ActComments } from "./ActComments";
-import { DateText, Money, ProjectLink, Status } from "./cells";
-import { InfoList } from "./InfoList";
-import { Segments } from "./Segments";
+import { ProjectLink } from "@/entities/project";
+import { DateText, InfoList, Money, Segments } from "@/shared/ui";
+import { Status } from "./cells";
 
 export function ActDetails({ act }: { act: Act }) {
   const [tab, setTab] = useState<"info" | "lines" | "comments">("info");

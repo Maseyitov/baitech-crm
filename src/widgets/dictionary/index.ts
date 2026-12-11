@@ -1,2 +1,5 @@
 export { DictionaryTab } from "./ui/DictionaryTab";
+export { DictionaryForm } from "./ui/DictionaryForm";
+export { normalize, toFormValues, emptyValues, changedFields } from "./model/normalize";
 export type { DictionaryConfig, DictionaryField, FormValues, ListFilter } from "./model/types";
+export { RecordEditButton } from "./ui/RecordEditButton";

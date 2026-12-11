@@ -10,9 +10,9 @@ import { UserName } from "@/entities/employee";
 import { labelOf, useMeta } from "@/entities/meta";
 import { DictionaryTab } from "@/widgets/dictionary";
 import { payoutConfig } from "../nested";
-import { Money, ProjectLink, Status } from "./cells";
-import { InfoList } from "./InfoList";
-import { Segments } from "./Segments";
+import { ProjectLink } from "@/entities/project";
+import { InfoList, Money, Segments } from "@/shared/ui";
+import { Status } from "./cells";
 
 export function RewardDetails({ reward: r }: { reward: Reward }) {
   const [tab, setTab] = useState<"info" | "payouts">("info");

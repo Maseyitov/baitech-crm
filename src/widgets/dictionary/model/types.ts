@@ -13,12 +13,28 @@ export interface DictionaryField {
    * ref — номер связанной записи (объект, договор, акт…), user — сотрудник.
    */
   type?:
-    "text" | "textarea" | "money" | "decimal" | "select" | "date" | "checkbox" | "ref" | "user";
+    | "text"
+    | "textarea"
+    | "money"
+    | "decimal"
+    | "select"
+    | "date"
+    | "checkbox"
+    | "ref"
+    | "user"
+    | "lookup";
   required?: boolean;
   placeholder?: string;
   hint?: string;
   /** Варианты для select; строкой — список из /meta/ (roles, currencies). */
   options?: Option[] | "roles" | "currencies";
+  /**
+   * Для lookup: хук со списком вариантов (клиенты, КП…). undefined — списка нет
+   * (нет доступа), тогда вводится номер.
+   */
+  useOptions?: () => Option[] | undefined;
+  /** Поле видно и отправляется только с этим правом (деньги, скрытые без права). */
+  perm?: string;
   /** Пустое значение отправлять как null, а не "". */
   nullable?: boolean;
   /** Поле на всю ширину формы. */
@@ -35,7 +51,8 @@ export interface ListFilter {
 export interface DictionaryConfig<T extends { id: number }> {
   /** «расценку», «тип системы» — для кнопок и сообщений. */
   noun: { one: string; acc: string };
-  columns: Column<T>[];
+  /** perm — колонка видна только с этим правом. */
+  columns: (Column<T> & { perm?: string })[];
   /** Нет полей — только просмотр. */
   fields: DictionaryField[];
   /** Значения формы из записи; по умолчанию берутся одноимённые поля. */
@@ -44,6 +61,10 @@ export interface DictionaryConfig<T extends { id: number }> {
   defaults?: () => FormValues;
   /** Право на создание, изменение и удаление. Без него — только просмотр. */
   editPerm?: string;
+  /** Отдельное право на удаление (по умолчанию editPerm). */
+  deletePerm?: string;
+  /** Отдельная страница записи: клик по строке ведёт туда. */
+  rowHref?: (item: T) => string;
   /** Право только на создание (комментарии нельзя менять и удалять). */
   createPerm?: string;
   searchPlaceholder?: string;

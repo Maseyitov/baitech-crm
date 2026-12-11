@@ -24,6 +24,17 @@ import {
   RewardsTab,
   SnapshotsTab,
 } from "@/pages/finance";
+import {
+  ClientPage,
+  ClientsTab,
+  ContractsTab,
+  EstimateTab,
+  FunnelTab,
+  LeadsTab,
+  OffersTab,
+  SalesPage,
+} from "@/pages/sales";
+import { CatalogPage, ProductPage } from "@/pages/catalog";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
@@ -31,6 +42,7 @@ const pages: Record<string, React.ReactNode> = {
   "/dashboard": <DashboardPage />,
   "/chats": <ChatsPage />,
   "/employees": <EmployeesPage />,
+  "/catalog": <CatalogPage />,
 };
 
 export const router = createBrowserRouter([
@@ -66,8 +78,22 @@ export const router = createBrowserRouter([
               { path: "snapshots", element: <SnapshotsTab /> },
             ],
           },
+          {
+            path: "/sales",
+            handle: { title: "Продажи" },
+            element: <SalesPage />,
+            children: [
+              { path: "funnel", element: <FunnelTab /> },
+              { path: "leads", element: <LeadsTab /> },
+              { path: "clients", element: <ClientsTab /> },
+              { path: "clients/:id", handle: { title: "Клиент" }, element: <ClientPage /> },
+              { path: "offers", element: <OffersTab /> },
+              { path: "contracts", element: <ContractsTab /> },
+              { path: "estimate", element: <EstimateTab /> },
+            ],
+          },
           ...sections
-            .filter((s) => s.path !== "/references" && s.path !== "/finance")
+            .filter((s) => !["/references", "/finance", "/sales"].includes(s.path))
             .map((s) => ({
               path: s.path,
               handle: { title: s.title },
@@ -86,16 +112,7 @@ export const router = createBrowserRouter([
             handle: { title: "Объект" },
             element: <SectionPage title="Объект" />,
           },
-          {
-            path: "/catalog/:id",
-            handle: { title: "Товар" },
-            element: <SectionPage title="Товар" />,
-          },
-          {
-            path: "/sales/clients/:id",
-            handle: { title: "Клиент" },
-            element: <SectionPage title="Клиент" />,
-          },
+          { path: "/catalog/:id", handle: { title: "Товар" }, element: <ProductPage /> },
           { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
         ],
       },

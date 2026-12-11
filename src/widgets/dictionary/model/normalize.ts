@@ -14,11 +14,12 @@ export const normalize = (fields: DictionaryField[], values: FormValues) =>
       const v = typeof raw === "string" ? raw.trim() : "";
       if (v === "") {
         const empty =
-          f.nullable || ["ref", "user", "date", "money", "decimal"].includes(f.type ?? "");
+          f.nullable ||
+          ["ref", "user", "lookup", "date", "money", "decimal"].includes(f.type ?? "");
         return [f.name, empty ? null : ""];
       }
       if (f.type === "money" || f.type === "decimal") return [f.name, toDecimal(v)];
-      if (f.type === "ref" || f.type === "user") return [f.name, Number(v)];
+      if (f.type === "ref" || f.type === "user" || f.type === "lookup") return [f.name, Number(v)];
       return [f.name, v];
     }),
   );
@@ -35,3 +36,14 @@ export const toFormValues = (fields: DictionaryField[], item: Record<string, unk
 
 export const emptyValues = (fields: DictionaryField[]) =>
   Object.fromEntries(fields.map((f) => [f.name, f.type === "checkbox" ? false : ""])) as FormValues;
+
+/** Для PATCH: только поля, которые отличаются от исходных значений. */
+export const changedFields = (
+  fields: DictionaryField[],
+  values: FormValues,
+  initial: FormValues,
+) => {
+  const after = normalize(fields, values);
+  const before = normalize(fields, initial);
+  return Object.fromEntries(Object.entries(after).filter(([k, v]) => v !== before[k]));
+};

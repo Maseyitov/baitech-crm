@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalize, toFormValues } from "./normalize";
+import { changedFields, normalize, toFormValues } from "./normalize";
 import type { DictionaryField } from "./types";
 
 describe("normalize", () => {
@@ -53,5 +53,20 @@ describe("normalize", () => {
       paid_on: "",
       has_ks: true,
     });
+  });
+});
+
+describe("changedFields", () => {
+  it("returns only changed values for PATCH", () => {
+    const fields: DictionaryField[] = [
+      { name: "title", label: "" },
+      { name: "amount", label: "", type: "money" },
+      { name: "client", label: "", type: "lookup" },
+    ];
+    const initial = { title: "КП", amount: "100.00", client: "8" };
+    expect(changedFields(fields, { title: "КП", amount: "100.00", client: "9" }, initial)).toEqual({
+      client: 9,
+    });
+    expect(changedFields(fields, initial, initial)).toEqual({});
   });
 });

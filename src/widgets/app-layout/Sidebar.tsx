@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { useAnyPermission, usePermission } from "@/entities/session";
+import { hasAnyPermission, hasPermission, useMe } from "@/entities/session";
 import { useUnreadChat } from "@/entities/chat";
 import { navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
@@ -9,14 +9,9 @@ function NavItem({
   path,
   title,
   icon: Icon,
-  perm,
-  anyPerm,
   count,
   onNavigate,
 }: Section & { count?: number; onNavigate?: () => void }) {
-  const allowedAll = usePermission(perm ?? []);
-  const allowedAny = useAnyPermission(anyPerm ?? []);
-  if (!allowedAll || (anyPerm && !allowedAny)) return null;
   return (
     <NavLink
       to={path}
@@ -46,6 +41,13 @@ function NavItem({
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const unreadChat = useUnreadChat();
+  const { data: me } = useMe();
+  const visible = (s: Section) =>
+    hasPermission(me, s.perm ?? []) && (!s.anyPerm || hasAnyPermission(me, s.anyPerm));
+  // Группа без доступных пунктов не показывается вместе с заголовком.
+  const groups = navGroups
+    .map((g) => ({ ...g, items: g.items.filter(visible) }))
+    .filter((g) => g.items.length > 0);
   return (
     <div className="flex h-full flex-col px-2.5 pt-3.5 pb-6">
       <div className="flex items-end gap-2 px-2.5 pt-2 pb-4">
@@ -55,7 +57,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </small>
       </div>
       <nav className="flex-1 space-y-0.5" aria-label="Разделы">
-        {navGroups.map((group) => (
+        {groups.map((group) => (
           <div key={group.title}>
             <h5 className="mx-2.5 mt-3.5 mb-1 text-xs font-medium tracking-[0.02em] text-side-head">
               {group.title}

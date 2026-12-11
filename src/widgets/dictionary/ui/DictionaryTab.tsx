@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { usePermission } from "@/entities/session";
+import { hasPermission, useMe, usePermission } from "@/entities/session";
 import { getErrorMessage, statusOf } from "@/shared/api";
 import type { crudQueries } from "@/shared/lib/crudQueries";
 import { DEFAULT_PAGE_SIZE, useListParams } from "@/shared/lib/useListParams";
@@ -22,7 +23,7 @@ import {
 } from "@/shared/ui";
 import type { DictionaryConfig, FormValues } from "../model/types";
 import { DictionaryForm } from "./DictionaryForm";
-import { emptyValues, normalize, toFormValues } from "../model/normalize";
+import { changedFields, emptyValues, normalize, toFormValues } from "../model/normalize";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- тип входных данных задаёт конкретный справочник
 type Queries<T extends { id: number }> = ReturnType<typeof crudQueries<T, any>>;
@@ -48,7 +49,14 @@ export function DictionaryTab<T extends { id: number }>({
 }) {
   const canEdit = usePermission(config.editPerm ?? "");
   const canCreate = usePermission(config.createPerm ?? config.editPerm ?? "");
+  const canDelete = usePermission(config.deletePerm ?? config.editPerm ?? "");
+  const navigate = useNavigate();
   const writable = config.fields.length > 0;
+  const { data: me } = useMe();
+  const allowed = (perm?: string) => !perm || hasPermission(me, perm);
+  // Поля, заданные вложенным списком (например клиент на его карточке), в форме не нужны.
+  const fields = config.fields.filter((f) => allowed(f.perm) && !(fixed && f.name in fixed));
+  const columns = config.columns.filter((c) => allowed(c.perm));
   const urlList = useListParams<string>(filterNames(config as DictionaryConfig<never>));
   const localList = useLocalListParams();
   const list = fixed ? localList : urlList;
@@ -73,25 +81,29 @@ export function DictionaryTab<T extends { id: number }>({
     cell: (item) => (
       // Клик по кнопкам не должен открывать карточку строки.
       <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setEditing(item)}
-          aria-label={`Изменить ${config.noun.acc}`}
-          title="Изменить"
-        >
-          <Pencil size={15} />
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="text-bad"
-          onClick={() => setDeleting(item)}
-          aria-label={`Удалить ${config.noun.acc}`}
-          title="Удалить"
-        >
-          <Trash2 size={15} />
-        </Button>
+        {canEdit && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setEditing(item)}
+            aria-label={`Изменить ${config.noun.acc}`}
+            title="Изменить"
+          >
+            <Pencil size={15} />
+          </Button>
+        )}
+        {canDelete && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-bad"
+            onClick={() => setDeleting(item)}
+            aria-label={`Удалить ${config.noun.acc}`}
+            title="Удалить"
+          >
+            <Trash2 size={15} />
+          </Button>
+        )}
       </div>
     ),
   };
@@ -99,9 +111,9 @@ export function DictionaryTab<T extends { id: number }>({
   const isNew = editing === "new";
   const formValues = (item: T | "new"): FormValues =>
     item === "new"
-      ? { ...emptyValues(config.fields), ...config.defaults?.() }
+      ? { ...emptyValues(fields), ...config.defaults?.() }
       : (config.toValues?.(item) ??
-        toFormValues(config.fields, item as unknown as Record<string, unknown>));
+        toFormValues(fields, item as unknown as Record<string, unknown>));
   const filtered = list.search || Object.keys(list.values).some((k) => list.values[k]);
 
   return (
@@ -175,12 +187,18 @@ export function DictionaryTab<T extends { id: number }>({
         <div className="space-y-3">
           <DataTable
             rows={data?.results}
-            columns={writable && canEdit ? [...config.columns, actions] : config.columns}
+            columns={writable && (canEdit || canDelete) ? [...columns, actions] : columns}
             rowKey={(r) => r.id}
             loading={isFetching}
             ordering={ordering}
             onOrderingChange={(o) => list.set({ ordering: o })}
-            onRowClick={config.details ? setViewing : undefined}
+            onRowClick={
+              config.rowHref
+                ? (r) => navigate(config.rowHref!(r))
+                : config.details
+                  ? setViewing
+                  : undefined
+            }
             empty={
               <Empty
                 title={filtered ? "Ничего не нашлось" : (config.emptyTitle ?? "Записей пока нет")}
@@ -223,14 +241,14 @@ export function DictionaryTab<T extends { id: number }>({
       >
         {editing !== null && (
           <DictionaryForm
-            fields={config.fields}
+            fields={fields}
             initial={formValues(editing)}
             wide={config.formSize === "lg"}
             submitLabel={isNew ? "Добавить" : "Сохранить"}
             pending={create.isPending || update.isPending}
             onCancel={() => setEditing(null)}
             onSubmit={(values, setServerErrors) => {
-              const payload = { ...normalize(config.fields, values), ...fixed };
+              const payload = { ...normalize(fields, values), ...fixed };
               const done = () => {
                 toast.success(isNew ? "Запись добавлена" : "Изменения сохранены");
                 setEditing(null);
@@ -241,10 +259,7 @@ export function DictionaryTab<T extends { id: number }>({
               };
               if (isNew) return create.mutate(payload as never, { onSuccess: done, onError: fail });
               // PATCH: только изменённые поля.
-              const before = normalize(config.fields, formValues(editing));
-              const changed = Object.fromEntries(
-                Object.entries(payload).filter(([k, v]) => v !== before[k]),
-              );
+              const changed = changedFields(fields, values, formValues(editing));
               if (Object.keys(changed).length === 0) return setEditing(null);
               update.mutate(
                 { id: editing.id, data: changed as never },

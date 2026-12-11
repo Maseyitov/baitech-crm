@@ -22,7 +22,9 @@ import { labelOf } from "@/entities/meta";
 import { compareMoney } from "@/shared/lib/money";
 import { Badge } from "@/shared/ui";
 import type { DictionaryConfig, DictionaryField } from "@/widgets/dictionary";
-import { DateText, Flag, Money, PaidState, ProjectLink, Status, Text } from "./ui/cells";
+import { ProjectLink } from "@/entities/project";
+import { DateText, Flag, Money, Text } from "@/shared/ui";
+import { PaidState, Status } from "./ui/cells";
 import { ActDetails } from "./ui/ActDetails";
 import { RewardDetails } from "./ui/RewardDetails";
 

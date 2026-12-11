@@ -5,8 +5,7 @@ import { actCommentQueries } from "@/entities/finance";
 import { UserName } from "@/entities/employee";
 import { usePermission } from "@/entities/session";
 import { getErrorMessage } from "@/shared/api";
-import { Alert, Button, Empty } from "@/shared/ui";
-import { DateText } from "./cells";
+import { Alert, Button, DateText, Empty } from "@/shared/ui";
 
 const MAX = 2000;
 

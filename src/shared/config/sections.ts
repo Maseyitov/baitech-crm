@@ -48,13 +48,13 @@ export const navGroups: { title: string; items: Section[] }[] = [
     items: [
       { path: "/supply", title: "Снабжение", icon: ShoppingCart },
       { path: "/warehouse", title: "Склад и техника", icon: Boxes },
-      { path: "/catalog", title: "Каталог товаров", icon: Package },
+      { path: "/catalog", title: "Каталог товаров", icon: Package, perm: "products.view" },
     ],
   },
   {
     title: "Продажи и деньги",
     items: [
-      { path: "/sales", title: "Продажи", icon: BriefcaseBusiness },
+      { path: "/sales", title: "Продажи", icon: BriefcaseBusiness, perm: "sales.view" },
       {
         path: "/finance",
         title: "Финансы",

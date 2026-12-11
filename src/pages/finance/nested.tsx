@@ -1,7 +1,7 @@
 import type { ActLine, RewardPayout } from "@/entities/finance";
 import type { DictionaryConfig } from "@/widgets/dictionary";
 import dayjs from "dayjs";
-import { DateText, Money } from "./ui/cells";
+import { DateText, Money } from "@/shared/ui";
 
 export const actLineConfig: DictionaryConfig<ActLine> = {
   noun: { one: "строка акта", acc: "строку" },
