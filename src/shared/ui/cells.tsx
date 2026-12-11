@@ -50,3 +50,17 @@ export function Text({ value, sub }: { value: string | null | undefined; sub?: s
     </div>
   );
 }
+
+/** Срок: просроченный (и не закрытый) — красным. */
+export function DueDate({ value, done }: { value: string | null | undefined; done?: boolean }) {
+  if (!value) return <span className="text-muted">—</span>;
+  const overdue = !done && dayjs(value).isBefore(dayjs(), "day");
+  return (
+    <span
+      className={overdue ? "font-medium whitespace-nowrap text-bad" : "whitespace-nowrap"}
+      title={overdue ? "Срок прошёл" : undefined}
+    >
+      {dayjs(value).format("DD.MM.YYYY")}
+    </span>
+  );
+}

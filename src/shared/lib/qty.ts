@@ -14,9 +14,11 @@ export function formatQty(value: string | null | undefined, unit?: string | null
   return unit ? `${text}${NBSP}${unit}` : text;
 }
 
-/** Количество в тысячных долях (BigInt), чтобы считать без float. */
-const toMilli = (v: string) => {
-  const t = v.trim().replace(",", ".");
+type QtyIn = string | null | undefined;
+
+/** Количество в тысячных долях (BigInt), чтобы считать без float. Пусто — ноль. */
+const toMilli = (v: QtyIn) => {
+  const t = (v ?? "").trim().replace(",", ".");
   const negative = t.startsWith("-");
   const [int = "0", frac = ""] = t.replace(/^[-+]/, "").split(".");
   const n = BigInt(int || "0") * 1000n + BigInt((frac + "000").slice(0, 3));
@@ -31,14 +33,14 @@ const fromMilli = (n: bigint) => {
 };
 
 /** Сравнение количеств (до 3 знаков) без float: −1, 0 или 1. */
-export function compareQty(a: string, b: string) {
+export function compareQty(a: QtyIn, b: QtyIn) {
   const d = toMilli(a) - toMilli(b);
   return d === 0n ? 0 : d > 0n ? 1 : -1;
 }
 
 /** Сумма количеств строкой "12.500". */
-export const addQty = (...values: string[]) =>
-  fromMilli(values.reduce((sum, v) => sum + toMilli(v || "0"), 0n));
+export const addQty = (...values: QtyIn[]) =>
+  fromMilli(values.reduce((sum, v) => sum + toMilli(v), 0n));
 
 /** Разность количеств строкой. */
-export const subQty = (a: string, b: string) => fromMilli(toMilli(a) - toMilli(b));
+export const subQty = (a: QtyIn, b: QtyIn) => fromMilli(toMilli(a) - toMilli(b));

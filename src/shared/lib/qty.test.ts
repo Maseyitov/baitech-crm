@@ -35,3 +35,11 @@ describe("addQty / subQty", () => {
     expect(subQty("1", "2")).toBe("-1.000");
   });
 });
+
+describe("пустые количества", () => {
+  it("считаются нулём", () => {
+    expect(compareQty(undefined, "0")).toBe(0);
+    expect(addQty("1.5", null, undefined)).toBe("1.500");
+    expect(subQty(undefined, "2")).toBe("-2.000");
+  });
+});

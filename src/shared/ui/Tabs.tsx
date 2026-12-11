@@ -1,9 +1,21 @@
-import { NavLink } from "react-router";
+import { useEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router";
 import { cn } from "@/shared/lib/cn";
 
 export function Tabs({ items }: { items: { to: string; label: string }[] }) {
+  const ref = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // Вкладок много — активная не должна прятаться за краем полосы.
+  useEffect(() => {
+    ref.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [pathname]);
   return (
-    <nav className="mb-4 flex [scrollbar-width:thin] gap-0.5 overflow-x-auto border-b border-line">
+    <nav
+      ref={ref}
+      className="mb-4 flex [scrollbar-width:thin] gap-0.5 overflow-x-auto border-b border-line"
+    >
       {items.map((t) => (
         <NavLink
           key={t.to}

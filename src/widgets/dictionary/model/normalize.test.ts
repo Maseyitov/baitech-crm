@@ -92,3 +92,14 @@ describe("datetime and int", () => {
     expect(changedFields(fields, initial, initial)).toEqual({});
   });
 });
+
+describe("необязательный select", () => {
+  it("не отправляется, если не выбран", () => {
+    const fields = [
+      { name: "status", label: "Статус", type: "select" as const, options: [] },
+      { name: "kind", label: "Вид", type: "select" as const, options: [], required: true },
+    ];
+    expect(normalize(fields, { status: "", kind: "" })).toEqual({ kind: "" });
+    expect(normalize(fields, { status: "open", kind: "a" })).toEqual({ status: "open", kind: "a" });
+  });
+});

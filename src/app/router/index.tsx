@@ -51,6 +51,24 @@ import {
   SupplyPage,
 } from "@/pages/supply";
 import { CrewPage, CrewsTab, DeploymentsTab, TeamPaymentsTab, TeamsPage } from "@/pages/teams";
+import { ChecksTab, PlanEventsTab, PlanItemsTab, WorkPlanPage } from "@/pages/work-plan";
+import {
+  BlockersTab,
+  CommentsTab,
+  DesignTab,
+  DocumentsTab,
+  InputsTab,
+  MaterialsTab,
+  MobilizationTab,
+  ProjectEventsTab,
+  PtoTab,
+  RemarksTab,
+  SiteWorkPage,
+  StagesTab,
+  StateTab,
+  SystemsTab,
+  TasksTab,
+} from "@/pages/site-work";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
@@ -142,12 +160,50 @@ export const router = createBrowserRouter([
               { path: "payments", element: <TeamPaymentsTab /> },
             ],
           },
+          {
+            path: "/work-plan",
+            handle: { title: "План работ и испытания" },
+            element: <WorkPlanPage />,
+            children: [
+              { path: "items", element: <PlanItemsTab /> },
+              { path: "checks", element: <ChecksTab /> },
+              { path: "events", element: <PlanEventsTab /> },
+            ],
+          },
+          {
+            path: "/site-work",
+            handle: { title: "Работа на объекте" },
+            element: <SiteWorkPage />,
+            children: [
+              { path: "tasks", element: <TasksTab /> },
+              { path: "blockers", element: <BlockersTab /> },
+              { path: "state", element: <StateTab /> },
+              { path: "stages", element: <StagesTab /> },
+              { path: "inputs", element: <InputsTab /> },
+              { path: "mobilization", element: <MobilizationTab /> },
+              { path: "design", element: <DesignTab /> },
+              { path: "remarks", element: <RemarksTab /> },
+              { path: "documents", element: <DocumentsTab /> },
+              { path: "pto", element: <PtoTab /> },
+              { path: "systems", element: <SystemsTab /> },
+              { path: "materials", element: <MaterialsTab /> },
+              { path: "comments", element: <CommentsTab /> },
+              { path: "events", element: <ProjectEventsTab /> },
+            ],
+          },
           ...sections
             .filter(
               (s) =>
-                !["/references", "/finance", "/sales", "/warehouse", "/supply", "/teams"].includes(
-                  s.path,
-                ),
+                ![
+                  "/references",
+                  "/finance",
+                  "/sales",
+                  "/warehouse",
+                  "/supply",
+                  "/teams",
+                  "/work-plan",
+                  "/site-work",
+                ].includes(s.path),
             )
             .map((s) => ({
               path: s.path,

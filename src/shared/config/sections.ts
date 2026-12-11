@@ -38,8 +38,18 @@ export const navGroups: { title: string; items: Section[] }[] = [
   {
     title: "Производство",
     items: [
-      { path: "/site-work", title: "Работа на объекте", icon: HardHat },
-      { path: "/work-plan", title: "План работ и испытания", icon: ListChecks },
+      {
+        path: "/site-work",
+        title: "Работа на объекте",
+        icon: HardHat,
+        anyPerm: ["projects.view", "supply.view"],
+      },
+      {
+        path: "/work-plan",
+        title: "План работ и испытания",
+        icon: ListChecks,
+        perm: "projects.view",
+      },
       {
         path: "/teams",
         title: "Бригады",

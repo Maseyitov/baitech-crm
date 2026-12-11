@@ -6,27 +6,32 @@ const toDecimal = (v: string) => v.replace(/\s/g, "").replace(",", ".");
 /**
  * Значения формы → тело запроса. Деньги и количества — строкой с точкой (не float),
  * номера связей — числом, пустые необязательные поля — null.
+ * Невыбранный необязательный select не отправляется: сервер подставит значение по умолчанию.
  */
 export const normalize = (fields: DictionaryField[], values: FormValues) =>
   Object.fromEntries(
-    fields.map((f) => {
-      const raw = values[f.name];
-      if (f.type === "checkbox") return [f.name, raw === true];
-      const v = typeof raw === "string" ? raw.trim() : "";
-      if (v === "") {
-        const empty =
-          f.nullable ||
-          ["ref", "user", "lookup", "date", "datetime", "int", "money", "decimal"].includes(
-            f.type ?? "",
-          );
-        return [f.name, empty ? null : ""];
-      }
-      if (f.type === "money" || f.type === "decimal") return [f.name, toDecimal(v)];
-      if (["ref", "user", "lookup", "int"].includes(f.type ?? "")) return [f.name, Number(v)];
-      // datetime-local без пояса → ISO с поясом браузера, как отдаёт сервер.
-      if (f.type === "datetime") return [f.name, dayjs(v).format()];
-      return [f.name, v];
-    }),
+    fields
+      .filter(
+        (f) => f.type !== "select" || f.required || String(values[f.name] ?? "").trim() !== "",
+      )
+      .map((f) => {
+        const raw = values[f.name];
+        if (f.type === "checkbox") return [f.name, raw === true];
+        const v = typeof raw === "string" ? raw.trim() : "";
+        if (v === "") {
+          const empty =
+            f.nullable ||
+            ["ref", "user", "lookup", "date", "datetime", "int", "money", "decimal"].includes(
+              f.type ?? "",
+            );
+          return [f.name, empty ? null : ""];
+        }
+        if (f.type === "money" || f.type === "decimal") return [f.name, toDecimal(v)];
+        if (["ref", "user", "lookup", "int"].includes(f.type ?? "")) return [f.name, Number(v)];
+        // datetime-local без пояса → ISO с поясом браузера, как отдаёт сервер.
+        if (f.type === "datetime") return [f.name, dayjs(v).format()];
+        return [f.name, v];
+      }),
   );
 
 /** Запись → значения формы (null → "", числа → строки). */
