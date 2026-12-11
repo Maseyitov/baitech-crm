@@ -8,8 +8,9 @@ import { GlobalSearch } from "@/features/global-search";
 
 const usePageTitle = () => {
   const matches = useMatches();
-  const handle = matches.at(-1)?.handle as { title?: string } | undefined;
-  return handle?.title ?? "";
+  // Берём заголовок ближайшего маршрута, у которого он есть (вкладки наследуют заголовок раздела).
+  const withTitle = matches.findLast((m) => (m.handle as { title?: string } | undefined)?.title);
+  return (withTitle?.handle as { title: string } | undefined)?.title ?? "";
 };
 
 export function AppLayout() {

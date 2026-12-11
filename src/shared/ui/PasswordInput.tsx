@@ -1,4 +1,4 @@
-import { useState, type InputHTMLAttributes } from "react";
+import { forwardRef, useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { Input } from "./Input";
@@ -8,7 +8,10 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   capsHint?: boolean;
 };
 
-export function PasswordInput({ className, capsHint = true, onKeyUp, onBlur, ...props }: Props) {
+export const PasswordInput = forwardRef<HTMLInputElement, Props>(function PasswordInput(
+  { className, capsHint = true, onKeyUp, onBlur, ...props },
+  ref,
+) {
   const [visible, setVisible] = useState(false);
   const [caps, setCaps] = useState(false);
 
@@ -16,6 +19,7 @@ export function PasswordInput({ className, capsHint = true, onKeyUp, onBlur, ...
     <div>
       <div className="relative">
         <Input
+          ref={ref}
           {...props}
           type={visible ? "text" : "password"}
           className={cn("pr-11", className)}
@@ -42,4 +46,4 @@ export function PasswordInput({ className, capsHint = true, onKeyUp, onBlur, ...
       {capsHint && caps && <p className="mt-1 text-[12.5px] text-warn">Включён Caps Lock</p>}
     </div>
   );
-}
+});

@@ -21,6 +21,8 @@ export interface Section {
   icon: LucideIcon;
   /** Право из me.permissions, без которого пункт скрыт. Заполняется при подключении раздела. */
   perm?: string;
+  /** Пункт виден, если есть хотя бы одно из прав. */
+  anyPerm?: string[];
 }
 
 /** Разделы меню повторяют разделы API (Swagger). */
@@ -59,8 +61,13 @@ export const navGroups: { title: string; items: Section[] }[] = [
   {
     title: "Администрирование",
     items: [
-      { path: "/employees", title: "Сотрудники", icon: UsersRound },
-      { path: "/references", title: "Справочники и журнал", icon: BookOpen },
+      { path: "/employees", title: "Сотрудники", icon: UsersRound, perm: "employees.view" },
+      {
+        path: "/references",
+        title: "Справочники и журнал",
+        icon: BookOpen,
+        anyPerm: ["fin.rates", "projects.view", "employees.view", "audit.view"],
+      },
     ],
   },
 ];

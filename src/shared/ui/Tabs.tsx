@@ -1,0 +1,23 @@
+import { NavLink } from "react-router";
+import { cn } from "@/shared/lib/cn";
+
+export function Tabs({ items }: { items: { to: string; label: string }[] }) {
+  return (
+    <nav className="mb-4 flex [scrollbar-width:thin] gap-0.5 overflow-x-auto border-b border-line">
+      {items.map((t) => (
+        <NavLink
+          key={t.to}
+          to={t.to}
+          className={({ isActive }) =>
+            cn(
+              "border-b-3 border-transparent px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-navy",
+              isActive && "border-green text-navy",
+            )
+          }
+        >
+          {t.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}

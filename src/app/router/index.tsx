@@ -7,12 +7,21 @@ import { DashboardPage } from "@/pages/dashboard";
 import { ProfilePage } from "@/pages/profile";
 import { SectionPage } from "@/pages/section";
 import { ChatsPage } from "@/pages/chats";
+import { EmployeeCreatePage, EmployeePage, EmployeesPage } from "@/pages/employees";
+import {
+  AuditTab,
+  EmployeeTypesTab,
+  RatesTab,
+  ReferencesPage,
+  SystemTypesTab,
+} from "@/pages/references";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
 const pages: Record<string, React.ReactNode> = {
   "/dashboard": <DashboardPage />,
   "/chats": <ChatsPage />,
+  "/employees": <EmployeesPage />,
 };
 
 export const router = createBrowserRouter([
@@ -24,11 +33,30 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
-          ...sections.map((s) => ({
-            path: s.path,
-            handle: { title: s.title },
-            element: pages[s.path] ?? <SectionPage title={s.title} />,
-          })),
+          {
+            path: "/references",
+            handle: { title: "Справочники и журнал" },
+            element: <ReferencesPage />,
+            children: [
+              { path: "rates", element: <RatesTab /> },
+              { path: "system-types", element: <SystemTypesTab /> },
+              { path: "employee-types", element: <EmployeeTypesTab /> },
+              { path: "audit", element: <AuditTab /> },
+            ],
+          },
+          ...sections
+            .filter((s) => s.path !== "/references")
+            .map((s) => ({
+              path: s.path,
+              handle: { title: s.title },
+              element: pages[s.path] ?? <SectionPage title={s.title} />,
+            })),
+          {
+            path: "/employees/new",
+            handle: { title: "Новый сотрудник" },
+            element: <EmployeeCreatePage />,
+          },
+          { path: "/employees/:id", handle: { title: "Сотрудник" }, element: <EmployeePage /> },
           { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
           // Карточки из глобального поиска; экраны появятся с подключением разделов.
           {

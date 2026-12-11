@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { usePermission } from "@/entities/session";
+import { useAnyPermission, usePermission } from "@/entities/session";
 import { useUnreadChat } from "@/entities/chat";
 import { navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
@@ -10,11 +10,13 @@ function NavItem({
   title,
   icon: Icon,
   perm,
+  anyPerm,
   count,
   onNavigate,
 }: Section & { count?: number; onNavigate?: () => void }) {
-  const allowed = usePermission(perm ?? []);
-  if (!allowed) return null;
+  const allowedAll = usePermission(perm ?? []);
+  const allowedAny = useAnyPermission(anyPerm ?? []);
+  if (!allowedAll || (anyPerm && !allowedAny)) return null;
   return (
     <NavLink
       to={path}
