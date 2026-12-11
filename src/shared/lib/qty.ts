@@ -1,0 +1,44 @@
+const NBSP = String.fromCharCode(160);
+
+/**
+ * Количество из строки decimal ("1200.000", "10", "0") без float:
+ * лишние нули дробной части убираются, тысячи разделяются — 1 200, 2,5.
+ */
+export function formatQty(value: string | null | undefined, unit?: string | null) {
+  if (value == null || value === "") return "—";
+  const negative = value.startsWith("-");
+  const [int = "0", frac = ""] = value.replace(/^[-+]/, "").split(".");
+  const grouped = (int.replace(/^0+(?=\d)/, "") || "0").replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+  const tail = frac.replace(/0+$/, "");
+  const text = `${negative ? "−" : ""}${grouped}${tail ? `,${tail}` : ""}`;
+  return unit ? `${text}${NBSP}${unit}` : text;
+}
+
+/** Количество в тысячных долях (BigInt), чтобы считать без float. */
+const toMilli = (v: string) => {
+  const t = v.trim().replace(",", ".");
+  const negative = t.startsWith("-");
+  const [int = "0", frac = ""] = t.replace(/^[-+]/, "").split(".");
+  const n = BigInt(int || "0") * 1000n + BigInt((frac + "000").slice(0, 3));
+  return negative ? -n : n;
+};
+
+const fromMilli = (n: bigint) => {
+  const negative = n < 0n;
+  const abs = negative ? -n : n;
+  const frac = String(abs % 1000n).padStart(3, "0");
+  return `${negative ? "-" : ""}${abs / 1000n}.${frac}`;
+};
+
+/** Сравнение количеств (до 3 знаков) без float: −1, 0 или 1. */
+export function compareQty(a: string, b: string) {
+  const d = toMilli(a) - toMilli(b);
+  return d === 0n ? 0 : d > 0n ? 1 : -1;
+}
+
+/** Сумма количеств строкой "12.500". */
+export const addQty = (...values: string[]) =>
+  fromMilli(values.reduce((sum, v) => sum + toMilli(v || "0"), 0n));
+
+/** Разность количеств строкой. */
+export const subQty = (a: string, b: string) => fromMilli(toMilli(a) - toMilli(b));

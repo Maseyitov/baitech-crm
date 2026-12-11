@@ -12,3 +12,9 @@ export function useEmployeeDirectory() {
   const names = new Map(list.map((e) => [e.id, e.full_name]));
   return { canView, list, nameOf: (id: number | null | undefined) => (id ? names.get(id) : "") };
 }
+
+/** Сотрудники для фильтров списков; без доступа — undefined (фильтр скрыт). */
+export function useEmployeeOptions() {
+  const { canView, list } = useEmployeeDirectory();
+  return canView ? list.map((e) => ({ code: String(e.id), label: e.full_name })) : undefined;
+}

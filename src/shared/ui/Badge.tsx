@@ -17,6 +17,8 @@ const badgeVariants = cva(
   },
 );
 
+export type BadgeTone = "neutral" | "ok" | "warn" | "bad" | "info";
+
 export function Badge({
   tone,
   children,

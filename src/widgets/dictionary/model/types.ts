@@ -10,7 +10,8 @@ export interface DictionaryField {
   label: string;
   /**
    * money — деньги (2 знака), decimal — количество или процент (3 знака),
-   * ref — номер связанной записи (объект, договор, акт…), user — сотрудник.
+   * ref — номер связанной записи (объект, договор, акт…), user — сотрудник,
+   * datetime — дата и время (уходит с часовым поясом), int — целое число (пробег).
    */
   type?:
     | "text"
@@ -22,7 +23,9 @@ export interface DictionaryField {
     | "checkbox"
     | "ref"
     | "user"
-    | "lookup";
+    | "lookup"
+    | "datetime"
+    | "int";
   required?: boolean;
   placeholder?: string;
   hint?: string;
@@ -45,7 +48,9 @@ export interface ListFilter {
   name: string;
   /** Подпись пункта «все», например «Все статусы». */
   all: string;
-  options: Option[];
+  options?: Option[];
+  /** Варианты с сервера (склады, автомобили); undefined — нет доступа, фильтр скрыт. */
+  useOptions?: () => Option[] | undefined;
 }
 
 export interface DictionaryConfig<T extends { id: number }> {

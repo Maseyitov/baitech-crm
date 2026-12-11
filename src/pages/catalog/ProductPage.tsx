@@ -19,6 +19,7 @@ import {
 } from "@/shared/ui";
 import { RecordEditButton } from "@/widgets/dictionary";
 import { productConfig } from "./configs";
+import { formatQty } from "@/shared/lib/qty";
 
 const MAX_PHOTO_MB = 10;
 
@@ -113,10 +114,7 @@ export function ProductPage() {
               ["Производитель", p.manufacturer],
               ["Модель", p.model_name],
               ["Код", p.code],
-              [
-                "Упаковка",
-                p.pack_qty && `${p.pack_qty.replace(/\.?0+$/, "")} ${p.pack_unit}`.trim(),
-              ],
+              ["Упаковка", p.pack_qty && formatQty(p.pack_qty, p.pack_unit)],
               ["Основание коэффициента упаковки", p.pack_basis],
               ["Характеристики", p.specs],
               ["Поставщики", p.suppliers],

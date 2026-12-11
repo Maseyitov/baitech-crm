@@ -35,6 +35,22 @@ import {
   SalesPage,
 } from "@/pages/sales";
 import { CatalogPage, ProductPage } from "@/pages/catalog";
+import {
+  AssetsTab,
+  MovesTab,
+  StockBalanceTab,
+  TripsTab,
+  WarehousePage,
+  WarehousesTab,
+} from "@/pages/warehouse";
+import {
+  DeliveriesTab,
+  PurchasesTab,
+  RequestsTab,
+  SupplyListsTab,
+  SupplyPage,
+} from "@/pages/supply";
+import { CrewPage, CrewsTab, DeploymentsTab, TeamPaymentsTab, TeamsPage } from "@/pages/teams";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
@@ -92,8 +108,47 @@ export const router = createBrowserRouter([
               { path: "estimate", element: <EstimateTab /> },
             ],
           },
+          {
+            path: "/warehouse",
+            handle: { title: "Склад и техника" },
+            element: <WarehousePage />,
+            children: [
+              { path: "balance", element: <StockBalanceTab /> },
+              { path: "moves", element: <MovesTab /> },
+              { path: "warehouses", element: <WarehousesTab /> },
+              { path: "assets", element: <AssetsTab /> },
+              { path: "trips", element: <TripsTab /> },
+            ],
+          },
+          {
+            path: "/supply",
+            handle: { title: "Снабжение" },
+            element: <SupplyPage />,
+            children: [
+              { path: "requests", element: <RequestsTab /> },
+              { path: "purchases", element: <PurchasesTab /> },
+              { path: "deliveries", element: <DeliveriesTab /> },
+              { path: "lists", element: <SupplyListsTab /> },
+            ],
+          },
+          {
+            path: "/teams",
+            handle: { title: "Бригады" },
+            element: <TeamsPage />,
+            children: [
+              { path: "crews", element: <CrewsTab /> },
+              { path: "crews/:id", handle: { title: "Команда" }, element: <CrewPage /> },
+              { path: "deployments", element: <DeploymentsTab /> },
+              { path: "payments", element: <TeamPaymentsTab /> },
+            ],
+          },
           ...sections
-            .filter((s) => !["/references", "/finance", "/sales"].includes(s.path))
+            .filter(
+              (s) =>
+                !["/references", "/finance", "/sales", "/warehouse", "/supply", "/teams"].includes(
+                  s.path,
+                ),
+            )
             .map((s) => ({
               path: s.path,
               handle: { title: s.title },

@@ -2,6 +2,7 @@ import type { ActLine, RewardPayout } from "@/entities/finance";
 import type { DictionaryConfig } from "@/widgets/dictionary";
 import dayjs from "dayjs";
 import { DateText, Money } from "@/shared/ui";
+import { formatQty } from "@/shared/lib/qty";
 
 export const actLineConfig: DictionaryConfig<ActLine> = {
   noun: { one: "строка акта", acc: "строку" },
@@ -15,7 +16,7 @@ export const actLineConfig: DictionaryConfig<ActLine> = {
       header: "Объём",
       sort: "qty",
       className: "text-right tabular-nums",
-      cell: (l) => l.qty.replace(/\.?0+$/, ""),
+      cell: (l) => formatQty(l.qty),
     },
   ],
   fields: [

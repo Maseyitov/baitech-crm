@@ -21,7 +21,7 @@ import {
   Toolbar,
   type Column,
 } from "@/shared/ui";
-import type { DictionaryConfig, FormValues } from "../model/types";
+import type { DictionaryConfig, FormValues, ListFilter } from "../model/types";
 import { DictionaryForm } from "./DictionaryForm";
 import { changedFields, emptyValues, normalize, toFormValues } from "../model/normalize";
 
@@ -33,6 +33,36 @@ const filterNames = (c: DictionaryConfig<never>) => [
   ...(c.period ? [`${c.period.field}__gte`, `${c.period.field}__lte`] : []),
   ...(c.projectFilter ? ["project"] : []),
 ];
+
+function FilterSelect({
+  filter,
+  value,
+  onChange,
+}: {
+  filter: ListFilter;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const loaded = filter.useOptions?.();
+  const options = filter.useOptions ? loaded : filter.options;
+  if (!options) return null;
+  return (
+    <Select
+      className="w-auto max-w-60"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={filter.all}
+    >
+      <option value="">{filter.all}</option>
+      {value && !options.some((o) => o.code === value) && <option value={value}>№{value}</option>}
+      {options.map((o) => (
+        <option key={o.code} value={o.code}>
+          {o.label}
+        </option>
+      ))}
+    </Select>
+  );
+}
 
 export function DictionaryTab<T extends { id: number }>({
   config,
@@ -136,20 +166,12 @@ export function DictionaryTab<T extends { id: number }>({
           />
         )}
         {config.filters?.map((f) => (
-          <Select
+          <FilterSelect
             key={f.name}
-            className="w-auto max-w-60"
+            filter={f}
             value={list.values[f.name] ?? ""}
-            onChange={(e) => list.set({ [f.name]: e.target.value })}
-            aria-label={f.all}
-          >
-            <option value="">{f.all}</option>
-            {f.options.map((o) => (
-              <option key={o.code} value={o.code}>
-                {o.label}
-              </option>
-            ))}
-          </Select>
+            onChange={(v) => list.set({ [f.name]: v })}
+          />
         ))}
         {config.projectFilter && (
           <Input

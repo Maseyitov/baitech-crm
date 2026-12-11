@@ -70,3 +70,25 @@ describe("changedFields", () => {
     expect(changedFields(fields, initial, initial)).toEqual({});
   });
 });
+
+describe("datetime and int", () => {
+  const fields: DictionaryField[] = [
+    { name: "depart", label: "", type: "datetime" },
+    { name: "km", label: "", type: "int" },
+  ];
+
+  it("keeps the same moment after a form round trip", () => {
+    const iso = "2026-12-04T09:30:00+06:00";
+    const values = toFormValues(fields, { depart: iso, km: 120 });
+    expect(values.km).toBe("120");
+    const out = normalize(fields, values);
+    expect(new Date(out.depart as string).getTime()).toBe(new Date(iso).getTime());
+    expect(out.km).toBe(120);
+  });
+
+  it("sends empty values as null and reports no change when untouched", () => {
+    expect(normalize(fields, { depart: "", km: "" })).toEqual({ depart: null, km: null });
+    const initial = toFormValues(fields, { depart: "2026-12-04T09:30:00+06:00", km: 5 });
+    expect(changedFields(fields, initial, initial)).toEqual({});
+  });
+});

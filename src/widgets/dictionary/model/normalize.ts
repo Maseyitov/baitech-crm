@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import type { DictionaryField, FormValues } from "./types";
 
 const toDecimal = (v: string) => v.replace(/\s/g, "").replace(",", ".");
@@ -15,11 +16,15 @@ export const normalize = (fields: DictionaryField[], values: FormValues) =>
       if (v === "") {
         const empty =
           f.nullable ||
-          ["ref", "user", "lookup", "date", "money", "decimal"].includes(f.type ?? "");
+          ["ref", "user", "lookup", "date", "datetime", "int", "money", "decimal"].includes(
+            f.type ?? "",
+          );
         return [f.name, empty ? null : ""];
       }
       if (f.type === "money" || f.type === "decimal") return [f.name, toDecimal(v)];
-      if (f.type === "ref" || f.type === "user" || f.type === "lookup") return [f.name, Number(v)];
+      if (["ref", "user", "lookup", "int"].includes(f.type ?? "")) return [f.name, Number(v)];
+      // datetime-local без пояса → ISO с поясом браузера, как отдаёт сервер.
+      if (f.type === "datetime") return [f.name, dayjs(v).format()];
       return [f.name, v];
     }),
   );
@@ -30,6 +35,8 @@ export const toFormValues = (fields: DictionaryField[], item: Record<string, unk
     fields.map((f) => {
       const v = item[f.name];
       if (f.type === "checkbox") return [f.name, v === true];
+      if (f.type === "datetime" && typeof v === "string" && v)
+        return [f.name, dayjs(v).format("YYYY-MM-DDTHH:mm")];
       return [f.name, v == null ? "" : String(v)];
     }),
   ) as FormValues;

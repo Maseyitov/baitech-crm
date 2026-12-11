@@ -27,6 +27,7 @@ import { DateText, Flag, Money, Text } from "@/shared/ui";
 import { PaidState, Status } from "./ui/cells";
 import { ActDetails } from "./ui/ActDetails";
 import { RewardDetails } from "./ui/RewardDetails";
+import { formatQty } from "@/shared/lib/qty";
 
 const today = () => dayjs().format("YYYY-MM-DD");
 
@@ -301,7 +302,7 @@ export const payKitConfig: DictionaryConfig<PayKit> = {
 };
 
 const rewardTerms = (r: Reward) =>
-  [r.fixed && <Money key="f" value={r.fixed} />, r.rate && `${r.rate.replace(/\.?0+$/, "")} %`]
+  [r.fixed && <Money key="f" value={r.fixed} />, r.rate && `${formatQty(r.rate)} %`]
     .filter(Boolean)
     .map((x, i) => (
       <span key={i} className="block">

@@ -2,8 +2,9 @@ import { offerLineKinds, type OfferLine } from "@/entities/sales";
 import { labelOf } from "@/entities/meta";
 import { Money, Text } from "@/shared/ui";
 import type { DictionaryConfig } from "@/widgets/dictionary";
+import { formatQty } from "@/shared/lib/qty";
 
-const qty = (v: string) => v.replace(/\.?0+$/, "");
+const qty = (v: string) => formatQty(v);
 
 export const offerLineConfig: DictionaryConfig<OfferLine> = {
   noun: { one: "позиция", acc: "позицию" },

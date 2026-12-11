@@ -25,9 +25,10 @@ import type { DictionaryConfig, DictionaryField } from "@/widgets/dictionary";
 import { SalesStatus } from "./ui/SalesStatus";
 import { OfferDetails } from "./ui/OfferDetails";
 import { ContractDetails } from "./ui/ContractDetails";
+import { formatQty } from "@/shared/lib/qty";
 
 const today = () => dayjs().format("YYYY-MM-DD");
-const qty = (v: string) => v.replace(/\.?0+$/, "");
+const qty = (v: string) => formatQty(v);
 
 const client = (required = false): DictionaryField => ({
   name: "client",

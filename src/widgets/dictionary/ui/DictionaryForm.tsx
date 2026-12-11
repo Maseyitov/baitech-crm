@@ -22,7 +22,8 @@ const fieldSchema = (f: DictionaryField) => {
     return s.refine((v) => v === "" || MONEY.test(clean(v)), "Число, например 12500 или 12500.50");
   if (f.type === "decimal")
     return s.refine((v) => v === "" || DECIMAL.test(clean(v)), "Число, например 10 или 2.5");
-  if (f.type === "ref") return s.refine((v) => v === "" || ID.test(v), "Только цифры");
+  if (f.type === "ref" || f.type === "int")
+    return s.refine((v) => v === "" || ID.test(v), "Только цифры");
   return s;
 };
 
@@ -190,6 +191,8 @@ export function DictionaryForm({
         );
       case "date":
         return <Input type="date" aria-invalid={invalid} {...reg} />;
+      case "datetime":
+        return <Input type="datetime-local" aria-invalid={invalid} {...reg} />;
       default:
         return (
           <Input
@@ -197,7 +200,7 @@ export function DictionaryForm({
             inputMode={
               f.type === "money" || f.type === "decimal"
                 ? "decimal"
-                : f.type === "ref"
+                : f.type === "ref" || f.type === "int"
                   ? "numeric"
                   : undefined
             }

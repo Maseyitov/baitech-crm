@@ -40,14 +40,19 @@ export const navGroups: { title: string; items: Section[] }[] = [
     items: [
       { path: "/site-work", title: "Работа на объекте", icon: HardHat },
       { path: "/work-plan", title: "План работ и испытания", icon: ListChecks },
-      { path: "/teams", title: "Бригады", icon: ClipboardList },
+      {
+        path: "/teams",
+        title: "Бригады",
+        icon: ClipboardList,
+        anyPerm: ["projects.view", "fin.crewpay"],
+      },
     ],
   },
   {
     title: "Снабжение и ресурсы",
     items: [
-      { path: "/supply", title: "Снабжение", icon: ShoppingCart },
-      { path: "/warehouse", title: "Склад и техника", icon: Boxes },
+      { path: "/supply", title: "Снабжение", icon: ShoppingCart, perm: "supply.view" },
+      { path: "/warehouse", title: "Склад и техника", icon: Boxes, perm: "supply.view" },
       { path: "/catalog", title: "Каталог товаров", icon: Package, perm: "products.view" },
     ],
   },
