@@ -55,7 +55,12 @@ export const navGroups: { title: string; items: Section[] }[] = [
     title: "Продажи и деньги",
     items: [
       { path: "/sales", title: "Продажи", icon: BriefcaseBusiness },
-      { path: "/finance", title: "Финансы", icon: Wallet },
+      {
+        path: "/finance",
+        title: "Финансы",
+        icon: Wallet,
+        anyPerm: ["fin.expenses", "fin.payments", "fin.docs", "fin.rewards", "fin.profit"],
+      },
     ],
   },
   {

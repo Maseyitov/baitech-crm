@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney } from "./money";
+import { compareMoney, currencySign, formatMoney } from "./money";
 
 describe("formatMoney", () => {
   it("groups thousands without float conversion", () => {
@@ -9,5 +9,21 @@ describe("formatMoney", () => {
   it("handles negatives and empty values", () => {
     expect(formatMoney("-95220.50")).toBe("−95 220,50 сом");
     expect(formatMoney(undefined)).toBe("—");
+  });
+});
+
+describe("compareMoney", () => {
+  it("compares decimal strings exactly", () => {
+    expect(compareMoney("84000.00", "84000")).toBe(0);
+    expect(compareMoney("0.10", "0.09")).toBe(1);
+    expect(compareMoney("9999999999999.99", "10000000000000.00")).toBe(-1);
+    expect(compareMoney("-5", "0")).toBe(-1);
+  });
+});
+
+describe("currencySign", () => {
+  it("shows KGS as сом", () => {
+    expect(currencySign("KGS")).toBe("сом");
+    expect(currencySign("USD")).toBe("USD");
   });
 });

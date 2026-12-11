@@ -5,37 +5,57 @@ import { usePermission } from "@/entities/session";
 import { getErrorMessage, statusOf } from "@/shared/api";
 import type { crudQueries } from "@/shared/lib/crudQueries";
 import { DEFAULT_PAGE_SIZE, useListParams } from "@/shared/lib/useListParams";
+import { useLocalListParams } from "@/shared/lib/useLocalListParams";
 import {
   Alert,
   Button,
   ConfirmDialog,
   DataTable,
   Empty,
+  Input,
   Modal,
   Pagination,
   SearchInput,
+  Select,
   Toolbar,
   type Column,
 } from "@/shared/ui";
-import type { DictionaryConfig } from "../model/types";
+import type { DictionaryConfig, FormValues } from "../model/types";
 import { DictionaryForm } from "./DictionaryForm";
-import { normalize } from "../model/normalize";
+import { emptyValues, normalize, toFormValues } from "../model/normalize";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- тип входных данных задаёт конкретный справочник
 type Queries<T extends { id: number }> = ReturnType<typeof crudQueries<T, any>>;
 
+const filterNames = (c: DictionaryConfig<never>) => [
+  ...(c.filters ?? []).map((f) => f.name),
+  ...(c.period ? [`${c.period.field}__gte`, `${c.period.field}__lte`] : []),
+  ...(c.projectFilter ? ["project"] : []),
+];
+
 export function DictionaryTab<T extends { id: number }>({
   config,
   queries,
+  fixed,
 }: {
   config: DictionaryConfig<T>;
   queries: Queries<T>;
+  /**
+   * Вложенный список (строки акта, выплаты по вознаграждению): фильтр и значения
+   * для новых записей, например { act: 12 }. Параметры списка тогда не пишутся в адрес.
+   */
+  fixed?: Record<string, number>;
 }) {
-  const canEdit = usePermission(config.editPerm);
-  const list = useListParams();
+  const canEdit = usePermission(config.editPerm ?? "");
+  const canCreate = usePermission(config.createPerm ?? config.editPerm ?? "");
+  const writable = config.fields.length > 0;
+  const urlList = useListParams<string>(filterNames(config as DictionaryConfig<never>));
+  const localList = useLocalListParams();
+  const list = fixed ? localList : urlList;
   const ordering = list.ordering || config.defaultOrdering;
   const { data, isFetching, isError, error } = queries.useList({
     ...list.query,
+    ...fixed,
     ...(ordering && { ordering }),
   });
   const create = queries.useCreate();
@@ -44,13 +64,15 @@ export function DictionaryTab<T extends { id: number }>({
 
   const [editing, setEditing] = useState<T | "new" | null>(null);
   const [deleting, setDeleting] = useState<T | null>(null);
+  const [viewing, setViewing] = useState<T | null>(null);
 
   const actions: Column<T> = {
     key: "actions",
     header: <span className="sr-only">Действия</span>,
     className: "w-px whitespace-nowrap text-right",
     cell: (item) => (
-      <div className="flex justify-end gap-1">
+      // Клик по кнопкам не должен открывать карточку строки.
+      <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
         <Button
           size="sm"
           variant="ghost"
@@ -75,23 +97,76 @@ export function DictionaryTab<T extends { id: number }>({
   };
 
   const isNew = editing === "new";
+  const formValues = (item: T | "new"): FormValues =>
+    item === "new"
+      ? { ...emptyValues(config.fields), ...config.defaults?.() }
+      : (config.toValues?.(item) ??
+        toFormValues(config.fields, item as unknown as Record<string, unknown>));
+  const filtered = list.search || Object.keys(list.values).some((k) => list.values[k]);
 
   return (
     <div>
       <Toolbar
         actions={
-          canEdit && (
+          writable &&
+          canCreate && (
             <Button variant="primary" onClick={() => setEditing("new")}>
               <Plus size={18} /> Добавить {config.noun.acc}
             </Button>
           )
         }
       >
-        <SearchInput
-          value={list.search}
-          onChange={(search) => list.set({ search })}
-          placeholder={config.searchPlaceholder}
-        />
+        {config.searchPlaceholder && (
+          <SearchInput
+            value={list.search}
+            onChange={(search) => list.set({ search })}
+            placeholder={config.searchPlaceholder}
+          />
+        )}
+        {config.filters?.map((f) => (
+          <Select
+            key={f.name}
+            className="w-auto max-w-60"
+            value={list.values[f.name] ?? ""}
+            onChange={(e) => list.set({ [f.name]: e.target.value })}
+            aria-label={f.all}
+          >
+            <option value="">{f.all}</option>
+            {f.options.map((o) => (
+              <option key={o.code} value={o.code}>
+                {o.label}
+              </option>
+            ))}
+          </Select>
+        ))}
+        {config.projectFilter && (
+          <Input
+            className="w-32"
+            inputMode="numeric"
+            placeholder="Объект №"
+            aria-label="Номер объекта"
+            value={list.values.project ?? ""}
+            onChange={(e) => list.set({ project: e.target.value.replace(/\D/g, "") })}
+          />
+        )}
+        {config.period && (
+          <div className="flex items-center gap-1.5 text-sm text-muted">
+            <span>{config.period.label}</span>
+            {(["gte", "lte"] as const).map((op) => {
+              const name = `${config.period!.field}__${op}`;
+              return (
+                <Input
+                  key={op}
+                  type="date"
+                  className="w-auto"
+                  aria-label={`${config.period!.label} ${op === "gte" ? "с" : "по"}`}
+                  value={list.values[name] ?? ""}
+                  onChange={(e) => list.set({ [name]: e.target.value })}
+                />
+              );
+            })}
+          </div>
+        )}
       </Toolbar>
 
       {isError ? (
@@ -100,16 +175,19 @@ export function DictionaryTab<T extends { id: number }>({
         <div className="space-y-3">
           <DataTable
             rows={data?.results}
-            columns={canEdit ? [...config.columns, actions] : config.columns}
+            columns={writable && canEdit ? [...config.columns, actions] : config.columns}
             rowKey={(r) => r.id}
             loading={isFetching}
             ordering={ordering}
             onOrderingChange={(o) => list.set({ ordering: o })}
+            onRowClick={config.details ? setViewing : undefined}
             empty={
-              <Empty title={list.search ? "Ничего не нашлось" : "Справочник пуст"}>
-                {list.search
-                  ? "Измените запрос."
-                  : canEdit
+              <Empty
+                title={filtered ? "Ничего не нашлось" : (config.emptyTitle ?? "Записей пока нет")}
+              >
+                {filtered
+                  ? "Измените запрос или фильтры."
+                  : writable && canCreate
                     ? `Добавьте первую запись кнопкой «Добавить ${config.noun.acc}».`
                     : undefined}
               </Empty>
@@ -126,20 +204,33 @@ export function DictionaryTab<T extends { id: number }>({
         </div>
       )}
 
+      {config.details && (
+        <Modal
+          open={viewing !== null}
+          onOpenChange={(o) => !o && setViewing(null)}
+          title={viewing ? config.details.title(viewing) : ""}
+          size="lg"
+        >
+          {viewing && config.details.render(viewing)}
+        </Modal>
+      )}
+
       <Modal
         open={editing !== null}
         onOpenChange={(o) => !o && setEditing(null)}
         title={isNew ? `Новая запись: ${config.noun.one}` : `Изменить ${config.noun.acc}`}
+        size={config.formSize ?? "md"}
       >
         {editing !== null && (
           <DictionaryForm
             fields={config.fields}
-            initial={isNew ? undefined : config.toValues(editing)}
+            initial={formValues(editing)}
+            wide={config.formSize === "lg"}
             submitLabel={isNew ? "Добавить" : "Сохранить"}
             pending={create.isPending || update.isPending}
             onCancel={() => setEditing(null)}
             onSubmit={(values, setServerErrors) => {
-              const payload = normalize(config.fields, values);
+              const payload = { ...normalize(config.fields, values), ...fixed };
               const done = () => {
                 toast.success(isNew ? "Запись добавлена" : "Изменения сохранены");
                 setEditing(null);
@@ -148,12 +239,17 @@ export function DictionaryTab<T extends { id: number }>({
                 const message = setServerErrors(e);
                 if (message) toast.error(message);
               };
-              if (isNew) create.mutate(payload as never, { onSuccess: done, onError: fail });
-              else
-                update.mutate(
-                  { id: editing.id, data: payload as never },
-                  { onSuccess: done, onError: fail },
-                );
+              if (isNew) return create.mutate(payload as never, { onSuccess: done, onError: fail });
+              // PATCH: только изменённые поля.
+              const before = normalize(config.fields, formValues(editing));
+              const changed = Object.fromEntries(
+                Object.entries(payload).filter(([k, v]) => v !== before[k]),
+              );
+              if (Object.keys(changed).length === 0) return setEditing(null);
+              update.mutate(
+                { id: editing.id, data: changed as never },
+                { onSuccess: done, onError: fail },
+              );
             }}
           />
         )}

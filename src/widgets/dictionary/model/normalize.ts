@@ -1,12 +1,37 @@
-import type { DictionaryField } from "./types";
+import type { DictionaryField, FormValues } from "./types";
 
-/** Деньги отправляем строкой с точкой, как требует API. */
-export const normalize = (fields: DictionaryField[], values: Record<string, string>) =>
+const toDecimal = (v: string) => v.replace(/\s/g, "").replace(",", ".");
+
+/**
+ * Значения формы → тело запроса. Деньги и количества — строкой с точкой (не float),
+ * номера связей — числом, пустые необязательные поля — null.
+ */
+export const normalize = (fields: DictionaryField[], values: FormValues) =>
   Object.fromEntries(
-    fields.map((f) => [
-      f.name,
-      f.type === "money"
-        ? (values[f.name] ?? "").replace(/\s/g, "").replace(",", ".")
-        : values[f.name],
-    ]),
+    fields.map((f) => {
+      const raw = values[f.name];
+      if (f.type === "checkbox") return [f.name, raw === true];
+      const v = typeof raw === "string" ? raw.trim() : "";
+      if (v === "") {
+        const empty =
+          f.nullable || ["ref", "user", "date", "money", "decimal"].includes(f.type ?? "");
+        return [f.name, empty ? null : ""];
+      }
+      if (f.type === "money" || f.type === "decimal") return [f.name, toDecimal(v)];
+      if (f.type === "ref" || f.type === "user") return [f.name, Number(v)];
+      return [f.name, v];
+    }),
   );
+
+/** Запись → значения формы (null → "", числа → строки). */
+export const toFormValues = (fields: DictionaryField[], item: Record<string, unknown>) =>
+  Object.fromEntries(
+    fields.map((f) => {
+      const v = item[f.name];
+      if (f.type === "checkbox") return [f.name, v === true];
+      return [f.name, v == null ? "" : String(v)];
+    }),
+  ) as FormValues;
+
+export const emptyValues = (fields: DictionaryField[]) =>
+  Object.fromEntries(fields.map((f) => [f.name, f.type === "checkbox" ? false : ""])) as FormValues;

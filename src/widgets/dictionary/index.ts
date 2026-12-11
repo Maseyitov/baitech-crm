@@ -1,2 +1,2 @@
 export { DictionaryTab } from "./ui/DictionaryTab";
-export type { DictionaryConfig, DictionaryField } from "./model/types";
+export type { DictionaryConfig, DictionaryField, FormValues, ListFilter } from "./model/types";

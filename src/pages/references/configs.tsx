@@ -6,6 +6,7 @@ import type { DictionaryConfig } from "@/widgets/dictionary";
 export const rateConfig: DictionaryConfig<Rate> = {
   noun: { one: "расценка", acc: "расценку" },
   editPerm: "fin.rates",
+  emptyTitle: "Справочник пуст",
   searchPlaceholder: "Название работы",
   defaultOrdering: "name",
   columns: [
@@ -41,6 +42,7 @@ export const rateConfig: DictionaryConfig<Rate> = {
 export const systemTypeConfig: DictionaryConfig<SystemType> = {
   noun: { one: "тип системы", acc: "тип системы" },
   editPerm: "passport.edit",
+  emptyTitle: "Справочник пуст",
   searchPlaceholder: "Название или описание",
   defaultOrdering: "name",
   columns: [
@@ -66,6 +68,7 @@ export const systemTypeConfig: DictionaryConfig<SystemType> = {
 export const employeeTypeConfig: DictionaryConfig<EmployeeType> = {
   noun: { one: "тип сотрудника", acc: "тип сотрудника" },
   editPerm: "employee_types.manage",
+  emptyTitle: "Справочник пуст",
   searchPlaceholder: "Название",
   defaultOrdering: "name",
   columns: [

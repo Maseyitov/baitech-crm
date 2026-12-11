@@ -10,3 +10,5 @@ export {
   useResetEmployeePassword,
   useToggleEmployeeActive,
 } from "./model/queries";
+export { useEmployeeDirectory } from "./model/names";
+export { UserName } from "./ui/UserName";

@@ -15,6 +15,15 @@ import {
   ReferencesPage,
   SystemTypesTab,
 } from "@/pages/references";
+import {
+  ActsTab,
+  ExpensesTab,
+  FinancePage,
+  PayKitsTab,
+  PaymentsTab,
+  RewardsTab,
+  SnapshotsTab,
+} from "@/pages/finance";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
@@ -44,8 +53,21 @@ export const router = createBrowserRouter([
               { path: "audit", element: <AuditTab /> },
             ],
           },
+          {
+            path: "/finance",
+            handle: { title: "Финансы" },
+            element: <FinancePage />,
+            children: [
+              { path: "expenses", element: <ExpensesTab /> },
+              { path: "payments", element: <PaymentsTab /> },
+              { path: "acts", element: <ActsTab /> },
+              { path: "pay-kits", element: <PayKitsTab /> },
+              { path: "rewards", element: <RewardsTab /> },
+              { path: "snapshots", element: <SnapshotsTab /> },
+            ],
+          },
           ...sections
-            .filter((s) => s.path !== "/references")
+            .filter((s) => s.path !== "/references" && s.path !== "/finance")
             .map((s) => ({
               path: s.path,
               handle: { title: s.title },
