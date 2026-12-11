@@ -1,4 +1,4 @@
-import { api } from "@/shared/api/instance";
+import { api } from "@/shared/api";
 import type { Client } from "../model/types";
 
 export const clientApi = {

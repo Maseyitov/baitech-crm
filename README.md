@@ -10,6 +10,8 @@ npm install
 npm run dev
 ```
 
+По умолчанию `/api` проксируется на `http://localhost:8000` (меняется в `API_PROXY_TARGET`).
+
 Скрипты: `dev`, `build`, `lint`, `test`, `format`.
 
 ## Структура (Feature-Sliced Design)

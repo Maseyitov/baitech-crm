@@ -1,6 +1,8 @@
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 import { LayoutDashboard, LogOut, Users, Handshake } from "lucide-react";
-import { useSession } from "@/entities/session";
+import { useMe } from "@/entities/session";
+import { labelOf, useMeta } from "@/entities/meta";
+import { useLogout } from "@/features/auth";
 import { cn } from "@/shared/lib/cn";
 
 const nav = [
@@ -10,8 +12,9 @@ const nav = [
 ];
 
 export function AppLayout() {
-  const logout = useSession((s) => s.logout);
-  const navigate = useNavigate();
+  const logout = useLogout();
+  const { data: user } = useMe();
+  const { data: meta } = useMeta();
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
@@ -45,11 +48,12 @@ export function AppLayout() {
             ),
           )}
         </nav>
+        <Link to="/profile" className="mx-3 rounded-lg px-3 py-2 hover:bg-slate-100">
+          <div className="truncate text-sm font-medium">{user?.full_name}</div>
+          <div className="truncate text-xs text-slate-500">{labelOf(meta?.roles, user?.role)}</div>
+        </Link>
         <button
-          onClick={() => {
-            logout();
-            navigate("/login", { replace: true });
-          }}
+          onClick={logout}
           className="m-3 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
         >
           <LogOut size={18} /> Выйти

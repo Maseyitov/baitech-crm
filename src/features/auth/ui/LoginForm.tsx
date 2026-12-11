@@ -1,55 +1,57 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
-import { toast } from "sonner";
-import { useSession } from "@/entities/session";
-import { Button, Input } from "@/shared/ui";
-import { authApi } from "../api/authApi";
+import { isAxiosError } from "axios";
+import { applyServerErrors } from "@/shared/api";
+import { Button, Field, Input } from "@/shared/ui";
 import { loginSchema, type LoginValues } from "../model/schema";
+import { useLogin } from "../model/useLogin";
 
 export function LoginForm() {
-  const navigate = useNavigate();
-  const setToken = useSession((s) => s.setToken);
+  const login = useLogin();
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
-  } = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
-  });
+  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
-  const login = useMutation({
-    mutationFn: authApi.login,
-    onSuccess: ({ token }) => {
-      setToken(token);
-      navigate("/clients", { replace: true });
-    },
-    onError: () => toast.error("Неверный email или пароль"),
-  });
+  const onSubmit = (values: LoginValues) =>
+    login.mutate(values, {
+      onError: (error) => {
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        const message =
+          status === 401
+            ? "Неверный email или пароль"
+            : status === 429
+              ? "Слишком много попыток. Подождите минуту."
+              : applyServerErrors(error, setError, ["email", "password"]);
+        if (message) setError("root", { message });
+      },
+    });
 
   return (
-    <form onSubmit={handleSubmit((v) => login.mutate(v))} className="space-y-4" noValidate>
-      <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-slate-700">Email</span>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <Field label="Email" error={errors.email?.message}>
         <Input
           type="email"
           autoComplete="email"
           aria-invalid={!!errors.email}
           {...register("email")}
         />
-        {errors.email && <span className="text-xs text-danger">{errors.email.message}</span>}
-      </label>
-      <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-slate-700">Пароль</span>
+      </Field>
+      <Field label="Пароль" error={errors.password?.message}>
         <Input
           type="password"
           autoComplete="current-password"
           aria-invalid={!!errors.password}
           {...register("password")}
         />
-        {errors.password && <span className="text-xs text-danger">{errors.password.message}</span>}
-      </label>
+      </Field>
+      {errors.root && (
+        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+          {errors.root.message}
+        </p>
+      )}
       <Button type="submit" className="w-full" disabled={login.isPending}>
         {login.isPending ? "Входим…" : "Войти"}
       </Button>
