@@ -30,6 +30,19 @@ describe("applyServerErrors", () => {
 
 describe("getErrorMessage", () => {
   it("reports a network error", () => {
-    expect(getErrorMessage(new AxiosError("Network Error"))).toMatch(/Нет связи/);
+    expect(getErrorMessage(new AxiosError("Network Error"))).toMatch(
+      /связаться с сервером|Нет интернета/,
+    );
+  });
+});
+
+describe("server and network errors", () => {
+  it("explains 502 from nginx instead of showing raw HTML", () => {
+    expect(getErrorMessage(httpError(502, "<html>Bad Gateway</html>"))).toMatch(
+      /Сервер сейчас недоступен/,
+    );
+  });
+  it("uses own text for 403 without detail", () => {
+    expect(getErrorMessage(httpError(403, {}))).toMatch(/нет прав/);
   });
 });

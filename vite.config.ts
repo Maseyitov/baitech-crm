@@ -13,7 +13,12 @@ export default defineConfig(({ mode }) => {
     },
     // В разработке /api проксируется на бэкенд, чтобы не упираться в CORS.
     server: {
-      proxy: { "/api": env.API_PROXY_TARGET || "http://localhost:8000" },
+      proxy: {
+        "/api": {
+          target: env.API_PROXY_TARGET || "https://crm.baitech.kg",
+          changeOrigin: true,
+        },
+      },
     },
     test: { environment: "jsdom", env: { VITE_API_URL: "http://localhost:3000/api" } },
   };

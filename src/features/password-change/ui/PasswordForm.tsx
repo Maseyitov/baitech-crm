@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { applyServerErrors } from "@/shared/api";
-import { Button, Field, Input } from "@/shared/ui";
+import { Button, Field, PasswordInput } from "@/shared/ui";
 import { sessionApi } from "@/entities/session";
 import { passwordSchema, type PasswordValues } from "../model/schema";
 
@@ -37,24 +37,21 @@ export function PasswordForm() {
       noValidate
     >
       <Field label="Текущий пароль" error={errors.old_password?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
           aria-invalid={!!errors.old_password}
           {...register("old_password")}
         />
       </Field>
       <Field label="Новый пароль" error={errors.new_password?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           aria-invalid={!!errors.new_password}
           {...register("new_password")}
         />
       </Field>
       <Field label="Повторите новый пароль" error={errors.confirm?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           aria-invalid={!!errors.confirm}
           {...register("confirm")}

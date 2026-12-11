@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-По умолчанию `/api` проксируется на `http://localhost:8000` (меняется в `API_PROXY_TARGET`).
+По умолчанию `/api` проксируется на `https://crm.baitech.kg`. Для локального бэкенда укажите в `.env` `API_PROXY_TARGET=http://localhost:8000`.
 
 Скрипты: `dev`, `build`, `lint`, `test`, `format`.
 

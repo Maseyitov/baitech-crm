@@ -1,10 +1,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isAxiosError } from "axios";
-import { applyServerErrors } from "@/shared/api";
-import { Button, Field, Input } from "@/shared/ui";
+import { LoaderCircle } from "lucide-react";
+import { applyServerErrors, statusOf } from "@/shared/api";
+import { Alert, Button, Field, Input, PasswordInput } from "@/shared/ui";
 import { loginSchema, type LoginValues } from "../model/schema";
 import { useLogin } from "../model/useLogin";
+
+const LAST_EMAIL = "last-login-email";
 
 export function LoginForm() {
   const login = useLogin();
@@ -12,52 +14,70 @@ export function LoginForm() {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: localStorage.getItem(LAST_EMAIL) ?? "", password: "" },
+  });
 
-  const onSubmit = (values: LoginValues) =>
+  const onSubmit = (values: LoginValues) => {
+    clearErrors("root");
     login.mutate(values, {
+      onSuccess: () => localStorage.setItem(LAST_EMAIL, values.email),
       onError: (error) => {
-        const status = isAxiosError(error) ? error.response?.status : undefined;
-        const message =
-          status === 401
-            ? "Неверный email или пароль"
-            : status === 429
-              ? "Слишком много попыток. Подождите минуту."
-              : applyServerErrors(error, setError, ["email", "password"]);
-        if (message) setError("root", { message });
+        const status = statusOf(error);
+        if (status === 401) {
+          setError("root", {
+            type: "auth",
+            message:
+              "Неверный email или пароль. Проверьте раскладку клавиатуры и Caps Lock. Если учётную запись отключили, обратитесь к руководителю.",
+          });
+          return;
+        }
+        const message = applyServerErrors(error, setError, ["email", "password"]);
+        if (message)
+          setError("root", { type: status && status >= 500 ? "server" : "other", message });
       },
     });
+  };
+
+  const rootTitle =
+    errors.root?.type === "auth"
+      ? "Не удалось войти"
+      : errors.root?.type === "server"
+        ? "Сервер недоступен"
+        : undefined;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      {errors.root && <Alert title={rootTitle}>{errors.root.message}</Alert>}
       <Field label="Email" error={errors.email?.message}>
         <Input
           type="email"
-          autoComplete="email"
+          inputMode="email"
+          autoComplete="username"
+          autoFocus={!localStorage.getItem(LAST_EMAIL)}
+          placeholder="name@baitech.kg"
           aria-invalid={!!errors.email}
           {...register("email")}
         />
       </Field>
       <Field label="Пароль" error={errors.password?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
+          autoFocus={!!localStorage.getItem(LAST_EMAIL)}
           aria-invalid={!!errors.password}
           {...register("password")}
         />
       </Field>
-      {errors.root && (
-        <p
-          role="alert"
-          className="rounded-ctl border border-[#edb9b3] bg-bad-soft px-3 py-2 text-[13.5px] text-bad"
-        >
-          {errors.root.message}
-        </p>
-      )}
       <Button type="submit" variant="primary" className="w-full" disabled={login.isPending}>
+        {login.isPending && <LoaderCircle size={16} className="animate-spin" />}
         {login.isPending ? "Входим…" : "Войти"}
       </Button>
+      <p className="text-center text-[13px] text-muted">
+        Забыли пароль? Обратитесь к руководителю — он задаст новый.
+      </p>
     </form>
   );
 }
