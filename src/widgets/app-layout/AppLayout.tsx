@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import { Menu, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
+import { GlobalSearch } from "@/features/global-search";
 
 const usePageTitle = () => {
   const matches = useMatches();
@@ -51,7 +52,11 @@ export function AppLayout() {
             <Menu size={22} />
           </button>
           <h1 className="truncate text-[17px]">{title}</h1>
-          <div className="flex-1" />
+          <div className="flex flex-1 justify-end">
+            <div className="hidden w-full max-w-[320px] md:block">
+              <GlobalSearch />
+            </div>
+          </div>
           <UserMenu />
         </header>
         <main key={pathname} className="w-full max-w-[1500px] p-4 sm:p-5">

@@ -6,11 +6,13 @@ import { LoginPage } from "@/pages/login";
 import { DashboardPage } from "@/pages/dashboard";
 import { ProfilePage } from "@/pages/profile";
 import { SectionPage } from "@/pages/section";
+import { ChatsPage } from "@/pages/chats";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 
 const pages: Record<string, React.ReactNode> = {
   "/dashboard": <DashboardPage />,
+  "/chats": <ChatsPage />,
 };
 
 export const router = createBrowserRouter([
@@ -27,6 +29,23 @@ export const router = createBrowserRouter([
             handle: { title: s.title },
             element: pages[s.path] ?? <SectionPage title={s.title} />,
           })),
+          { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
+          // Карточки из глобального поиска; экраны появятся с подключением разделов.
+          {
+            path: "/projects/:id",
+            handle: { title: "Объект" },
+            element: <SectionPage title="Объект" />,
+          },
+          {
+            path: "/catalog/:id",
+            handle: { title: "Товар" },
+            element: <SectionPage title="Товар" />,
+          },
+          {
+            path: "/sales/clients/:id",
+            handle: { title: "Клиент" },
+            element: <SectionPage title="Клиент" />,
+          },
           { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
         ],
       },

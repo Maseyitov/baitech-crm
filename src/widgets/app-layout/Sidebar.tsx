@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
 import { usePermission } from "@/entities/session";
+import { useUnreadChat } from "@/entities/chat";
 import { navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
 import logo from "@/shared/assets/logo-word-dark-bg.png";
@@ -9,8 +10,9 @@ function NavItem({
   title,
   icon: Icon,
   perm,
+  count,
   onNavigate,
-}: Section & { onNavigate?: () => void }) {
+}: Section & { count?: number; onNavigate?: () => void }) {
   const allowed = usePermission(perm ?? []);
   if (!allowed) return null;
   return (
@@ -29,6 +31,11 @@ function NavItem({
         <>
           <Icon size={20} strokeWidth={1.8} className={cn("flex-none", isActive && "text-glow")} />
           {title}
+          {!!count && (
+            <span className="ml-auto grid h-[19px] min-w-[19px] place-items-center rounded-full bg-bad px-1.5 text-[11.5px] font-semibold text-white">
+              {count}
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -36,6 +43,7 @@ function NavItem({
 }
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const unreadChat = useUnreadChat();
   return (
     <div className="flex h-full flex-col px-2.5 pt-3.5 pb-6">
       <div className="flex items-end gap-2 px-2.5 pt-2 pb-4">
@@ -51,7 +59,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {group.title}
             </h5>
             {group.items.map((item) => (
-              <NavItem key={item.path} {...item} onNavigate={onNavigate} />
+              <NavItem
+                key={item.path}
+                {...item}
+                count={item.path === "/chats" ? unreadChat : undefined}
+                onNavigate={onNavigate}
+              />
             ))}
           </div>
         ))}
