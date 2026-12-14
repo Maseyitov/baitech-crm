@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { usePermission } from "@/entities/session";
 import { accessQueries, estimateQueries, memberQueries } from "@/entities/project";
 import { commentQueries, eventQueries } from "@/entities/site";
-import { Card, CardTitle, Segments } from "@/shared/ui";
+import { Card, CardTitle } from "@/shared/ui";
 import { DictionaryTab } from "@/widgets/dictionary";
 import { commentConfig, projectEventConfig } from "@/widgets/site-work";
 import { useProject, useProjectScope } from "../model/context";
@@ -69,24 +69,18 @@ export function ProjectAccess() {
   );
 }
 
-export function ProjectHistory() {
-  const fixed = useProjectScope();
-  const [tab, setTab] = useState<"comments" | "events">("comments");
+export function ProjectComments() {
   return (
-    <ProjectSection title="История">
-      <Segments
-        items={[
-          ["comments", "Комментарии"],
-          ["events", "События"],
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      {tab === "comments" ? (
-        <DictionaryTab config={commentConfig} queries={commentQueries} fixed={fixed} />
-      ) : (
-        <DictionaryTab config={projectEventConfig} queries={eventQueries} fixed={fixed} />
-      )}
+    <ProjectSection title="Комментарии">
+      <DictionaryTab config={commentConfig} queries={commentQueries} fixed={useProjectScope()} />
+    </ProjectSection>
+  );
+}
+
+export function ProjectHistory() {
+  return (
+    <ProjectSection title="История объекта">
+      <DictionaryTab config={projectEventConfig} queries={eventQueries} fixed={useProjectScope()} />
     </ProjectSection>
   );
 }

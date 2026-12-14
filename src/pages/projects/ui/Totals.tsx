@@ -46,26 +46,95 @@ export function EstimateTotals() {
   );
 }
 
-/** Деньги объекта: договоры, акты, поступления, расходы, прибыль. */
+function Group({
+  title,
+  rows,
+  tone,
+}: {
+  title: string;
+  rows: [string, ReactNode][];
+  tone?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-card border border-line bg-surface p-4 shadow-card",
+        tone && "border-t-3 border-t-green",
+      )}
+    >
+      <h3 className="mb-2.5 font-head text-base font-bold text-navy">{title}</h3>
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 text-[13px]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted">{k}</dt>
+            <dd className="text-right font-semibold tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Деньги объекта четырьмя блоками, как на бэкенде: план, начислено, деньги, итог. */
 export function FinanceTotals() {
   const p = useProject();
   const { data, error, isLoading } = useProjectFinanceSummary(p.id);
   if (error) return <Alert>{getErrorMessage(error)}</Alert>;
-  if (isLoading) return <div className="h-20 animate-pulse rounded-card bg-surface2" />;
+  if (isLoading) return <div className="h-40 animate-pulse rounded-card bg-surface2" />;
   if (!data) return null;
-  const m = (v: string | undefined) => <Money value={v ?? "0"} currency={p.currency} />;
+  const m = (v: string | undefined) =>
+    v === undefined ? "—" : <Money value={v} currency={p.currency} />;
+  const profit = data.profit !== undefined;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <Tile value={m(data.contract_total)} label="Сумма договоров" />
-      <Tile value={m(data.acts_signed)} label="Подписано актов" />
-      <Tile value={m(data.received)} label="Получено" />
-      <Tile value={m(data.receivable)} label="Ждём оплату" />
-      <Tile value={m(data.plan_cost)} label="Плановая себестоимость" />
-      <Tile value={m(data.expenses)} label="Расходы" />
-      <Tile value={m(data.cash)} label="Деньги на объекте" />
-      {data.profit !== undefined && (
-        <Tile value={m(data.profit)} label={data.final ? "Прибыль" : "Прибыль (прогноз)"} accent />
-      )}
-    </div>
+    <>
+      <div className="rounded-card border border-line bg-surface px-4 py-3 text-sm shadow-card">
+        <b>Результат {data.final ? "окончательный" : "предварительный"}</b>
+        {!data.final && (
+          <span className="text-muted">
+            {" "}
+            — объект ещё не закрыт финансово, цифры будут меняться.
+          </span>
+        )}
+      </div>
+      <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <Group
+          title="План"
+          tone
+          rows={[
+            ["Договор", m(data.contract_total)],
+            ["План себестоимости", m(data.plan_cost)],
+            ...(profit
+              ? ([["Прогноз результата", m(data.forecast)]] as [string, ReactNode][])
+              : []),
+          ]}
+        />
+        <Group
+          title="Начисленный факт"
+          rows={[
+            ["Подписано актов", m(data.acts_signed)],
+            ["Принятая выручка", m(data.revenue)],
+            ["Расходы", m(data.expenses)],
+            ...(profit
+              ? ([
+                  ["Вознаграждения", m(data.rewards_accrued)],
+                  ["Прибыль до вознаграждений", m(data.profit_before_rewards)],
+                  ["Прибыль", m(data.profit)],
+                ] as [string, ReactNode][])
+              : []),
+          ]}
+        />
+        <Group
+          title="Денежный факт"
+          rows={[
+            ["Получено", m(data.received)],
+            ...(profit
+              ? ([["Выплачено вознаграждений", m(data.rewards_paid)]] as [string, ReactNode][])
+              : []),
+            ["Баланс", m(data.cash)],
+            ["Ждём оплату", m(data.receivable)],
+          ]}
+        />
+      </div>
+    </>
   );
 }

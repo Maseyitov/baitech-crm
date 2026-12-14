@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import {
+  ClientView,
   DesignStages,
   EstimateFiles,
   EstimateTotals,
   FinanceTotals,
   ProjectAccess,
+  ProjectComments,
   ProjectGpr,
   ProjectHistory,
   ProjectMembers,
@@ -14,21 +16,33 @@ import {
   ProjectPassport,
   ProjectSchedule,
   ScopedBox,
+  TrialChips,
   type ProjectTabDef,
 } from "@/pages/projects";
 import { ContractsTab, EstimateTab } from "@/pages/sales";
 import { RequestsTab, SupplyListsTab } from "@/pages/supply";
 import { MovesTab, StockBalanceTab } from "@/pages/warehouse";
 import { DeploymentsTab } from "@/pages/teams";
-import { ActsTab, ExpensesTab, PaymentsTab } from "@/pages/finance";
+import {
+  ActsTab,
+  ExpensesTab,
+  PayKitsTab,
+  PaymentsTab,
+  RewardsTab,
+  SnapshotsTab,
+} from "@/pages/finance";
+import { PlanItemsTab } from "@/pages/work-plan";
+import { ChatThread } from "@/pages/chats";
 import {
   BlockersTab,
   DesignTab,
   DocumentsTab,
   InputsTab,
   MaterialsTab,
+  MobilizationTab,
   PtoTab,
   RemarksTab,
+  StagesTab,
   SystemsTab,
   TasksTab,
 } from "@/pages/site-work";
@@ -116,13 +130,7 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
     path: "design",
     label: "Проектирование",
     perm: PV,
-    element: (
-      <>
-        <DesignStages />
-        <ScopedBox title="Разделы проекта" render={(f) => <DesignTab fixed={f} />} />
-        <ScopedBox title="Исходные данные" render={(f) => <InputsTab fixed={f} />} />
-      </>
-    ),
+    element: <DesignStages />,
   },
   {
     path: "pto",
@@ -151,26 +159,106 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
         <FinanceTotals />
         <ScopedBox title="Расходы" perm="fin.expenses" render={(f) => <ExpensesTab fixed={f} />} />
         <ScopedBox
-          title="Поступления"
+          title="Оплаты от заказчика"
           perm="fin.payments"
           render={(f) => <PaymentsTab fixed={f} />}
+        />
+        <ScopedBox
+          title="Платёжные комплекты"
+          perm="fin.docs"
+          render={(f) => <PayKitsTab fixed={f} />}
+        />
+        <ScopedBox
+          title="Финансовые срезы"
+          perm="fin.profit"
+          render={(f) => <SnapshotsTab fixed={f} />}
         />
       </>
     ),
   },
   {
-    path: "remarks",
-    label: "Замечания",
+    path: "rewards",
+    label: "Вознаграждения",
+    perm: "fin.rewards",
+    element: (
+      <ScopedBox
+        title="Вознаграждения"
+        perm="fin.rewards"
+        render={(f) => <RewardsTab fixed={f} />}
+      />
+    ),
+  },
+  { path: "client", label: "Кабинет заказчика", perm: PV, element: <ClientView /> },
+  {
+    path: "chat",
+    label: "Чат",
+    perm: PV,
+    element: (
+      <ScopedBox
+        title="Чат проекта"
+        render={(f) => (
+          <div className="-mx-4 -mb-4 h-[65vh] border-t border-line">
+            <ChatThread code={`obj:${f.project}`} />
+          </div>
+        )}
+      />
+    ),
+  },
+  { path: "comments", label: "Комментарии", perm: PV, element: <ProjectComments /> },
+  { path: "history", label: "История", perm: PV, element: <ProjectHistory /> },
+  { path: "passport", label: "Паспорт", perm: PV, element: <ProjectPassport /> },
+  {
+    path: "sections",
+    label: "Разделы проектирования",
     perm: PV,
     element: (
       <>
-        <ScopedBox title="Замечания" render={(f) => <RemarksTab fixed={f} />} />
-        <ScopedBox title="Препятствия" render={(f) => <BlockersTab fixed={f} />} />
+        <ScopedBox title="Разделы проекта" render={(f) => <DesignTab fixed={f} />} />
+        <ScopedBox title="Исходные данные" render={(f) => <InputsTab fixed={f} />} />
       </>
     ),
   },
-  { path: "passport", label: "Паспорт", perm: PV, element: <ProjectPassport /> },
-  { path: "history", label: "История", perm: PV, element: <ProjectHistory /> },
+  {
+    path: "plan",
+    label: "План работ",
+    perm: PV,
+    element: <ScopedBox title="План работ" render={(f) => <PlanItemsTab fixed={f} />} />,
+  },
+  {
+    path: "trials",
+    label: "Испытания",
+    perm: PV,
+    element: (
+      <>
+        <TrialChips />
+        <ScopedBox title="Работы на приёмку" render={(f) => <PlanItemsTab fixed={f} />} />
+      </>
+    ),
+  },
+  {
+    path: "stages",
+    label: "Этапы",
+    perm: PV,
+    element: <ScopedBox title="Этапы объекта" render={(f) => <StagesTab fixed={f} />} />,
+  },
+  {
+    path: "mobilization",
+    label: "Выход на объект",
+    perm: PV,
+    element: <ScopedBox title="Чек-лист выхода" render={(f) => <MobilizationTab fixed={f} />} />,
+  },
+  {
+    path: "remarks",
+    label: "Замечания",
+    perm: PV,
+    element: <ScopedBox title="Замечания" render={(f) => <RemarksTab fixed={f} />} />,
+  },
+  {
+    path: "blockers",
+    label: "Препятствия",
+    perm: PV,
+    element: <ScopedBox title="Препятствия" render={(f) => <BlockersTab fixed={f} />} />,
+  },
   { path: "access", label: "Доступ", perm: "access.manage", element: <ProjectAccess /> },
 ];
 

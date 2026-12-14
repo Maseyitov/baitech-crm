@@ -28,9 +28,12 @@ export { EstimateTotals, FinanceTotals } from "./ui/Totals";
 export {
   EstimateFiles,
   ProjectAccess,
+  ProjectComments,
   ProjectHistory,
   ProjectMembers,
   ProjectPassport,
   ProjectSection,
   ScopedBox,
 } from "./ui/LocalTabs";
+export { ClientView } from "./ui/ClientView";
+export { TrialChips } from "./ui/TrialChips";
