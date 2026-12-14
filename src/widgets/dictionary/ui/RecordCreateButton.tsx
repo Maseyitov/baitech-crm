@@ -18,11 +18,14 @@ export function RecordCreateButton<T extends { id: number }>({
   queries,
   fixed,
   children,
+  compact,
 }: {
   config: DictionaryConfig<T>;
   queries: Queries<T>;
   fixed?: Record<string, number>;
   children: ReactNode;
+  /** Маленькая кнопка в заголовке блока (у бэкенда .btn.small). */
+  compact?: boolean;
 }) {
   const { data: me } = useMe();
   // «+» в шапке ведёт на страницу с ?create=1: форма открывается сразу (кроме вложенных форм).
@@ -45,7 +48,11 @@ export function RecordCreateButton<T extends { id: number }>({
 
   return (
     <>
-      <Button variant="primary" onClick={() => setOpen(true)}>
+      <Button
+        variant="primary"
+        className={compact ? "min-h-8 px-2.5 text-[13px] font-semibold" : undefined}
+        onClick={() => setOpen(true)}
+      >
         <Plus size={16} /> {children}
       </Button>
       <Modal

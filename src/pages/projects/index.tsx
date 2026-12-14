@@ -51,3 +51,5 @@ export {
   SystemsBoard,
   TasksBoard,
 } from "./ui/WorkLists";
+export { PassportBoard } from "./ui/PassportBoard";
+export { PlanBoard, TrialsBoard } from "./ui/PlanBoards";

@@ -20,10 +20,11 @@ import {
   ProjectMembers,
   ProjectOverview,
   ProjectPage,
-  ProjectPassport,
+  PassportBoard,
   ProjectSchedule,
   ScopedBox,
-  TrialChips,
+  PlanBoard,
+  TrialsBoard,
   type ProjectTabDef,
 } from "@/pages/projects";
 import {
@@ -36,7 +37,6 @@ import {
 import { RequestsTab, SupplyListsTab } from "@/pages/supply";
 import { MovesTab, StockBalanceTab } from "@/pages/warehouse";
 import { DeploymentsTab } from "@/pages/teams";
-import { PlanItemsTab } from "@/pages/work-plan";
 import { ChatThread } from "@/pages/chats";
 
 const PV = "projects.view";
@@ -116,25 +116,10 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
   },
   { path: "comments", label: "Комментарии", perm: PV, element: <CommentsBoard /> },
   { path: "history", label: "История", perm: PV, element: <HistoryBoard /> },
-  { path: "passport", label: "Паспорт", perm: PV, element: <ProjectPassport /> },
+  { path: "passport", label: "Паспорт", perm: PV, element: <PassportBoard /> },
   { path: "sections", label: "Разделы проектирования", perm: PV, element: <SectionsBoard /> },
-  {
-    path: "plan",
-    label: "План работ",
-    perm: PV,
-    element: <ScopedBox title="План работ" render={(f) => <PlanItemsTab fixed={f} />} />,
-  },
-  {
-    path: "trials",
-    label: "Испытания",
-    perm: PV,
-    element: (
-      <>
-        <TrialChips />
-        <ScopedBox title="Работы на приёмку" render={(f) => <PlanItemsTab fixed={f} />} />
-      </>
-    ),
-  },
+  { path: "plan", label: "План работ", perm: PV, element: <PlanBoard /> },
+  { path: "trials", label: "Испытания", perm: PV, element: <TrialsBoard /> },
   { path: "stages", label: "Этапы", perm: PV, element: <StagesBoard /> },
   {
     path: "mobilization",
