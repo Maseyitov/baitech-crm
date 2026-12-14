@@ -28,7 +28,7 @@ const filters: [Filter, string][] = [
 ];
 
 const area =
-  "w-full resize-y rounded-ctl border border-field bg-field-bg px-2.5 py-2 text-[13px] outline-none placeholder:text-muted/70 focus:border-green focus:ring-3 focus:ring-green/15";
+  "w-full resize-y rounded-ctl border border-field bg-field-bg px-3 py-2.5 text-[15px] outline-none placeholder:text-muted/70 focus:border-green focus:ring-3 focus:ring-green/15";
 
 const fail = (e: unknown) => toast.error(getErrorMessage(e));
 
@@ -68,7 +68,7 @@ export function RemarksBoard() {
   return (
     <>
       {canAdd && <AddTop target="remark-new" />}
-      <Card className="px-3 py-3">
+      <Card>
         <CardTitle>Замечания</CardTitle>
         <div className="-mt-1 mb-2.5 flex flex-wrap gap-1.5">
           {filters.map(([k, label]) => (
@@ -77,7 +77,7 @@ export function RemarksBoard() {
               type="button"
               onClick={() => setFilter(k)}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors",
+                "rounded-full border px-3 py-1 text-[13px] font-semibold transition-colors",
                 filter === k
                   ? "border-green bg-green text-white"
                   : "border-line text-ink hover:bg-surface2",
@@ -90,7 +90,7 @@ export function RemarksBoard() {
         {error ? (
           <Alert>{getErrorMessage(error)}</Alert>
         ) : isLoading ? null : !rows.length ? (
-          <p className="text-[12.5px] text-muted">Замечаний нет</p>
+          <p className="text-[14px] text-muted">Замечаний нет</p>
         ) : (
           <div className="divide-y divide-line">
             {rows.map((r) => (
@@ -139,7 +139,7 @@ export function RemarksBoard() {
               />
               <Input
                 type="date"
-                className={cn(bkInput, "rounded-ctl")}
+                className={cn(bkInput, "h-[30px] rounded-ctl")}
                 aria-label="Срок"
                 value={form.due}
                 onChange={set("due")}
@@ -150,7 +150,7 @@ export function RemarksBoard() {
               variant="primary"
               size="sm"
               className={bkBtn}
-              disabled={!form.text.trim() || create.isPending}
+              disabled={create.isPending}
             >
               Добавить замечание
             </Button>
@@ -167,7 +167,7 @@ function RemarkRow({ r }: { r: Remark }) {
   return (
     <div className="flex flex-wrap items-start gap-3 py-2">
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-semibold whitespace-pre-line">{r.text}</div>
+        <div className="text-[14.5px] font-semibold whitespace-pre-line">{r.text}</div>
         <div className="mt-0.5 text-[12px] text-muted">
           {meta && <>{meta} · </>}
           {r.executor ? <UserName id={r.executor} /> : "без исполнителя"}
@@ -194,7 +194,7 @@ function Comments({ project }: { project: number }) {
   const [text, setText] = useState("");
   const list: ProjectComment[] = data?.results ?? [];
   return (
-    <Card className="px-3 py-3">
+    <Card>
       <CardTitle>Комментарии</CardTitle>
       {canAdd && (
         <form
@@ -216,12 +216,7 @@ function Comments({ project }: { project: number }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <Button
-            type="submit"
-            size="sm"
-            className={bkBtn}
-            disabled={!text.trim() || create.isPending}
-          >
+          <Button type="submit" size="sm" className={bkBtn} disabled={create.isPending}>
             Отправить
           </Button>
         </form>

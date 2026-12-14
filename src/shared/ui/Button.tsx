@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border-green bg-linear-to-b from-[#07a65a] to-green text-white shadow-pri hover:from-[#059650] hover:to-green-dark",
+          "border-[#038d4b] bg-linear-to-b from-[#07a65a] to-[#038d4b] text-white shadow-pri hover:from-[#059650] hover:to-[#027a41]",
         secondary: "border-line bg-surface text-ink hover:bg-surface2",
         navy: "border-navy bg-navy text-white hover:bg-navy-act",
         danger: "border-line bg-surface text-bad hover:bg-bad-soft",

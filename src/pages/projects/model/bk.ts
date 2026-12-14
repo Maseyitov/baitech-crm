@@ -1,5 +1,5 @@
-/** Маленькое поле в строку (как «Система», «Участок» под замечанием на бэкенде). */
-export const bkInput = "h-[26px] min-h-0 rounded-full px-2.5 py-0 text-[12.5px]";
+/** Маленькое серое поле в строке (как «Основание исключения», «Система» на бэкенде). */
+export const bkInput = "bk-native h-[26px] min-h-0 rounded-full px-2.5 py-0 text-[13px]";
 
-/** Маленькая кнопка в строке. */
-export const bkBtn = "min-h-[26px] px-2 text-[12px] font-bold";
+/** Кнопка в строке (у бэкенда .btn.small — 32px). */
+export const bkBtn = "min-h-8 px-2.5 text-[13px] font-semibold";

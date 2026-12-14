@@ -33,7 +33,7 @@ export function ProjectPage({ tabs }: { tabs: ProjectTabDef[] }) {
 
   return (
     <div className="space-y-3.5">
-      <Card className="relative overflow-hidden border-t-3 border-t-info">
+      <Card className="relative overflow-hidden border-t-3 border-t-accent-line">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="font-head text-[22px] leading-tight font-bold text-navy">{p.name}</h2>

@@ -41,15 +41,15 @@ export function MobChecklist() {
   return (
     <>
       {canEdit && <AddTop target="mob-new" />}
-      <Card className="flex items-baseline gap-2.5 px-3 py-3">
-        <b className={cn("font-head text-[22px] leading-none", ready ? "text-green" : "text-bad")}>
+      <Card className="flex items-baseline gap-3">
+        <b className={cn("font-head text-[30px] leading-none", ready ? "text-green" : "text-bad")}>
           {isLoading ? "…" : ready ? "Готово" : "Не готово"}
         </b>
-        <span className="text-[11.5px] text-muted">Готовность к выходу на объект</span>
+        <span className="text-[13px] text-muted">Готовность к выходу на объект</span>
       </Card>
-      <Card className="px-3 py-3">
+      <Card>
         <CardTitle>Чек-лист выхода на объект</CardTitle>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {items.map((i) => (
             <Row key={i.id} item={i} canEdit={canEdit} />
           ))}
@@ -57,7 +57,7 @@ export function MobChecklist() {
         {canEdit && (
           <form
             id="mob-new"
-            className="mt-1.5 flex scroll-mt-20 items-center gap-2"
+            className="mt-2 flex scroll-mt-20 items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               add();
@@ -75,7 +75,7 @@ export function MobChecklist() {
               variant="primary"
               size="sm"
               className={bkBtn}
-              disabled={!title.trim() || create.isPending}
+              disabled={create.isPending}
             >
               Добавить
             </Button>
@@ -94,7 +94,7 @@ function Row({ item: i, canEdit }: { item: MobItem; canEdit: boolean }) {
     update.mutate({ id: i.id, data: data as never }, { onError: fail });
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1.5">
       <button
         type="button"
         disabled={!canEdit || i.excluded || update.isPending}
@@ -102,23 +102,23 @@ function Row({ item: i, canEdit }: { item: MobItem; canEdit: boolean }) {
         aria-label={i.done ? "Снять отметку" : "Отметить выполненным"}
         aria-pressed={i.done}
         className={cn(
-          "grid size-[22px] flex-none place-items-center rounded-full border text-[11px] font-bold transition-colors",
+          "grid size-[28px] flex-none place-items-center rounded-full border text-[12px] font-bold transition-colors",
           i.done
             ? "border-green bg-green text-white"
             : "border-line bg-surface2 text-ink hover:border-green",
         )}
       >
-        {i.done ? <Check size={12} strokeWidth={3} /> : "O"}
+        {i.done ? <Check size={14} strokeWidth={3} /> : "O"}
       </button>
       <span
-        className={cn("ml-1 text-[12.5px] font-semibold", i.excluded && "text-muted line-through")}
+        className={cn("ml-1 text-[15px] font-semibold", i.excluded && "text-muted line-through")}
       >
         {i.title}
       </span>
       {canEdit &&
         (i.excluded ? (
           <>
-            <span className="text-[12px] text-muted">({i.exclude_basis || "исключён"})</span>
+            <span className="text-[13px] text-muted">({i.exclude_basis || "исключён"})</span>
             <Button
               size="sm"
               className={bkBtn}
@@ -130,7 +130,7 @@ function Row({ item: i, canEdit }: { item: MobItem; canEdit: boolean }) {
         ) : (
           <>
             <Input
-              className={cn(bkInput, "w-24 bg-surface2 px-1.5")}
+              className={cn(bkInput, "w-40 px-2")}
               value={basis}
               onChange={(e) => setBasis(e.target.value)}
               placeholder="Основание исключения"
@@ -148,7 +148,7 @@ function Row({ item: i, canEdit }: { item: MobItem; canEdit: boolean }) {
       {canEdit && (
         <Button
           size="sm"
-          className={cn(bkBtn, "w-[26px] px-0")}
+          className={cn(bkBtn, "w-8 px-0")}
           aria-label="Удалить пункт"
           title="Удалить пункт"
           onClick={() => {
