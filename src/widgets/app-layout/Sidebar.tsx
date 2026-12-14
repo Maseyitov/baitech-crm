@@ -5,6 +5,7 @@ import { hasAnyPermission, hasPermission, useMe } from "@/entities/session";
 import { useUnreadChat } from "@/entities/chat";
 import { navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
+import { isNewYearSeason } from "@/shared/lib/season";
 import logo from "@/shared/assets/logo-word-dark-bg.png";
 
 const NAV_KEY = "nav-groups";
@@ -22,7 +23,7 @@ function NavItem({
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          "group flex min-h-[38px] items-center gap-2.5 rounded-ctl px-2.5 py-2 text-sm text-side-ink transition-colors hover:bg-navy-act hover:text-white",
+          "group flex min-h-[38px] items-center gap-2.5 rounded-ctl px-2.5 py-2 text-sm text-side-ink transition-[color,background-color,transform] hover:translate-x-0.5 hover:bg-navy-act hover:text-white",
           isActive &&
             "bg-linear-to-r from-glow/25 to-transparent to-85% text-white shadow-[inset_3px_0_0_var(--color-glow)]",
         )
@@ -69,7 +70,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     .filter((g) => g.items.length > 0);
   return (
     <div className="flex h-full flex-col px-2.5 pt-3.5 pb-6">
-      <div className="flex items-end gap-2 px-2.5 pt-2 pb-4">
+      <div
+        className={cn(
+          "relative flex items-end gap-2 px-2.5 pt-2 pb-4",
+          isNewYearSeason() && "ny-hat",
+        )}
+      >
         <img src={logo} alt="БАЙТЕХ" className="h-[22px]" />
         <small className="rounded bg-green px-1.5 py-0.5 font-head text-[11px] leading-tight font-bold tracking-[0.08em] text-white">
           CRM

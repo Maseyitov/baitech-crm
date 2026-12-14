@@ -1,3 +1,4 @@
+import type React from "react";
 import { cn } from "@/shared/lib/cn";
 
 /** Кольцо готовности: процент или прочерк, если посчитать нельзя. */
@@ -31,7 +32,7 @@ export function Ring({
           r={r}
           fill="none"
           strokeWidth={7}
-          className="stroke-[#e3e9f1]"
+          className="stroke-track"
         />
         {v != null && (
           <circle
@@ -43,7 +44,8 @@ export function Ring({
             strokeLinecap="round"
             strokeDasharray={`${(c * v) / 100} ${c}`}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            className="stroke-green"
+            className="ring-draw stroke-green"
+            style={{ "--c": c } as React.CSSProperties}
           />
         )}
         <text

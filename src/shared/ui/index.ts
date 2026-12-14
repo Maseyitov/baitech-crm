@@ -27,3 +27,4 @@ export { AuthImage } from "./AuthImage";
 export { UploadButton } from "./UploadButton";
 export { FileSlot } from "./FileSlot";
 export { Ring } from "./Ring";
+export { Snow } from "./Snow";

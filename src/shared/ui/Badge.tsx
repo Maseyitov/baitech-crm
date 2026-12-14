@@ -7,10 +7,10 @@ const badgeVariants = cva(
     variants: {
       tone: {
         neutral: "border-line bg-surface2 text-muted",
-        ok: "border-[#b5ddc3] bg-ok-soft text-ok",
-        warn: "border-[#e8cf98] bg-warn-soft text-warn",
-        bad: "border-[#edb9b3] bg-bad-soft text-bad",
-        info: "border-[#bcd3e8] bg-info-soft text-info",
+        ok: "border-ok-line bg-ok-soft text-ok",
+        warn: "border-warn-line bg-warn-soft text-warn",
+        bad: "border-bad-line bg-bad-soft text-bad",
+        info: "border-info-line bg-info-soft text-info",
       },
     },
     defaultVariants: { tone: "neutral" },

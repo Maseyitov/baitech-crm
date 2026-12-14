@@ -63,11 +63,11 @@ function ProjectCard({
       </div>
       <div className="flex flex-wrap gap-1.5">
         {blockers > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#e8cf98] bg-warn-soft px-2.5 py-0.5 text-[12.5px] font-medium text-warn">
+          <span className="inline-flex items-center gap-1 rounded-full border border-warn-line bg-warn-soft px-2.5 py-0.5 text-[12.5px] font-medium text-warn">
             <CircleAlert size={13} /> препятствий: {blockers}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#b5ddc3] bg-ok-soft px-2.5 py-0.5 text-[12.5px] font-medium text-ok">
+          <span className="inline-flex items-center gap-1 rounded-full border border-ok-line bg-ok-soft px-2.5 py-0.5 text-[12.5px] font-medium text-ok">
             <Check size={13} /> препятствий не записано
           </span>
         )}

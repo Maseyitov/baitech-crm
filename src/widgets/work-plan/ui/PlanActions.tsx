@@ -10,7 +10,7 @@ import { Alert, Button, Field, Input, Modal, UploadButton } from "@/shared/ui";
 const QTY = /^\d{1,13}([.,]\d{1,3})?$/;
 const MAX_PHOTOS = 5;
 const textareaClass =
-  "w-full resize-y rounded-ctl border border-field bg-white px-2.5 py-2 text-[15px] outline-none focus:border-green focus:ring-3 focus:ring-green/15";
+  "w-full resize-y rounded-ctl border border-field bg-field-bg px-2.5 py-2 text-[15px] outline-none focus:border-green focus:ring-3 focus:ring-green/15";
 
 const hasVolume = (i: PlanItem) => !!i.volume && compareQty(i.volume, "0") > 0;
 

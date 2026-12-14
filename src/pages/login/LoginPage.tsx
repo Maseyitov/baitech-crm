@@ -1,5 +1,8 @@
 import { LoginForm } from "@/features/auth";
 import logo from "@/shared/assets/logo-dark-bg.png";
+import { isNewYearSeason } from "@/shared/lib/season";
+import { cn } from "@/shared/lib/cn";
+import { Snow } from "@/shared/ui";
 
 const stages = [
   "Обращение и коммерческое предложение",
@@ -16,11 +19,13 @@ export function LoginPage() {
       <aside className="relative flex flex-col justify-between overflow-hidden border-b-6 border-green p-6 text-white bg-grid-navy lg:p-12">
         <div className="pointer-events-none absolute -bottom-40 -left-30 size-105 rounded-full bg-[radial-gradient(circle,rgb(31_209_127/0.28),transparent_68%)]" />
         <div className="relative">
-          <img
-            src={logo}
-            alt="БАЙТЕХ — умные технологии в системе безопасности"
-            className="mb-3 h-16 lg:mb-6 lg:h-23"
-          />
+          <div className={cn("relative w-fit", isNewYearSeason() && "ny-hat ny-hat-lg")}>
+            <img
+              src={logo}
+              alt="БАЙТЕХ — умные технологии в системе безопасности"
+              className="mb-3 h-16 lg:mb-6 lg:h-23"
+            />
+          </div>
           <p className="max-w-110 text-base text-side-ink">
             Единая система управления инженерными объектами: от обращения клиента до финансового
             закрытия.
@@ -42,6 +47,7 @@ export function LoginPage() {
           </div>
         </div>
       </main>
+      <Snow />
     </div>
   );
 }

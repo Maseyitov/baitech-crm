@@ -84,7 +84,7 @@ export function DataTable<T>({
             Array.from({ length: 5 }, (_, i) => (
               <tr key={i}>
                 {columns.map((c) => (
-                  <td key={c.key} className="border-b border-[#e9edf2] px-3 py-3">
+                  <td key={c.key} className="border-b border-row px-3 py-3">
                     <span className="block h-4 w-3/4 animate-pulse rounded bg-surface2" />
                   </td>
                 ))}
@@ -96,17 +96,14 @@ export function DataTable<T>({
               onClick={onRowClick && (() => onRowClick(row))}
               className={cn(
                 "last:[&>td]:border-b-0",
-                onRowClick && "cursor-pointer hover:[&>td]:bg-[#f2f8f5]",
+                onRowClick && "cursor-pointer hover:[&>td]:bg-row-hover",
                 rowClassName?.(row),
               )}
             >
               {columns.map((c) => (
                 <td
                   key={c.key}
-                  className={cn(
-                    "border-b border-[#e9edf2] px-3 py-2.5 align-top text-sm",
-                    c.className,
-                  )}
+                  className={cn("border-b border-row px-3 py-2.5 align-top text-sm", c.className)}
                 >
                   {c.cell(row)}
                 </td>

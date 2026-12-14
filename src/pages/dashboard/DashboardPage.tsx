@@ -1,3 +1,4 @@
+import type React from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import dayjs from "dayjs";
@@ -18,6 +19,7 @@ import { useDashboard, type DashboardCounters } from "@/entities/dashboard";
 import { getErrorMessage } from "@/shared/api";
 import { Button, Card } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
+import { spotlightMove, useClock, useCountUp, useReveal } from "@/shared/lib/motion";
 
 interface Tile {
   key: keyof DashboardCounters;
@@ -48,18 +50,33 @@ function TileBox({
   to,
   children,
   className,
+  index,
 }: {
   to?: string;
   children: ReactNode;
   className: string;
+  index: number;
 }) {
-  return to ? (
-    <Link to={to} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <div className={className}>{children}</div>
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} data-reveal style={{ "--i": index } as React.CSSProperties}>
+      {to ? (
+        <Link to={to} className={className} onPointerMove={spotlightMove}>
+          {children}
+        </Link>
+      ) : (
+        <div className={className} onPointerMove={spotlightMove}>
+          {children}
+        </div>
+      )}
+    </div>
   );
+}
+
+/** Число плитки «набегает» от нуля. */
+function CountUp({ value }: { value: number | undefined }) {
+  const v = useCountUp(value);
+  return <>{v ?? "—"}</>;
 }
 
 function Counters() {
@@ -80,22 +97,26 @@ function Counters() {
 
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-      {visible.map(({ key, label, icon: Icon, alert, to }) => {
+      {visible.map(({ key, label, icon: Icon, alert, to }, index) => {
         const value = data?.[key];
         const hot = alert && !!value;
         return (
           <TileBox
             key={key}
             to={to}
+            index={index}
             className={cn(
-              "flex items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card transition",
-              to && "hover:-translate-y-0.5 hover:border-green",
+              "spotlight group flex h-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card transition duration-200",
+              to &&
+                "hover:-translate-y-[3px] hover:border-green/55 hover:shadow-[0_14px_34px_-18px_rgb(14_46_91/0.45)]",
             )}
           >
             <span
               className={cn(
-                "grid size-[42px] flex-none place-items-center rounded-xl",
-                hot ? "bg-bad-soft text-bad" : "bg-accent-soft text-navy",
+                "grid size-[42px] flex-none place-items-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-8",
+                hot
+                  ? "animate-[dx-warn_2.4s_ease-in-out_infinite] bg-bad-soft text-bad"
+                  : "bg-accent-soft text-navy",
               )}
             >
               <Icon size={20} strokeWidth={1.8} />
@@ -110,7 +131,7 @@ function Counters() {
                 {isPending ? (
                   <span className="inline-block h-6 w-8 animate-pulse rounded bg-surface2" />
                 ) : (
-                  value
+                  <CountUp value={value} />
                 )}
               </b>
               <span className="block text-[13px] leading-tight text-muted">{label}</span>
@@ -132,17 +153,36 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-3.5">
-      <section className="relative overflow-hidden rounded-[18px] px-6 py-6 text-white shadow-[0_18px_40px_-22px_rgb(14_46_91/0.7)] bg-grid-navy">
-        <div className="pointer-events-none absolute -top-30 -right-20 size-85 rounded-full bg-[radial-gradient(circle,rgb(31_209_127/0.34),transparent_68%)]" />
+      <section className="relative overflow-hidden rounded-[22px] px-6 py-7 text-white shadow-[0_30px_60px_-34px_rgb(8_27_56/0.8)] bg-grid-navy sm:px-8">
+        <span className="dx-blob -top-35 -right-22 size-85 bg-glow opacity-[.38]" />
+        <span className="dx-blob -bottom-48 left-[30%] size-75 bg-[#2e7bff] opacity-[.32] [animation-delay:-5s]" />
+        <span className="dx-blob -top-22 -left-18 size-55 bg-[#7b5cff] opacity-[.28] [animation-delay:-9s]" />
         <div className="relative">
-          <p className="mb-1.5 font-head text-[13px] font-semibold text-glow first-letter:uppercase">
-            {dayjs().locale("ru").format("dddd, D MMMM")}
+          <p className="mb-2.5 flex items-center gap-2 font-head text-[13px] font-semibold tracking-[0.02em] text-[#9fe9c6] first-letter:uppercase">
+            <span className="size-2 animate-[dx-pulse_2s_infinite] rounded-full bg-glow" />
+            <Clock />
           </p>
-          <h2 className="text-2xl text-white">{firstName}, вот что требует внимания</h2>
-          <p className="mt-1.5 text-[13.5px] text-[#b9c8de]">{position}</p>
+          <h2 className="text-[clamp(24px,3vw,34px)] leading-tight text-white">
+            {firstName},{" "}
+            <span className="bg-linear-to-r from-white to-[#8ff0c2] bg-clip-text text-transparent">
+              вот что требует внимания
+            </span>
+          </h2>
+          <p className="mt-2 text-[15px] text-[#b9c8de]">{position}</p>
         </div>
       </section>
       <Counters />
     </div>
+  );
+}
+
+/** Дата и живые часы в шапке. */
+function Clock() {
+  const now = useClock();
+  const d = dayjs(now).locale("ru");
+  return (
+    <span className="first-letter:uppercase">
+      {d.format("dddd, D MMMM")} · {d.format("HH:mm")}
+    </span>
   );
 }

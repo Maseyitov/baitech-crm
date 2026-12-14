@@ -3,9 +3,9 @@ import { CircleAlert, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
 const tones = {
-  bad: { box: "border-[#edb9b3] bg-bad-soft text-bad", icon: CircleAlert },
-  warn: { box: "border-[#e8cf98] bg-warn-soft text-[#6e4300]", icon: TriangleAlert },
-  info: { box: "border-[#bcd3e8] bg-info-soft text-[#234a6e]", icon: Info },
+  bad: { box: "border-bad-line bg-bad-soft text-bad", icon: CircleAlert },
+  warn: { box: "border-warn-line bg-warn-soft text-warn-ink", icon: TriangleAlert },
+  info: { box: "border-info-line bg-info-soft text-info-ink", icon: Info },
 };
 
 export function Alert({

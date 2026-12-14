@@ -5,6 +5,11 @@ import { Menu, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
 import { GlobalSearch } from "@/features/global-search";
+import { Snow } from "@/shared/ui";
+import { BottomNav } from "./BottomNav";
+import { FullscreenButton, FullscreenPill } from "./Fullscreen";
+import { ThemeToggle } from "./ThemeToggle";
+import { TopProgress } from "./TopProgress";
 
 const usePageTitle = () => {
   const matches = useMatches();
@@ -20,6 +25,7 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen">
+      <TopProgress />
       <aside className="sticky top-0 hidden h-screen w-62 flex-none [scrollbar-width:thin] [scrollbar-color:#34568c_transparent] overflow-y-auto bg-grid-navy lg:block">
         <Sidebar />
       </aside>
@@ -44,7 +50,7 @@ export function AppLayout() {
       </Dialog.Root>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center gap-2.5 border-b border-line bg-white/85 px-4 py-2.5 backdrop-blur-md sm:px-5">
+        <header className="sticky top-0 z-20 flex min-h-[60px] items-center gap-2.5 border-b border-line bg-topbar px-3 py-2 backdrop-blur-md sm:px-6">
           <button
             onClick={() => setMenuOpen(true)}
             className="grid size-11 cursor-pointer place-items-center rounded-ctl hover:bg-surface2 lg:hidden"
@@ -54,16 +60,24 @@ export function AppLayout() {
           </button>
           <h1 className="truncate text-[17px]">{title}</h1>
           <div className="flex flex-1 justify-end">
-            <div className="hidden w-full max-w-[320px] md:block">
+            <div className="hidden w-full max-w-[300px] transition-[max-width] duration-300 focus-within:max-w-[440px] md:block">
               <GlobalSearch />
             </div>
           </div>
+          <ThemeToggle />
+          <FullscreenButton />
           <UserMenu />
         </header>
-        <main key={pathname} className="w-full max-w-[1500px] p-4 sm:p-5">
+        <main
+          key={pathname}
+          className="page-in mx-auto w-full max-w-[1760px] p-4 pb-[calc(84px+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(84px+env(safe-area-inset-bottom))] lg:px-7 lg:pt-6 lg:pb-10"
+        >
           <Outlet />
         </main>
       </div>
+      <BottomNav onMenu={() => setMenuOpen(true)} />
+      <FullscreenPill />
+      <Snow />
     </div>
   );
 }

@@ -93,7 +93,7 @@ export function GlobalSearch() {
         aria-label="Глобальный поиск"
         aria-expanded={show}
         aria-controls={listId}
-        className="min-h-10 w-full rounded-ctl border border-field bg-white pr-8 pl-9 text-sm outline-none placeholder:text-muted/70 focus:border-green focus:ring-3 focus:ring-green/15 [&::-webkit-search-cancel-button]:hidden"
+        className="min-h-10 w-full rounded-full border border-transparent bg-surface2 pr-8 pl-9 text-sm transition-[background-color,border-color,box-shadow] outline-none placeholder:text-muted/70 hover:border-line focus:border-green focus:bg-surface focus:ring-3 focus:ring-green/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button

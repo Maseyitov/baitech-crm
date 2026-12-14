@@ -25,7 +25,7 @@ function highlight(text: string, q: string): ReactNode {
   const parts = text.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
   return parts.map((p, i) =>
     i % 2 ? (
-      <mark key={i} className="rounded-sm bg-[#ffe9a8] px-0.5">
+      <mark key={i} className="rounded-sm bg-mark px-0.5">
         {p}
       </mark>
     ) : (
@@ -56,7 +56,7 @@ function MessageItem({
       className={cn(
         "max-w-[min(560px,88%)] rounded-xl border px-3 py-2",
         mine
-          ? "self-end rounded-br-sm border-[#bfe3cf] bg-[#e9f6ef]"
+          ? "self-end rounded-br-sm border-bubble-me-line bg-bubble-me"
           : "self-start rounded-bl-sm border-line bg-surface",
       )}
     >
@@ -70,7 +70,7 @@ function MessageItem({
         )}
       </div>
       {quoted && (
-        <div className="my-1 line-clamp-2 border-l-3 border-[#afc0d9] pl-2 text-[13px] text-muted">
+        <div className="my-1 line-clamp-2 border-l-3 border-quote pl-2 text-[13px] text-muted">
           {quoted.name}: {quoted.text}
         </div>
       )}
@@ -167,12 +167,12 @@ export function Thread({ code }: { code: string }) {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Поиск"
           aria-label="Поиск по сообщениям"
-          className="min-h-9 w-36 rounded-ctl border border-field bg-white px-2.5 text-sm outline-none focus:border-green focus:ring-3 focus:ring-green/15 sm:w-52"
+          className="min-h-9 w-36 rounded-ctl border border-field bg-field-bg px-2.5 text-sm outline-none focus:border-green focus:ring-3 focus:ring-green/15 sm:w-52"
         />
       </div>
 
       {pinned && !q && (
-        <div className="truncate border-b border-[#e8cf98] bg-warn-soft px-3 py-1.5 text-[13px] text-[#6e4300]">
+        <div className="truncate border-b border-warn-line bg-warn-soft px-3 py-1.5 text-[13px] text-warn-ink">
           <b>Закреплено:</b> {pinned.text}
         </div>
       )}
@@ -253,7 +253,7 @@ export function Thread({ code }: { code: string }) {
             rows={2}
             placeholder="Сообщение. Enter — отправить, Shift+Enter — новая строка"
             aria-label="Сообщение"
-            className="min-h-[60px] flex-1 resize-y rounded-ctl border border-field bg-white px-2.5 py-2 text-[15px] outline-none focus:border-green focus:ring-3 focus:ring-green/15"
+            className="min-h-[60px] flex-1 resize-y rounded-ctl border border-field bg-field-bg px-2.5 py-2 text-[15px] outline-none focus:border-green focus:ring-3 focus:ring-green/15"
           />
           <Button type="submit" variant="primary" disabled={!text.trim() || send.isPending}>
             <Send size={16} /> <span className="hidden sm:inline">Отправить</span>

@@ -26,6 +26,18 @@
   --color-side-ink: #c3d0e3;
   --color-side-head: #8fa3c2;
   --color-accent-soft: #e7edf6;
+  --color-side: #0e2e5b;
+  --color-side-deep: #081b38;
+  --color-field-bg: #ffffff;
+  --color-topbar: rgb(255 255 255 / 0.85);
+  --color-row: #e9edf2;
+  --color-row-hover: #f2f8f5;
+  --color-track: #e3e8ee;
+  --color-dots: #d9e0ea;
+  --color-mark: #ffe9a8;
+  --color-bubble-me: #e9f6ef;
+  --color-bubble-me-line: #bfe3cf;
+  --color-quote: #afc0d9;
 
   --color-ok: #027a41;
   --color-ok-soft: #e1f4ea;
@@ -35,6 +47,12 @@
   --color-bad-soft: #fbe7e4;
   --color-info: #2b5c8a;
   --color-info-soft: #e4eef7;
+  --color-ok-line: #b5ddc3;
+  --color-warn-line: #e8cf98;
+  --color-bad-line: #edb9b3;
+  --color-info-line: #bcd3e8;
+  --color-warn-ink: #6e4300;
+  --color-info-ink: #234a6e;
 
   --radius-ctl: 7px;
   --radius-card: 14px;
@@ -47,13 +65,64 @@
   background:
     linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
     linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-deep) 100%);
+    linear-gradient(180deg, var(--color-side) 0%, var(--color-side-deep) 100%);
+}
+
+/* Тёмная тема (как у бэкенда): data-theme="dark" ставит переключатель темы, «авто» следует системе. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-navy: #2f6fd0;
+  --color-navy-act: #1b2634;
+  --color-green: #1fa866;
+  --color-green-dark: #34bf7c;
+  --color-side: #0b1118;
+  --color-side-deep: #1b2634;
+  --color-bg: #0e141b;
+  --color-surface: #151d27;
+  --color-surface2: #1a2430;
+  --color-ink: #e4eaf1;
+  --color-muted: #94a3b5;
+  --color-line: #263241;
+  --color-field: #34445a;
+  --color-field-bg: #101821;
+  --color-topbar: rgb(21 29 39 / 0.9);
+  --color-accent-soft: #1b2a3f;
+  --color-row: #263241;
+  --color-row-hover: #1a2430;
+  --color-track: #263241;
+  --color-dots: transparent;
+  --color-mark: #6b5522;
+  --color-bubble-me: #1b3050;
+  --color-bubble-me-line: #2f4a6e;
+  --color-quote: #4a5b72;
+  --color-ok: #6fe0b5;
+  --color-ok-soft: #14392e;
+  --color-ok-line: #1f6b4a;
+  --color-warn: #f0c660;
+  --color-warn-soft: #3a2f12;
+  --color-warn-line: #6b5522;
+  --color-warn-ink: #f0d9a0;
+  --color-bad: #f0877d;
+  --color-bad-soft: #3b1f1d;
+  --color-bad-line: #7a3a35;
+  --color-info: #8db8f8;
+  --color-info-soft: #1b3050;
+  --color-info-line: #2f4a6e;
+  --color-info-ink: #b9d3f0;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+}
+/* заголовки и цифры: в тёмной теме светлые, а синие кнопки и плашки остаются синими */
+:root[data-theme="dark"] .text-navy {
+  color: #e4eaf1;
+}
+:root[data-theme="dark"] .fill-navy {
+  fill: #e4eaf1;
 }
 
 @layer base {
   body {
     @apply bg-bg font-sans text-[15px] leading-[1.45] text-ink antialiased;
-    background-image: radial-gradient(circle at 1px 1px, #d9e0ea 1px, transparent 0);
+    background-image: radial-gradient(circle at 1px 1px, var(--color-dots) 1px, transparent 0);
     background-size: 22px 22px;
   }
   h1,
@@ -117,4 +186,147 @@
   .stg-blink {
     background: #ff8a1f;
   }
+}
+
+/* ---------- Анимации как у бэкенда (app.css: btIn, dx-*, ny) ---------- */
+
+/* Появление страницы: блоки всплывают по очереди */
+@keyframes bt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in > * {
+  animation: bt-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.page-in > *:nth-child(2) {
+  animation-delay: 0.03s;
+}
+.page-in > *:nth-child(3) {
+  animation-delay: 0.06s;
+}
+.page-in > *:nth-child(n + 4) {
+  animation-delay: 0.09s;
+}
+
+/* Появление при прокрутке (главная): data-reveal получает класс in */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+[data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+/* «Прожектор» под курсором на карточках */
+.spotlight {
+  position: relative;
+  overflow: hidden;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(31 209 127 / 0.13),
+    transparent 70%
+  );
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Плавающие пятна света в тёмной шапке */
+@keyframes dx-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, 22px) scale(1.12);
+  }
+  66% {
+    transform: translate(-22px, 34px) scale(0.94);
+  }
+}
+.dx-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  animation: dx-float 16s ease-in-out infinite;
+}
+/* «Живая» точка: пульсирует */
+@keyframes dx-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(31 209 127 / 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(31 209 127 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(31 209 127 / 0);
+  }
+}
+/* Тревожная плитка: мягко пульсирует красным */
+@keyframes dx-warn {
+  50% {
+    box-shadow: 0 0 0 6px rgb(184 50 42 / 0.12);
+  }
+}
+/* Кольцо готовности прорисовывается от нуля */
+@keyframes dx-ring {
+  from {
+    stroke-dasharray: 0 var(--c);
+  }
+}
+.ring-draw {
+  animation: dx-ring 1.5s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Новогодняя шапка на логотипе */
+.ny-hat::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: -3px;
+  width: 27px;
+  height: 23px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2056%22%3E%3Cpath%20d%3D%22M6%2040C8%2018%2022%204%2044%206c-8%206-8%2016-6%2024z%22%20fill%3D%22%23D62828%22/%3E%3Cpath%20d%3D%22M6%2040C8%2018%2022%204%2044%206c-3%203-5%206-6%209-12-2-24%208-26%2025z%22%20fill%3D%22%23EF4444%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%222%22%20y%3D%2236%22%20width%3D%2250%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%229%22%20r%3D%227%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media print {
+  .ny-hat::after {
+    display: none;
+  }
+}
+.ny-hat-lg::after {
+  left: -6px;
+  top: -22px;
+  width: 56px;
+  height: 48px;
 }

@@ -67,7 +67,7 @@ export function ActComments({ act }: { act: number }) {
             }}
             placeholder="Комментарий к акту. Enter — отправить, Shift+Enter — новая строка"
             aria-label="Комментарий"
-            className="w-full resize-y rounded-ctl border border-field bg-white px-2.5 py-2 text-[15px] outline-none focus:border-green focus:ring-3 focus:ring-green/15"
+            className="w-full resize-y rounded-ctl border border-field bg-field-bg px-2.5 py-2 text-[15px] outline-none focus:border-green focus:ring-3 focus:ring-green/15"
           />
           <Button
             variant="primary"

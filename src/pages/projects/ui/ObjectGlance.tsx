@@ -45,7 +45,7 @@ function Systems({ project }: { project: number }) {
               {p && <span className="text-[13px] text-muted">вес {p.weight || "—"}</span>}
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#e3e8ee]">
+              <span className="h-2 flex-1 overflow-hidden rounded-full bg-track">
                 <i className="block h-full bg-green" style={{ width: `${p?.progress ?? 0}%` }} />
               </span>
               <span className="text-[13px] tabular-nums">{p?.progress ?? 0}%</span>
@@ -81,7 +81,7 @@ function Blockers({ project }: { project: number }) {
         <p className="text-[13px] text-muted">Открытых препятствий не записано.</p>
       )}
       {data?.results.map((b) => (
-        <div key={b.id} className="border-t border-[#e9edf2] py-2 first:border-0 first:pt-0">
+        <div key={b.id} className="border-t border-row py-2 first:border-0 first:pt-0">
           <b className="text-sm">{b.title}</b>
           <div className="text-[13px] text-muted">
             {b.need && <>Нужно: {b.need}. </>}
