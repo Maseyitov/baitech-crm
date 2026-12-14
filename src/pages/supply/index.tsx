@@ -4,7 +4,7 @@ import {
   supplyQueries,
   supplyRequestQueries,
 } from "@/entities/supply";
-import { DictionaryTab } from "@/widgets/dictionary";
+import { DictionaryTab, type Scope } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
 import { requestConfig, supplyConfig } from "./configs";
 import { deliveryConfig, purchaseConfig } from "./nested";
@@ -14,13 +14,15 @@ export const SupplyPage = () => (
   <SectionTabs base="/supply" tabs={supplyTabs} noAccess="Нет доступа к снабжению" />
 );
 
-export const RequestsTab = () => (
-  <DictionaryTab config={requestConfig} queries={supplyRequestQueries} />
+export const RequestsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={requestConfig} queries={supplyRequestQueries} fixed={fixed} />
 );
-export const PurchasesTab = () => (
-  <DictionaryTab config={purchaseConfig} queries={purchaseQueries} />
+export const PurchasesTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={purchaseConfig} queries={purchaseQueries} fixed={fixed} />
 );
-export const DeliveriesTab = () => (
-  <DictionaryTab config={deliveryConfig} queries={deliveryQueries} />
+export const DeliveriesTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={deliveryConfig} queries={deliveryQueries} fixed={fixed} />
 );
-export const SupplyListsTab = () => <DictionaryTab config={supplyConfig} queries={supplyQueries} />;
+export const SupplyListsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={supplyConfig} queries={supplyQueries} fixed={fixed} />
+);

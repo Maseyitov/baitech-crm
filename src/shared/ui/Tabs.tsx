@@ -2,7 +2,13 @@ import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router";
 import { cn } from "@/shared/lib/cn";
 
-export function Tabs({ items }: { items: { to: string; label: string }[] }) {
+export function Tabs({
+  items,
+  className,
+}: {
+  items: { to: string; label: string; end?: boolean }[];
+  className?: string;
+}) {
   const ref = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   // Вкладок много — активная не должна прятаться за краем полосы.
@@ -14,12 +20,16 @@ export function Tabs({ items }: { items: { to: string; label: string }[] }) {
   return (
     <nav
       ref={ref}
-      className="mb-4 flex [scrollbar-width:thin] gap-0.5 overflow-x-auto border-b border-line"
+      className={cn(
+        "mb-4 flex [scrollbar-width:thin] gap-0.5 overflow-x-auto border-b border-line",
+        className,
+      )}
     >
       {items.map((t) => (
         <NavLink
           key={t.to}
           to={t.to}
+          end={t.end}
           className={({ isActive }) =>
             cn(
               "border-b-3 border-transparent px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-navy",

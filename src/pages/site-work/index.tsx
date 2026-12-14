@@ -14,7 +14,7 @@ import {
   systemProgressQueries,
   taskQueries,
 } from "@/entities/site";
-import { DictionaryTab } from "@/widgets/dictionary";
+import { DictionaryTab, type Scope } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
 import {
   blockerConfig,
@@ -38,25 +38,45 @@ export const SiteWorkPage = () => (
   <SectionTabs base="/site-work" tabs={siteWorkTabs} noAccess="Нет доступа к работам на объекте" />
 );
 
-export const TasksTab = () => <DictionaryTab config={taskConfig} queries={taskQueries} />;
-export const BlockersTab = () => <DictionaryTab config={blockerConfig} queries={blockerQueries} />;
-export const StateTab = () => <DictionaryTab config={stateConfig} queries={projectStateQueries} />;
-export const StagesTab = () => <DictionaryTab config={stageConfig} queries={stageQueries} />;
-export const InputsTab = () => <DictionaryTab config={inputConfig} queries={inputItemQueries} />;
-export const MobilizationTab = () => <DictionaryTab config={mobConfig} queries={mobItemQueries} />;
-export const DesignTab = () => <DictionaryTab config={designConfig} queries={designQueries} />;
-export const RemarksTab = () => <DictionaryTab config={remarkConfig} queries={remarkQueries} />;
-export const DocumentsTab = () => (
-  <DictionaryTab config={documentConfig} queries={documentQueries} />
+export const TasksTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={taskConfig} queries={taskQueries} fixed={fixed} />
 );
-export const PtoTab = () => <DictionaryTab config={ptoConfig} queries={ptoQueries} />;
-export const SystemsTab = () => (
-  <DictionaryTab config={systemProgressConfig} queries={systemProgressQueries} />
+export const BlockersTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={blockerConfig} queries={blockerQueries} fixed={fixed} />
 );
-export const MaterialsTab = () => (
-  <DictionaryTab config={materialUseConfig} queries={materialUseQueries} />
+export const StateTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={stateConfig} queries={projectStateQueries} fixed={fixed} />
 );
-export const CommentsTab = () => <DictionaryTab config={commentConfig} queries={commentQueries} />;
-export const ProjectEventsTab = () => (
-  <DictionaryTab config={projectEventConfig} queries={eventQueries} />
+export const StagesTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={stageConfig} queries={stageQueries} fixed={fixed} />
+);
+export const InputsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={inputConfig} queries={inputItemQueries} fixed={fixed} />
+);
+export const MobilizationTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={mobConfig} queries={mobItemQueries} fixed={fixed} />
+);
+export const DesignTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={designConfig} queries={designQueries} fixed={fixed} />
+);
+export const RemarksTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={remarkConfig} queries={remarkQueries} fixed={fixed} />
+);
+export const DocumentsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={documentConfig} queries={documentQueries} fixed={fixed} />
+);
+export const PtoTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={ptoConfig} queries={ptoQueries} fixed={fixed} />
+);
+export const SystemsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={systemProgressConfig} queries={systemProgressQueries} fixed={fixed} />
+);
+export const MaterialsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={materialUseConfig} queries={materialUseQueries} fixed={fixed} />
+);
+export const CommentsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={commentConfig} queries={commentQueries} fixed={fixed} />
+);
+export const ProjectEventsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={projectEventConfig} queries={eventQueries} fixed={fixed} />
 );

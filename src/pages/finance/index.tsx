@@ -6,7 +6,7 @@ import {
   paymentQueries,
   rewardQueries,
 } from "@/entities/finance";
-import { DictionaryTab } from "@/widgets/dictionary";
+import { DictionaryTab, type Scope } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
 import {
   actConfig,
@@ -22,11 +22,21 @@ export const FinancePage = () => (
   <SectionTabs base="/finance" tabs={financeTabs} noAccess="Нет доступа к финансам" />
 );
 
-export const ExpensesTab = () => <DictionaryTab config={expenseConfig} queries={expenseQueries} />;
-export const PaymentsTab = () => <DictionaryTab config={paymentConfig} queries={paymentQueries} />;
-export const ActsTab = () => <DictionaryTab config={actConfig} queries={actQueries} />;
-export const PayKitsTab = () => <DictionaryTab config={payKitConfig} queries={payKitQueries} />;
-export const RewardsTab = () => <DictionaryTab config={rewardConfig} queries={rewardQueries} />;
-export const SnapshotsTab = () => (
-  <DictionaryTab config={snapshotConfig} queries={finSnapshotQueries} />
+export const ExpensesTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={expenseConfig} queries={expenseQueries} fixed={fixed} />
+);
+export const PaymentsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={paymentConfig} queries={paymentQueries} fixed={fixed} />
+);
+export const ActsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={actConfig} queries={actQueries} fixed={fixed} />
+);
+export const PayKitsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={payKitConfig} queries={payKitQueries} fixed={fixed} />
+);
+export const RewardsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={rewardConfig} queries={rewardQueries} fixed={fixed} />
+);
+export const SnapshotsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={snapshotConfig} queries={finSnapshotQueries} fixed={fixed} />
 );

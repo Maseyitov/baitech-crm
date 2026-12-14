@@ -19,3 +19,18 @@ export function ProjectsPage() {
   );
 }
 export { ProjectPage } from "./ProjectPage";
+export type { ProjectTabDef } from "./model/context";
+export { ProjectOverview } from "./ui/Overview";
+export { ProjectGpr } from "./ui/Gpr";
+export { ProjectSchedule } from "./ui/Schedule";
+export { DesignStages } from "./ui/DesignStages";
+export { EstimateTotals, FinanceTotals } from "./ui/Totals";
+export {
+  EstimateFiles,
+  ProjectAccess,
+  ProjectHistory,
+  ProjectMembers,
+  ProjectPassport,
+  ProjectSection,
+  ScopedBox,
+} from "./ui/LocalTabs";

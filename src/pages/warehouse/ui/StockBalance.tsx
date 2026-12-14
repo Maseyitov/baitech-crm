@@ -23,13 +23,13 @@ const rowKey = (r: StockBalance) => `${r.product.id}-${r.warehouse.id}`;
  * Остатки по каждому товару на каждом складе. Сервер отдаёт весь список сразу
  * (без страниц), поэтому поиск по товару — на месте.
  */
-export function StockBalanceTab() {
+export function StockBalanceTab({ project }: { project?: number } = {}) {
   const list = useListParams(["wh", "project"]);
   const warehouses = useWarehouseOptions();
   const canCatalog = usePermission("products.view");
   const { data, isFetching, isError, error } = useStockBalance({
     ...(list.values.wh && { wh: Number(list.values.wh) }),
-    ...(list.values.project && { project: Number(list.values.project) }),
+    ...(project ? { project } : list.values.project && { project: Number(list.values.project) }),
   });
 
   const rows = useMemo(() => {
@@ -121,7 +121,9 @@ export function StockBalanceTab() {
             ))}
           </Select>
         )}
-        <ProjectFilter value={list.values.project} onChange={(v) => list.set({ project: v })} />
+        {!project && (
+          <ProjectFilter value={list.values.project} onChange={(v) => list.set({ project: v })} />
+        )}
       </Toolbar>
       {isError ? (
         <Alert>{getErrorMessage(error)}</Alert>

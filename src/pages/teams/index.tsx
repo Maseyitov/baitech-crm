@@ -1,5 +1,5 @@
 import { crewQueries, projectTeamQueries, teamPaymentQueries } from "@/entities/crew";
-import { DictionaryTab } from "@/widgets/dictionary";
+import { DictionaryTab, type Scope } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
 import { crewConfig, projectTeamConfig, teamPaymentConfig } from "./configs";
 import { teamsTabs } from "./tabs";
@@ -10,10 +10,12 @@ export const TeamsPage = () => (
   <SectionTabs base="/teams" tabs={teamsTabs} noAccess="Нет доступа к бригадам" />
 );
 
-export const CrewsTab = () => <DictionaryTab config={crewConfig} queries={crewQueries} />;
-export const DeploymentsTab = () => (
-  <DictionaryTab config={projectTeamConfig} queries={projectTeamQueries} />
+export const CrewsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={crewConfig} queries={crewQueries} fixed={fixed} />
 );
-export const TeamPaymentsTab = () => (
-  <DictionaryTab config={teamPaymentConfig} queries={teamPaymentQueries} />
+export const DeploymentsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={projectTeamConfig} queries={projectTeamQueries} fixed={fixed} />
+);
+export const TeamPaymentsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={teamPaymentConfig} queries={teamPaymentQueries} fixed={fixed} />
 );

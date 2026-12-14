@@ -68,11 +68,12 @@ import {
   SystemsTab,
   TasksTab,
 } from "@/pages/site-work";
-import { ProjectPage, ProjectsPage } from "@/pages/projects";
+import { ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 import { HelpPage } from "@/pages/help";
 import { hubRoutes } from "./hubs";
+import { projectRoute } from "./project";
 
 const pages: Record<string, React.ReactNode> = {
   "/projects": <ProjectsPage />,
@@ -210,7 +211,7 @@ export const router = createBrowserRouter([
           },
           { path: "/employees/:id", handle: { title: "Сотрудник" }, element: <EmployeePage /> },
           { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
-          { path: "/projects/:id", handle: { title: "Объект" }, element: <ProjectPage /> },
+          projectRoute,
           { path: "/catalog/:id", handle: { title: "Товар" }, element: <ProductPage /> },
           { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
         ],

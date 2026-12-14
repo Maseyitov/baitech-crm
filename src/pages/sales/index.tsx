@@ -5,7 +5,7 @@ import {
   leadQueries,
   offerQueries,
 } from "@/entities/sales";
-import { DictionaryTab } from "@/widgets/dictionary";
+import { DictionaryTab, type Scope } from "@/widgets/dictionary";
 import { SectionTabs } from "@/widgets/section-tabs";
 import { clientConfig, contractConfig, estimateConfig, leadConfig, offerConfig } from "./configs";
 import { salesTabs } from "./tabs";
@@ -17,12 +17,18 @@ export const SalesPage = () => (
   <SectionTabs base="/sales" tabs={salesTabs} noAccess="Нет доступа к продажам" />
 );
 
-export const LeadsTab = () => <DictionaryTab config={leadConfig} queries={leadQueries} />;
-export const ClientsTab = () => <DictionaryTab config={clientConfig} queries={clientQueries} />;
-export const OffersTab = () => <DictionaryTab config={offerConfig} queries={offerQueries} />;
-export const ContractsTab = () => (
-  <DictionaryTab config={contractConfig} queries={contractQueries} />
+export const LeadsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={leadConfig} queries={leadQueries} fixed={fixed} />
 );
-export const EstimateTab = () => (
-  <DictionaryTab config={estimateConfig} queries={estimateLineQueries} />
+export const ClientsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={clientConfig} queries={clientQueries} fixed={fixed} />
+);
+export const OffersTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={offerConfig} queries={offerQueries} fixed={fixed} />
+);
+export const ContractsTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={contractConfig} queries={contractQueries} fixed={fixed} />
+);
+export const EstimateTab = ({ fixed }: Scope) => (
+  <DictionaryTab config={estimateConfig} queries={estimateLineQueries} fixed={fixed} />
 );

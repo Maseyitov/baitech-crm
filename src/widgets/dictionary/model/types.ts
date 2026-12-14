@@ -84,3 +84,8 @@ export interface DictionaryConfig<T extends { id: number }> {
   details?: { title: (item: T) => string; render: (item: T) => ReactNode };
   formSize?: "md" | "lg";
 }
+
+/** Список внутри карточки: поля с фиксированным значением (обычно project). */
+export interface Scope {
+  fixed?: Record<string, number>;
+}
