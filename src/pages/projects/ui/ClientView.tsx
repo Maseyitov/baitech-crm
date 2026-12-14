@@ -1,56 +1,84 @@
-import type { ReactNode } from "react";
+import { toast } from "sonner";
 import { actQueries } from "@/entities/finance";
 import { labelOf } from "@/entities/meta";
-import { projectStatuses, useProjectSummary } from "@/entities/project";
+import { objectSystemQueries, projectStatuses, useProjectSummary } from "@/entities/project";
 import { usePermission } from "@/entities/session";
-import { remarkQueries } from "@/entities/site";
-import { Card, DateText } from "@/shared/ui";
+import { remarkQueries, systemProgressQueries, systemStatuses } from "@/entities/site";
+import { LOOKUP_PAGE } from "@/shared/lib/lookup";
+import { Button, Card, DateText } from "@/shared/ui";
 import { useProject } from "../model/context";
-
-function Tile({ value, label }: { value: ReactNode; label: string }) {
-  return (
-    <div className="flex items-baseline gap-2.5 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
-      <b className="font-head text-2xl text-green tabular-nums">{value}</b>
-      <span className="text-[12.5px] text-muted">{label}</span>
-    </div>
-  );
-}
+import { HeaderExtra, Kpis, Tile } from "./bk";
 
 /** «Кабинет заказчика»: объект глазами заказчика — без цен и себестоимости. */
 export function ClientView() {
   const p = useProject();
   const canActs = usePermission("fin.docs");
+  const canEdit = usePermission("projects.edit");
   const { data: summary } = useProjectSummary(p.id);
   const { data: remarks } = remarkQueries.useList({ project: p.id, status: "open", page_size: 1 });
   const { data: acts } = actQueries.useList(
     { project: p.id, status: "accepted", page_size: 1 },
     { enabled: canActs },
   );
-  const ready = summary?.readiness.v;
+  const systems = objectSystemQueries.useList({ ...LOOKUP_PAGE, project: p.id }).data?.results;
+  const prog = systemProgressQueries.useList(LOOKUP_PAGE).data?.results;
+  const ready = summary?.readiness;
+  const open = remarks?.count ?? 0;
   return (
     <>
-      <p className="text-[13px] text-muted">Так объект видит заказчик: без цен и себестоимости.</p>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <HeaderExtra sub="Так объект видит заказчик: без цен и себестоимости." />
+      <Kpis>
+        <Tile value={labelOf(projectStatuses, p.status)} label="Статус объекта" />
         <Tile
-          value={<span className="text-ink">{labelOf(projectStatuses, p.status)}</span>}
-          label="Статус объекта"
+          value={ready?.v == null ? "—" : `${ready.v}%`}
+          label={ready?.v == null && ready?.why ? `Готовность · ${ready.why}` : "Готовность"}
+          accent
         />
-        <Tile value={ready == null ? "—" : `${ready}%`} label="Готовность" />
-        <Tile value={remarks?.count ?? "—"} label="Открытых замечаний" />
-        {canActs && <Tile value={acts?.count ?? "—"} label="Принятых актов" />}
-      </div>
+        <Tile
+          value={open}
+          label="Открытых замечаний"
+          tone={open ? "text-bad" : "text-ok"}
+        />
+        <Tile value={acts?.count ?? "—"} label="Подписанных актов" />
+      </Kpis>
       <Card>
-        <div className="text-sm font-semibold">{p.address || "Адрес не указан"}</div>
-        <div className="text-sm">
-          Плановое окончание: <DateText value={p.plan_end} />
+        <p>
+          {p.address && (
+            <>
+              {p.address}
+              <br />
+            </>
+          )}
+          {p.plan_end && (
+            <>
+              Плановое окончание: <DateText value={p.plan_end} />
+            </>
+          )}
+        </p>
+        <div className="mt-3 rounded-card border border-line bg-surface p-4">
+          <h3 className="mb-2 font-head text-base font-bold">Ссылка для заказчика</h3>
+          {canEdit ? (
+            <Button
+              variant="primary"
+              onClick={() =>
+                toast.info("Ссылку на кабинет создаёт сервер: в API этой функции пока нет.")
+              }
+            >
+              Создать ссылку
+            </Button>
+          ) : (
+            <p className="text-muted">Ссылка не создана.</p>
+          )}
         </div>
-        <div className="mt-3 rounded-ctl border border-line p-3">
-          <h3 className="font-head font-bold text-navy">Ссылка для заказчика</h3>
-          <p className="mt-1 text-[13px] text-muted">
-            Ссылку на кабинет создаёт сервер. В API её пока нет — как только бэкенд добавит её,
-            здесь появится кнопка «Создать ссылку».
-          </p>
-        </div>
+        {systems?.map((s) => {
+          const r = prog?.find((x) => x.system === s.id);
+          return (
+            <p key={s.id} className="mt-3">
+              <strong>{s.name}</strong> — {labelOf(systemStatuses, r?.status ?? "planned")},{" "}
+              {r?.progress ?? 0}%
+            </p>
+          );
+        })}
       </Card>
     </>
   );

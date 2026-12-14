@@ -1,6 +1,8 @@
+import { useState } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import dayjs from "dayjs";
-import { UserName } from "@/entities/employee";
+import { UserName, useEmployeeOptions } from "@/entities/employee";
 import {
   actForms,
   actQueries,
@@ -28,11 +30,17 @@ import {
 } from "@/entities/sales";
 import { getErrorMessage, api } from "@/shared/api";
 import { lookupLabel } from "@/shared/lib/lookup";
-import { Badge, Button } from "@/shared/ui";
-import { BkList, InlineSelect } from "@/widgets/dictionary";
+import { Alert, Badge, BkTable, Button, Card, Modal, Td } from "@/shared/ui";
+import { BkList, InlineSelect, RecordCreateButton } from "@/widgets/dictionary";
 import { EstimateTotals, FinanceTotals } from "@/pages/projects";
 import { useProject, useProjectScope } from "@/pages/projects/model/context";
-import { AddTop } from "@/pages/projects/ui/bk";
+import { AddTop, HeaderExtra, Hint } from "@/pages/projects/ui/bk";
+import { ChatThread } from "@/pages/chats";
+import { supplyConfig } from "@/pages/supply/configs";
+import { SupplyDetails } from "@/pages/supply/ui/SupplyDetails";
+import { stockMoveQueries, useStockBalance, warehouseQueries } from "@/entities/stock";
+import { supplyItemQueries, supplyQueries, type Supply } from "@/entities/supply";
+import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { contractConfig, estimateConfig } from "@/pages/sales/configs";
 import {
   actConfig,
@@ -394,6 +402,210 @@ export function FinanceBoard() {
         />
       )}
       {canRew && <RewardsBoard />}
+    </>
+  );
+}
+
+/** «Снабжение»: списки материалов объекта, как на бэкенде. */
+export function SupplyBoard() {
+  const p = useProject();
+  const canAdd = usePermission(supplyConfig.createPerm ?? "");
+  const { data, error } = supplyQueries.useList({
+    ...LOOKUP_PAGE,
+    project: p.id,
+    ordering: "-created_at",
+  });
+  const { data: items } = supplyItemQueries.useList(LOOKUP_PAGE);
+  const [open, setOpen] = useState<Supply | null>(null);
+  const rows = data?.results ?? [];
+  const of = (id: number) => (items?.results ?? []).filter((i) => i.supply === id);
+  return (
+    <>
+      <HeaderExtra
+        action={
+          canAdd && (
+            <RecordCreateButton
+              config={supplyConfig}
+              queries={supplyQueries}
+              fixed={{ project: p.id }}
+            >
+              Новый список
+            </RecordCreateButton>
+          )
+        }
+      />
+      <Hint
+        id="supply"
+        what="Перечень товаров из каталога, которые нужны на объект, с количеством."
+        todo="Нажмите «+ Новый список», выберите товары из каталога и укажите, сколько нужно. Общая сумма посчитается сама."
+      />
+      <Card>
+        {error ? (
+          <Alert>{getErrorMessage(error)}</Alert>
+        ) : (
+          <BkTable
+            head={["Название", "Создано", "Кто", "Позиций", "Сумма"]}
+            right={[3, 4]}
+            empty="Списков пока нет"
+            hasRows={rows.length > 0}
+          >
+            {rows.map((s) => {
+              const its = of(s.id);
+              const total = its.reduce(
+                (a, i) => a + Number(i.quantity) * Number(i.unit_price ?? 0),
+                0,
+              );
+              return (
+                <tr key={s.id} className="hover:bg-row-hover">
+                  <Td>
+                    <button
+                      type="button"
+                      className="font-semibold text-accent-line hover:underline"
+                      onClick={() => setOpen(s)}
+                    >
+                      {s.title}
+                    </button>
+                  </Td>
+                  <Td>{dayjs(s.created_at).format("DD.MM.YYYY HH:mm")}</Td>
+                  <Td>
+                    <UserName id={s.created_by} />
+                  </Td>
+                  <Td right>{its.length}</Td>
+                  <Td right>
+                    {its.some((i) => i.unit_price !== undefined)
+                      ? `${q(total)} ${p.currency === "KGS" ? "сом" : p.currency}`
+                      : "—"}
+                  </Td>
+                </tr>
+              );
+            })}
+          </BkTable>
+        )}
+      </Card>
+      <p>
+        <Link to="/projects" className="text-accent-line hover:underline">
+          ← К списку проектов
+        </Link>
+      </p>
+      <Modal
+        open={!!open}
+        onOpenChange={(o) => !o && setOpen(null)}
+        title={open?.title ?? ""}
+        size="lg"
+      >
+        {open && <SupplyDetails supply={open} />}
+      </Modal>
+    </>
+  );
+}
+
+/** «Склад» объекта: остатки склада объекта и запросы, как на бэкенде. */
+export function WarehouseBoard() {
+  const p = useProject();
+  const canRequest = usePermission("supply.view");
+  const { data: whs } = warehouseQueries.useList({ ...LOOKUP_PAGE, project: p.id });
+  const wh = whs?.results.find((w) => w.project === p.id);
+  const { data: balance, error } = useStockBalance({ project: p.id });
+  const moves = stockMoveQueries.useList({ ...LOOKUP_PAGE, project: p.id, ordering: "-date" });
+  const rows = balance ?? [];
+  const canAssign = usePermission("supply.edit");
+  const users = useEmployeeOptions();
+  const assign = warehouseQueries.useUpdate();
+  const [resp, setResp] = useState("");
+  return (
+    <>
+      <Card>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-head text-[18px] font-bold">{wh?.name ?? `Объект: ${p.name}`}</h2>
+          {canRequest && (
+            <Link to="/warehouse">
+              <Button variant="primary" className="min-h-8 px-2.5 text-[13px] font-semibold">
+                Запросить товар
+              </Button>
+            </Link>
+          )}
+        </div>
+        <p className="mb-3 text-[13px] text-muted">
+          Ответственный: {wh?.responsible ? <UserName id={wh.responsible} /> : "не назначен"}
+        </p>
+        {wh && canAssign && users && (
+          <div className="mb-3 flex gap-2">
+            <select
+              className="min-h-10 flex-1 rounded-ctl border border-field bg-field-bg px-3"
+              value={resp || String(wh.responsible ?? "")}
+              onChange={(e) => setResp(e.target.value)}
+            >
+              <option value="">---------</option>
+              {users.map((u) => (
+                <option key={u.code} value={u.code}>
+                  {u.label}
+                </option>
+              ))}
+            </select>
+            <Button
+              className="min-h-10 px-3 text-[13px] font-semibold"
+              disabled={assign.isPending}
+              onClick={() =>
+                assign.mutate(
+                  { id: wh.id, data: { responsible: resp ? Number(resp) : null } } as never,
+                  {
+                    onSuccess: () => toast.success("Ответственный назначен"),
+                    onError: (e) => toast.error(getErrorMessage(e)),
+                  },
+                )
+              }
+            >
+              Назначить ответственным
+            </Button>
+          </div>
+        )}
+        {error ? (
+          <Alert>{getErrorMessage(error)}</Alert>
+        ) : (
+          <BkTable
+            head={["Товар", "Остаток", "Цена"]}
+            right={[1, 2]}
+            empty="На складе объекта пока пусто"
+            hasRows={rows.length > 0}
+          >
+            {rows.map((r) => (
+              <tr key={`${r.product.id}-${r.warehouse.id}`}>
+                <Td>
+                  <strong>{r.product.name}</strong>
+                  <div className="text-[13px] text-muted">{r.product.sku}</div>
+                </Td>
+                <Td right>
+                  {q(r.physical)} {r.product.unit}
+                </Td>
+                <Td right>—</Td>
+              </tr>
+            ))}
+          </BkTable>
+        )}
+      </Card>
+      <Card>
+        <h2 className="mb-2 font-head text-[18px] font-bold">Запросы</h2>
+        {(moves.data?.results ?? []).map((m) => (
+          <p key={m.id} className="text-[14px]">
+            <span className="text-accent-line">№{m.id}</span> · {d(m.date)} · {m.qty} ·{" "}
+            {m.receiver || m.crew || "—"}
+          </p>
+        ))}
+        {!moves.data?.results.length && <p className="text-muted">Запросов нет.</p>}
+      </Card>
+    </>
+  );
+}
+
+/** «Чат» объекта: подзаголовок в шапке и переписка. */
+export function ChatBoard() {
+  const p = useProject();
+  return (
+    <>
+      <HeaderExtra sub="Чат проекта. Видят только люди из команд, отправленных на этот объект (ответственные и участники команд)." />
+      <Card className="h-[70vh] overflow-hidden p-0">
+        <ChatThread code={`obj:${p.id}`} />
+      </Card>
     </>
   );
 }

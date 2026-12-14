@@ -17,27 +17,25 @@ import {
   SystemsBoard,
   TasksBoard,
   ProjectGpr,
-  ProjectMembers,
   ProjectOverview,
   ProjectPage,
   PassportBoard,
   ProjectSchedule,
-  ScopedBox,
   PlanBoard,
   TrialsBoard,
+  TeamBoard,
   type ProjectTabDef,
 } from "@/pages/projects";
 import {
   ActsBoard,
+  ChatBoard,
+  SupplyBoard,
+  WarehouseBoard,
   ContractsBoard,
   EstimateBoard,
   FinanceBoard,
   RewardsBoard,
 } from "./project-tabs";
-import { RequestsTab, SupplyListsTab } from "@/pages/supply";
-import { MovesTab, StockBalanceTab } from "@/pages/warehouse";
-import { DeploymentsTab } from "@/pages/teams";
-import { ChatThread } from "@/pages/chats";
 
 const PV = "projects.view";
 
@@ -50,42 +48,14 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
   { path: "systems", label: "Системы", perm: PV, element: <SystemsBoard /> },
   { path: "schedule", label: "График задач", perm: PV, element: <ProjectSchedule /> },
   { path: "tasks", label: "Задачи", perm: PV, element: <TasksBoard /> },
-  {
-    path: "supply",
-    label: "Снабжение",
-    perm: "supply.view",
-    element: (
-      <>
-        <ScopedBox title="Списки материалов" render={(f) => <SupplyListsTab fixed={f} />} />
-        <ScopedBox title="Заявки" render={(f) => <RequestsTab fixed={f} />} />
-      </>
-    ),
-  },
-  {
-    path: "warehouse",
-    label: "Склад",
-    perm: "supply.view",
-    element: (
-      <>
-        <ScopedBox
-          title="Остатки на объекте"
-          render={(f) => <StockBalanceTab project={f.project} />}
-        />
-        <ScopedBox title="Движение товара" render={(f) => <MovesTab fixed={f} />} />
-      </>
-    ),
-  },
+  { path: "supply", label: "Снабжение", perm: "supply.view", element: <SupplyBoard /> },
+  { path: "warehouse", label: "Склад", perm: "supply.view", element: <WarehouseBoard /> },
   { path: "materials", label: "Материалы", perm: "supply.view", element: <MaterialsBoard /> },
   {
     path: "team",
     label: "Команда и бригады",
     perm: PV,
-    element: (
-      <>
-        <ProjectMembers />
-        <ScopedBox title="Бригады" render={(f) => <DeploymentsTab fixed={f} />} />
-      </>
-    ),
+    element: <TeamBoard />,
   },
   {
     path: "design",
@@ -99,21 +69,7 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
   { path: "finance", label: "Финансы", perm: "fin.expenses", element: <FinanceBoard /> },
   { path: "rewards", label: "Вознаграждения", perm: "fin.rewards", element: <RewardsBoard /> },
   { path: "client", label: "Кабинет заказчика", perm: PV, element: <ClientView /> },
-  {
-    path: "chat",
-    label: "Чат",
-    perm: PV,
-    element: (
-      <ScopedBox
-        title="Чат проекта"
-        render={(f) => (
-          <div className="-mx-4 -mb-4 h-[65vh] border-t border-line">
-            <ChatThread code={`obj:${f.project}`} />
-          </div>
-        )}
-      />
-    ),
-  },
+  { path: "chat", label: "Чат", perm: PV, element: <ChatBoard /> },
   { path: "comments", label: "Комментарии", perm: PV, element: <CommentsBoard /> },
   { path: "history", label: "История", perm: PV, element: <HistoryBoard /> },
   { path: "passport", label: "Паспорт", perm: PV, element: <PassportBoard /> },
