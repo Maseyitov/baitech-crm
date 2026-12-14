@@ -131,9 +131,12 @@ interface Props {
   submitLabel: string;
   pending: boolean;
   onSubmit: (values: FormValues, setServerErrors: (e: unknown) => string | null) => void;
-  onCancel: () => void;
+  /** Без onCancel кнопки «Отмена» нет (форма прямо на странице). */
+  onCancel?: () => void;
   /** Две колонки для длинных форм. */
   wide?: boolean;
+  /** Фокус в первое поле при открытии (в окне — да, на странице — нет). */
+  autoFocus?: boolean;
 }
 
 export function DictionaryForm({
@@ -144,6 +147,7 @@ export function DictionaryForm({
   onSubmit,
   onCancel,
   wide,
+  autoFocus = true,
 }: Props) {
   const {
     register,
@@ -196,7 +200,7 @@ export function DictionaryForm({
       default:
         return (
           <Input
-            autoFocus={i === 0}
+            autoFocus={autoFocus && i === 0}
             inputMode={
               f.type === "money" || f.type === "decimal"
                 ? "decimal"
@@ -245,8 +249,14 @@ export function DictionaryForm({
           </div>
         );
       })}
-      <div className={cn("flex justify-end gap-2 pt-1", wide && "sm:col-span-2")}>
-        <Button onClick={onCancel}>Отмена</Button>
+      <div
+        className={cn(
+          "flex gap-2 pt-1",
+          onCancel ? "justify-end" : "justify-start",
+          wide && "sm:col-span-2",
+        )}
+      >
+        {onCancel && <Button onClick={onCancel}>Отмена</Button>}
         <Button type="submit" variant="primary" disabled={pending}>
           {pending && <LoaderCircle size={16} className="animate-spin" />}
           {submitLabel}

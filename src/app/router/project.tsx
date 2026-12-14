@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import {
   ClientView,
+  MobChecklist,
+  RemarksBoard,
   DesignStages,
   EstimateFiles,
   EstimateTotals,
@@ -33,15 +35,16 @@ import {
 } from "@/pages/finance";
 import { PlanItemsTab } from "@/pages/work-plan";
 import { ChatThread } from "@/pages/chats";
+import { blockerQueries } from "@/entities/site";
+import { InlineCreate } from "@/widgets/dictionary";
+import { blockerConfig } from "@/widgets/site-work";
 import {
   BlockersTab,
   DesignTab,
   DocumentsTab,
   InputsTab,
   MaterialsTab,
-  MobilizationTab,
   PtoTab,
-  RemarksTab,
   StagesTab,
   SystemsTab,
   TasksTab,
@@ -245,19 +248,34 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
     path: "mobilization",
     label: "Выход на объект",
     perm: PV,
-    element: <ScopedBox title="Чек-лист выхода" render={(f) => <MobilizationTab fixed={f} />} />,
+    element: <MobChecklist />,
   },
   {
     path: "remarks",
     label: "Замечания",
     perm: PV,
-    element: <ScopedBox title="Замечания" render={(f) => <RemarksTab fixed={f} />} />,
+    element: <RemarksBoard />,
   },
   {
     path: "blockers",
     label: "Препятствия",
     perm: PV,
-    element: <ScopedBox title="Препятствия" render={(f) => <BlockersTab fixed={f} />} />,
+    element: (
+      <>
+        <ScopedBox title="Препятствия" render={(f) => <BlockersTab fixed={f} />} />
+        <ScopedBox
+          render={(f) => (
+            <InlineCreate
+              title="Записать препятствие"
+              config={blockerConfig}
+              queries={blockerQueries}
+              fixed={f}
+              only={["title", "system", "area", "need", "resp", "due"]}
+            />
+          )}
+        />
+      </>
+    ),
   },
   { path: "access", label: "Доступ", perm: "access.manage", element: <ProjectAccess /> },
 ];

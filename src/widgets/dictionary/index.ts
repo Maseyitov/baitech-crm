@@ -11,3 +11,4 @@ export type {
 export { RecordEditButton } from "./ui/RecordEditButton";
 export { RecordCreateButton } from "./ui/RecordCreateButton";
 export { ProjectFilter } from "./ui/filters";
+export { InlineCreate } from "./ui/InlineCreate";

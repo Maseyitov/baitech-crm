@@ -28,12 +28,14 @@ export function ScopedBox({
   perm = "projects.view",
   render,
 }: {
-  title: string;
+  /** Без заголовка — без карточки (содержимое само в карточке). */
+  title?: string;
   perm?: string;
   render: (fixed: { project: number }) => ReactNode;
 }) {
   const fixed = useProjectScope();
   if (!usePermission(perm)) return null;
+  if (!title) return render(fixed);
   return <ProjectSection title={title}>{render(fixed)}</ProjectSection>;
 }
 
