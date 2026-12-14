@@ -29,3 +29,4 @@ export { FileSlot } from "./FileSlot";
 export { Ring } from "./Ring";
 export { Snow } from "./Snow";
 export { Reveal } from "./Reveal";
+export { BkTable, Td, Chips } from "./BkTable";

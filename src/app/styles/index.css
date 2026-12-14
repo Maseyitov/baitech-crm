@@ -61,6 +61,9 @@
   --shadow-pri: 0 8px 18px -8px rgb(3 141 75 / 0.7);
   /* полоска над шапкой объекта (у бэкенда --accent) */
   --color-accent-line: #0e2e5b;
+  /* выбранный чип-фильтр (у бэкенда a.chip.on) */
+  --color-chip-on: #0e2e5b;
+  --color-chip-on-ink: #ffffff;
 }
 
 @utility bg-grid-navy {
@@ -73,6 +76,8 @@
 /* Тёмная тема (как у бэкенда): data-theme="dark" ставит переключатель темы, «авто» следует системе. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --color-chip-on: #4cc38a;
+  --color-chip-on-ink: #08140e;
   --color-navy: #2f6fd0;
   --color-navy-act: #1b2634;
   --color-green: #1fa866;
@@ -379,6 +384,15 @@
 .bk-form input[type="date"] {
   display: block;
 }
+/* Поля форм бэкенда: padding .65rem .8rem, шрифт 16px — высота ~47px. */
+.bk-form input:not([type="checkbox"]):not([type="radio"]),
+.bk-form select,
+.bk-form textarea {
+  padding: 0.65rem 0.8rem;
+  font-size: 16px;
+  line-height: 1.5;
+  border-radius: 7px;
+}
 .bk-narrow form {
   max-width: 82%;
 }
@@ -398,4 +412,8 @@
 .bk-form input[type="date"] {
   width: auto;
   min-width: 190px;
+}
+/* textarea Django по умолчанию rows=10 */
+.bk-form textarea {
+  min-height: 16rem;
 }

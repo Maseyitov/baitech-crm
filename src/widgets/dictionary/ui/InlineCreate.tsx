@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { hasPermission, useMe } from "@/entities/session";
 import type { crudQueries } from "@/shared/lib/crudQueries";
@@ -24,6 +24,10 @@ export function InlineCreate<T extends { id: number }>({
   submitLabel = "Добавить",
   id,
   narrow,
+  labels,
+  after,
+  actions,
+  values,
 }: {
   title: string;
   config: DictionaryConfig<T>;
@@ -35,6 +39,13 @@ export function InlineCreate<T extends { id: number }>({
   id?: string;
   /** Поля не во всю ширину, как в формах бэкенда. */
   narrow?: boolean;
+  /** Подписи полей как на бэкенде (если отличаются от конфига). */
+  labels?: Record<string, string>;
+  /** Под формой: пояснение или вторая кнопка. */
+  after?: ReactNode;
+  actions?: ReactNode;
+  /** Значения новой записи как на бэкенде (Ед. «шт», Кол-во 1…). */
+  values?: Record<string, string | boolean>;
 }) {
   const { data: me } = useMe();
   const create = queries.useCreate();
@@ -42,19 +53,23 @@ export function InlineCreate<T extends { id: number }>({
   const perm = config.createPerm ?? config.editPerm;
   if (!perm || !hasPermission(me, perm)) return null;
 
-  const fields = config.fields.filter(
-    (f) =>
-      (!f.perm || hasPermission(me, f.perm)) &&
-      !(fixed && f.name in fixed) &&
-      (!only || only.includes(f.name)),
-  );
+  const fields = config.fields
+    .filter(
+      (f) =>
+        (!f.perm || hasPermission(me, f.perm)) &&
+        !(fixed && f.name in fixed) &&
+        (!only || only.includes(f.name)),
+    )
+    .sort((a, b) => (only ? only.indexOf(a.name) - only.indexOf(b.name) : 0))
+    .map((f) => ({ ...f, label: labels?.[f.name] ?? f.label, placeholder: undefined }));
   return (
     <Card id={id} className={cn("bk-form scroll-mt-20", narrow && "bk-narrow")}>
       <CardTitle>{title}</CardTitle>
       <DictionaryForm
         key={round}
         fields={fields}
-        initial={{ ...emptyValues(fields), ...config.defaults?.() }}
+        initial={{ ...emptyValues(fields), ...config.defaults?.(), ...values }}
+        actions={actions}
         submitLabel={submitLabel}
         pending={create.isPending}
         autoFocus={false}
@@ -71,6 +86,7 @@ export function InlineCreate<T extends { id: number }>({
           })
         }
       />
+      {after}
     </Card>
   );
 }

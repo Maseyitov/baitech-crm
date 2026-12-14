@@ -6,13 +6,17 @@ import {
   MobChecklist,
   RemarksBoard,
   DesignStages,
-  EstimateFiles,
-  EstimateTotals,
-  FinanceTotals,
   ProjectAccess,
-  ProjectComments,
+  CommentsBoard,
+  DocumentsBoard,
+  HistoryBoard,
+  MaterialsBoard,
+  PtoBoard,
+  SectionsBoard,
+  StagesBoard,
+  SystemsBoard,
+  TasksBoard,
   ProjectGpr,
-  ProjectHistory,
   ProjectMembers,
   ProjectOverview,
   ProjectPage,
@@ -22,30 +26,18 @@ import {
   TrialChips,
   type ProjectTabDef,
 } from "@/pages/projects";
-import { ContractsTab, EstimateTab } from "@/pages/sales";
+import {
+  ActsBoard,
+  ContractsBoard,
+  EstimateBoard,
+  FinanceBoard,
+  RewardsBoard,
+} from "./project-tabs";
 import { RequestsTab, SupplyListsTab } from "@/pages/supply";
 import { MovesTab, StockBalanceTab } from "@/pages/warehouse";
 import { DeploymentsTab } from "@/pages/teams";
-import {
-  ActsTab,
-  ExpensesTab,
-  PayKitsTab,
-  PaymentsTab,
-  RewardsTab,
-  SnapshotsTab,
-} from "@/pages/finance";
 import { PlanItemsTab } from "@/pages/work-plan";
 import { ChatThread } from "@/pages/chats";
-import {
-  DesignTab,
-  DocumentsTab,
-  InputsTab,
-  MaterialsTab,
-  PtoTab,
-  StagesTab,
-  SystemsTab,
-  TasksTab,
-} from "@/pages/site-work";
 
 const PV = "projects.view";
 
@@ -53,37 +45,11 @@ const PV = "projects.view";
 const tabs: (ProjectTabDef & { element: ReactNode })[] = [
   { path: "", label: "Главное", element: <ProjectOverview /> },
   { path: "gpr", label: "График производственных работ", perm: PV, element: <ProjectGpr /> },
-  {
-    path: "contracts",
-    label: "Договоры",
-    perm: "sales.view",
-    element: <ScopedBox title="Договоры объекта" render={(f) => <ContractsTab fixed={f} />} />,
-  },
-  {
-    path: "estimate",
-    label: "Смета",
-    perm: "sales.view",
-    element: (
-      <>
-        <EstimateTotals />
-        <ScopedBox title="Базовый план" render={(f) => <EstimateTab fixed={f} />} />
-        <EstimateFiles />
-      </>
-    ),
-  },
-  {
-    path: "systems",
-    label: "Системы",
-    perm: PV,
-    element: <ScopedBox title="Инженерные системы" render={(f) => <SystemsTab fixed={f} />} />,
-  },
+  { path: "contracts", label: "Договоры", perm: "sales.view", element: <ContractsBoard /> },
+  { path: "estimate", label: "Смета", perm: "sales.view", element: <EstimateBoard /> },
+  { path: "systems", label: "Системы", perm: PV, element: <SystemsBoard /> },
   { path: "schedule", label: "График задач", perm: PV, element: <ProjectSchedule /> },
-  {
-    path: "tasks",
-    label: "Задачи",
-    perm: PV,
-    element: <ScopedBox title="Задачи" render={(f) => <TasksTab fixed={f} />} />,
-  },
+  { path: "tasks", label: "Задачи", perm: PV, element: <TasksBoard /> },
   {
     path: "supply",
     label: "Снабжение",
@@ -109,12 +75,7 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
       </>
     ),
   },
-  {
-    path: "materials",
-    label: "Материалы",
-    perm: "supply.view",
-    element: <ScopedBox title="Материалы на объекте" render={(f) => <MaterialsTab fixed={f} />} />,
-  },
+  { path: "materials", label: "Материалы", perm: "supply.view", element: <MaterialsBoard /> },
   {
     path: "team",
     label: "Команда и бригады",
@@ -132,62 +93,11 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
     perm: PV,
     element: <DesignStages />,
   },
-  {
-    path: "pto",
-    label: "ПТО",
-    perm: PV,
-    element: <ScopedBox title="Реестр ПТО" render={(f) => <PtoTab fixed={f} />} />,
-  },
-  {
-    path: "documents",
-    label: "Документы",
-    perm: PV,
-    element: <ScopedBox title="Документы" render={(f) => <DocumentsTab fixed={f} />} />,
-  },
-  {
-    path: "acts",
-    label: "Акты",
-    perm: "fin.docs",
-    element: <ScopedBox title="Акты" render={(f) => <ActsTab fixed={f} />} />,
-  },
-  {
-    path: "finance",
-    label: "Финансы",
-    perm: "fin.expenses",
-    element: (
-      <>
-        <FinanceTotals />
-        <ScopedBox title="Расходы" perm="fin.expenses" render={(f) => <ExpensesTab fixed={f} />} />
-        <ScopedBox
-          title="Оплаты от заказчика"
-          perm="fin.payments"
-          render={(f) => <PaymentsTab fixed={f} />}
-        />
-        <ScopedBox
-          title="Платёжные комплекты"
-          perm="fin.docs"
-          render={(f) => <PayKitsTab fixed={f} />}
-        />
-        <ScopedBox
-          title="Финансовые срезы"
-          perm="fin.profit"
-          render={(f) => <SnapshotsTab fixed={f} />}
-        />
-      </>
-    ),
-  },
-  {
-    path: "rewards",
-    label: "Вознаграждения",
-    perm: "fin.rewards",
-    element: (
-      <ScopedBox
-        title="Вознаграждения"
-        perm="fin.rewards"
-        render={(f) => <RewardsTab fixed={f} />}
-      />
-    ),
-  },
+  { path: "pto", label: "ПТО", perm: PV, element: <PtoBoard /> },
+  { path: "documents", label: "Документы", perm: PV, element: <DocumentsBoard /> },
+  { path: "acts", label: "Акты", perm: "fin.docs", element: <ActsBoard /> },
+  { path: "finance", label: "Финансы", perm: "fin.expenses", element: <FinanceBoard /> },
+  { path: "rewards", label: "Вознаграждения", perm: "fin.rewards", element: <RewardsBoard /> },
   { path: "client", label: "Кабинет заказчика", perm: PV, element: <ClientView /> },
   {
     path: "chat",
@@ -204,20 +114,10 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
       />
     ),
   },
-  { path: "comments", label: "Комментарии", perm: PV, element: <ProjectComments /> },
-  { path: "history", label: "История", perm: PV, element: <ProjectHistory /> },
+  { path: "comments", label: "Комментарии", perm: PV, element: <CommentsBoard /> },
+  { path: "history", label: "История", perm: PV, element: <HistoryBoard /> },
   { path: "passport", label: "Паспорт", perm: PV, element: <ProjectPassport /> },
-  {
-    path: "sections",
-    label: "Разделы проектирования",
-    perm: PV,
-    element: (
-      <>
-        <ScopedBox title="Разделы проекта" render={(f) => <DesignTab fixed={f} />} />
-        <ScopedBox title="Исходные данные" render={(f) => <InputsTab fixed={f} />} />
-      </>
-    ),
-  },
+  { path: "sections", label: "Разделы проектирования", perm: PV, element: <SectionsBoard /> },
   {
     path: "plan",
     label: "План работ",
@@ -235,12 +135,7 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
       </>
     ),
   },
-  {
-    path: "stages",
-    label: "Этапы",
-    perm: PV,
-    element: <ScopedBox title="Этапы объекта" render={(f) => <StagesTab fixed={f} />} />,
-  },
+  { path: "stages", label: "Этапы", perm: PV, element: <StagesBoard /> },
   {
     path: "mobilization",
     label: "Выход на объект",

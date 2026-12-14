@@ -32,8 +32,8 @@ export function Tabs({
           end={t.end}
           className={({ isActive }) =>
             cn(
-              "border-b-3 border-transparent px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-navy",
-              isActive && "border-green text-navy",
+              "border-b-3 border-transparent px-3.5 py-2.5 text-sm font-[550] whitespace-nowrap text-ink/85 transition-colors hover:text-navy",
+              isActive && "border-green font-bold text-ink",
             )
           }
         >

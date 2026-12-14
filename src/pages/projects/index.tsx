@@ -40,3 +40,14 @@ export { TrialChips } from "./ui/TrialChips";
 export { MobChecklist } from "./ui/MobChecklist";
 export { RemarksBoard } from "./ui/RemarksBoard";
 export { BlockersBoard } from "./ui/BlockersBoard";
+export {
+  CommentsBoard,
+  DocumentsBoard,
+  HistoryBoard,
+  MaterialsBoard,
+  PtoBoard,
+  SectionsBoard,
+  StagesBoard,
+  SystemsBoard,
+  TasksBoard,
+} from "./ui/WorkLists";

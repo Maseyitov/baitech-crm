@@ -3,20 +3,9 @@ import { useProjectFinanceSummary } from "@/entities/finance";
 import { estimateLineQueries } from "@/entities/sales";
 import { getErrorMessage } from "@/shared/api";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
-import { cn } from "@/shared/lib/cn";
 import { Alert, Money } from "@/shared/ui";
+import { Kpis, Tile } from "./bk";
 import { useProject } from "../model/context";
-
-function Tile({ value, label, accent }: { value: ReactNode; label: string; accent?: boolean }) {
-  return (
-    <div className="flex items-baseline gap-2 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
-      <b className={cn("font-head text-xl tabular-nums", accent ? "text-green" : "text-ink")}>
-        {value}
-      </b>
-      <span className="text-[12.5px] text-muted">{label}</span>
-    </div>
-  );
-}
 
 const sum = (rows: { qty: string; v?: string }[]) =>
   rows.reduce((s, r) => s + Number(r.qty) * Number(r.v ?? 0), 0).toFixed(2);
@@ -29,9 +18,9 @@ export function EstimateTotals() {
   if (rows.length && rows[0].sale === undefined) return null; // нет права fin.budget
   const base = rows.filter((r) => !r.is_extra);
   const extra = rows.filter((r) => r.is_extra);
-  const m = (v: string) => <Money value={v} currency={p.currency} />;
+  const m = (v: string) => Number(v).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <Kpis>
       <Tile
         value={m(sum(base.map((r) => ({ qty: r.qty, v: r.sale }))))}
         label="База: для заказчика"
@@ -42,32 +31,20 @@ export function EstimateTotals() {
       />
       <Tile value={m(sum(extra.map((r) => ({ qty: r.qty, v: r.sale }))))} label="Доп. работы" />
       <Tile value={m(sum(rows.map((r) => ({ qty: r.qty, v: r.sale }))))} label="Всего" accent />
-    </div>
+    </Kpis>
   );
 }
 
-function Group({
-  title,
-  rows,
-  tone,
-}: {
-  title: string;
-  rows: [string, ReactNode][];
-  tone?: boolean;
-}) {
+function Group({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
   return (
-    <div
-      className={cn(
-        "rounded-card border border-line bg-surface p-4 shadow-card",
-        tone && "border-t-3 border-t-green",
-      )}
-    >
-      <h3 className="mb-2.5 font-head text-base font-bold text-navy">{title}</h3>
-      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 text-[13px]">
+    <div className="relative flex flex-col gap-2 overflow-hidden rounded-2xl border border-line bg-surface px-4 pt-[18px] pb-4 shadow-card">
+      <span className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-green to-navy" />
+      <h3 className="font-head text-[17px] font-bold text-navy">{title}</h3>
+      <dl className="grid grid-cols-[minmax(120px,38%)_1fr] gap-x-3 gap-y-[7px]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="text-muted">{k}</dt>
-            <dd className="text-right font-semibold tabular-nums">{v}</dd>
+            <dt className="text-[13.5px] text-muted">{k}</dt>
+            <dd className="tabular-nums">{v}</dd>
           </div>
         ))}
       </dl>
@@ -75,50 +52,54 @@ function Group({
   );
 }
 
-/** Деньги объекта четырьмя блоками, как на бэкенде: план, начислено, деньги, итог. */
+/** Деньги объекта четырьмя карточками, как на бэкенде: план, обязательства, начислено, деньги. */
 export function FinanceTotals() {
   const p = useProject();
   const { data, error, isLoading } = useProjectFinanceSummary(p.id);
   if (error) return <Alert>{getErrorMessage(error)}</Alert>;
   if (isLoading) return <div className="h-40 animate-pulse rounded-card bg-surface2" />;
   if (!data) return null;
-  const m = (v: string | undefined) =>
-    v === undefined ? "—" : <Money value={v} currency={p.currency} />;
+  const m = (v: string | undefined) => (v === undefined ? "—" : <Money value={v} />);
   const profit = data.profit !== undefined;
   return (
     <>
-      <div className="rounded-card border border-line bg-surface px-4 py-3 text-sm shadow-card">
-        <b>Результат {data.final ? "окончательный" : "предварительный"}</b>
-        {!data.final && (
-          <span className="text-muted">
-            {" "}
-            — объект ещё не закрыт финансово, цифры будут меняться.
-          </span>
-        )}
-      </div>
-      <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+      {!data.final && (
+        <div className="rounded-card border border-warn-line bg-warn-soft px-4 py-3 text-warn-ink shadow-card">
+          <strong>Результат предварительный:</strong> объект ещё не закрыт финансово
+        </div>
+      )}
+      <div className="grid [grid-template-columns:repeat(auto-fill,minmax(310px,1fr))] gap-3.5">
         <Group
           title="План"
-          tone
           rows={[
             ["Договор", m(data.contract_total)],
+            ["Выручка по смете", m(data.revenue)],
             ["План себестоимости", m(data.plan_cost)],
-            ...(profit
-              ? ([["Прогноз результата", m(data.forecast)]] as [string, ReactNode][])
-              : []),
+            ["Прогноз результата", m(data.forecast)],
+          ]}
+        />
+        <Group
+          title="Обязательства"
+          rows={[
+            ["Договорённости", "—"],
+            ["Удержание заказчика", "—"],
           ]}
         />
         <Group
           title="Начисленный факт"
           rows={[
-            ["Подписано актов", m(data.acts_signed)],
-            ["Принятая выручка", m(data.revenue)],
+            ["Принятая выручка", m(data.acts_signed)],
             ["Расходы", m(data.expenses)],
+            ["Вознаграждения", m(data.rewards_accrued)],
             ...(profit
               ? ([
-                  ["Вознаграждения", m(data.rewards_accrued)],
-                  ["Прибыль до вознаграждений", m(data.profit_before_rewards)],
-                  ["Прибыль", m(data.profit)],
+                  [
+                    "Прибыль",
+                    <>
+                      <strong>{m(data.profit)}</strong>
+                      {data.margin != null && <> · {data.margin}%</>}
+                    </>,
+                  ],
                 ] as [string, ReactNode][])
               : []),
           ]}
@@ -127,9 +108,7 @@ export function FinanceTotals() {
           title="Денежный факт"
           rows={[
             ["Получено", m(data.received)],
-            ...(profit
-              ? ([["Выплачено вознаграждений", m(data.rewards_paid)]] as [string, ReactNode][])
-              : []),
+            ["Выплачено", m(data.rewards_paid)],
             ["Баланс", m(data.cash)],
             ["Ждём оплату", m(data.receivable)],
           ]}

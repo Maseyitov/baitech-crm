@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -137,6 +138,8 @@ interface Props {
   wide?: boolean;
   /** Фокус в первое поле при открытии (в окне — да, на странице — нет). */
   autoFocus?: boolean;
+  /** Ещё кнопки рядом с основной (как «Зафиксировать базовый план»). */
+  actions?: ReactNode;
 }
 
 export function DictionaryForm({
@@ -148,6 +151,7 @@ export function DictionaryForm({
   onCancel,
   wide,
   autoFocus = true,
+  actions,
 }: Props) {
   const {
     register,
@@ -261,6 +265,7 @@ export function DictionaryForm({
           {pending && <LoaderCircle size={16} className="animate-spin" />}
           {submitLabel}
         </Button>
+        {actions}
       </div>
     </form>
   );
