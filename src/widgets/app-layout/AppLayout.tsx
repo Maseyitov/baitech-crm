@@ -5,17 +5,26 @@ import { Menu, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
 import { GlobalSearch } from "@/features/global-search";
+import { isSectionActive, sections } from "@/shared/config/sections";
 import { Snow } from "@/shared/ui";
 import { BottomNav } from "./BottomNav";
 import { FullscreenButton, FullscreenPill } from "./Fullscreen";
+import { QuickCreate } from "./QuickCreate";
 import { ThemeToggle } from "./ThemeToggle";
 import { TopProgress } from "./TopProgress";
 
+const titleOf = (m: { handle: unknown } | undefined) =>
+  (m?.handle as { title?: string } | undefined)?.title;
+
 const usePageTitle = () => {
   const matches = useMatches();
-  // Берём заголовок ближайшего маршрута, у которого он есть (вкладки наследуют заголовок раздела).
-  const withTitle = matches.findLast((m) => (m.handle as { title?: string } | undefined)?.title);
-  return (withTitle?.handle as { title: string } | undefined)?.title ?? "";
+  const { pathname } = useLocation();
+  // Своя страница (карточка клиента, объекта) — её заголовок; вкладка раздела — название
+  // пункта меню, как у бэкенда («Коммерческие предложения», а не «Продажи»).
+  const own = titleOf(matches.at(-1));
+  if (own) return own;
+  const nav = sections.find((s) => isSectionActive(s, pathname));
+  return nav?.title ?? titleOf(matches.findLast((m) => titleOf(m))) ?? "";
 };
 
 export function AppLayout() {
@@ -64,6 +73,7 @@ export function AppLayout() {
               <GlobalSearch />
             </div>
           </div>
+          <QuickCreate />
           <ThemeToggle />
           <FullscreenButton />
           <UserMenu />

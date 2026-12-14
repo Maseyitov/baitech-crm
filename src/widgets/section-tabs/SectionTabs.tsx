@@ -33,7 +33,7 @@ export function SectionTabs({
 
   return (
     <div>
-      <Tabs items={allowed} />
+      {allowed.length > 1 && <Tabs items={allowed} />}
       <Outlet />
     </div>
   );

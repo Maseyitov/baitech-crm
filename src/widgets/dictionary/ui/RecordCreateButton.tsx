@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { hasPermission, useMe } from "@/entities/session";
@@ -24,7 +25,15 @@ export function RecordCreateButton<T extends { id: number }>({
   children: ReactNode;
 }) {
   const { data: me } = useMe();
-  const [open, setOpen] = useState(false);
+  // «+» в шапке ведёт на страницу с ?create=1: форма открывается сразу (кроме вложенных форм).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [open, setOpen] = useState(() => !fixed && searchParams.get("create") === "1");
+  useEffect(() => {
+    if (fixed || !searchParams.has("create")) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("create");
+    setSearchParams(next, { replace: true });
+  }, [fixed, searchParams, setSearchParams]);
   const create = queries.useCreate();
   const perm = config.createPerm ?? config.editPerm;
   if (!perm || !hasPermission(me, perm)) return null;

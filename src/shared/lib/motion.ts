@@ -1,3 +1,4 @@
+import { cn } from "./cn";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 export const reducedMotion = () =>
@@ -66,4 +67,13 @@ export function useClock(every = 20000) {
     return () => clearInterval(id);
   }, [every]);
   return now;
+}
+
+/** Карточка главной: скругление 16 px, «прожектор» под курсором, подъём при наведении у ссылок. */
+export function dxCard(link = false) {
+  return cn(
+    "spotlight block h-full rounded-2xl border border-line bg-surface px-5 py-4.5 transition duration-250",
+    link &&
+      "hover:-translate-y-[3px] hover:border-green/55 hover:shadow-[0_14px_34px_-18px_rgb(14_46_91/0.45)]",
+  );
 }

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { hasAnyPermission, hasPermission, useMe } from "@/entities/session";
 import { useUnreadChat } from "@/entities/chat";
-import { navGroups, type Section } from "@/shared/config/sections";
+import { isSectionActive, navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
 import { isNewYearSeason } from "@/shared/lib/season";
 import logo from "@/shared/assets/logo-word-dark-bg.png";
@@ -11,36 +11,36 @@ import logo from "@/shared/assets/logo-word-dark-bg.png";
 const NAV_KEY = "nav-groups";
 
 function NavItem({
-  path,
-  title,
-  icon: Icon,
+  section,
+  active,
   count,
   onNavigate,
-}: Section & { count?: number; onNavigate?: () => void }) {
+}: {
+  section: Section;
+  active: boolean;
+  count?: number;
+  onNavigate?: () => void;
+}) {
+  const { path, title, icon: Icon } = section;
   return (
-    <NavLink
+    <Link
       to={path}
       onClick={onNavigate}
-      className={({ isActive }) =>
-        cn(
-          "group flex min-h-[38px] items-center gap-2.5 rounded-ctl px-2.5 py-2 text-sm text-side-ink transition-[color,background-color,transform] hover:translate-x-0.5 hover:bg-navy-act hover:text-white",
-          isActive &&
-            "bg-linear-to-r from-glow/25 to-transparent to-85% text-white shadow-[inset_3px_0_0_var(--color-glow)]",
-        )
-      }
-    >
-      {({ isActive }) => (
-        <>
-          <Icon size={20} strokeWidth={1.8} className={cn("flex-none", isActive && "text-glow")} />
-          {title}
-          {!!count && (
-            <span className="ml-auto grid h-[19px] min-w-[19px] place-items-center rounded-full bg-bad px-1.5 text-[11.5px] font-semibold text-white">
-              {count}
-            </span>
-          )}
-        </>
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group flex min-h-[38px] items-center gap-2.5 rounded-ctl px-2.5 py-2 text-sm text-side-ink transition-[color,background-color,transform] hover:translate-x-0.5 hover:bg-navy-act hover:text-white",
+        active &&
+          "bg-linear-to-r from-glow/25 to-transparent to-85% text-white shadow-[inset_3px_0_0_var(--color-glow)]",
       )}
-    </NavLink>
+    >
+      <Icon size={20} strokeWidth={1.8} className={cn("flex-none", active && "text-glow")} />
+      {title}
+      {!!count && (
+        <span className="ml-auto grid h-[19px] min-w-[19px] place-items-center rounded-full bg-bad px-1.5 text-[11.5px] font-semibold text-white">
+          {count}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -83,7 +83,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <nav className="flex-1 space-y-1" aria-label="Разделы">
         {groups.map((group, i) => {
-          const active = group.items.some((it) => pathname.startsWith(it.path));
+          const active = group.items.some((it) => isSectionActive(it, pathname));
           const open = active || (opened[group.title] ?? i === 0);
           return (
             <div key={group.title}>
@@ -91,7 +91,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 type="button"
                 aria-expanded={open}
                 onClick={() => toggle(group.title, !open)}
-                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 font-head text-[13.5px] font-bold tracking-[0.03em] text-glow transition-colors hover:bg-glow/10 hover:text-[#5ce8a6]"
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left font-head text-[13.5px] font-bold tracking-[0.03em] text-glow transition-colors hover:bg-glow/10 hover:text-[#5ce8a6]"
               >
                 {group.title}
                 <ChevronDown
@@ -110,7 +110,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   {group.items.map((item) => (
                     <NavItem
                       key={item.path}
-                      {...item}
+                      section={item}
+                      active={isSectionActive(item, pathname)}
                       count={item.path === "/chats" ? unreadChat : undefined}
                       onNavigate={onNavigate}
                     />

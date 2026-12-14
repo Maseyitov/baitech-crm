@@ -5,7 +5,6 @@ import { AppLayout } from "@/widgets/app-layout";
 import { LoginPage } from "@/pages/login";
 import { DashboardPage } from "@/pages/dashboard";
 import { ProfilePage } from "@/pages/profile";
-import { SectionPage } from "@/pages/section";
 import { ChatsPage } from "@/pages/chats";
 import { EmployeeCreatePage, EmployeePage, EmployeesPage } from "@/pages/employees";
 import {
@@ -72,6 +71,8 @@ import {
 import { ProjectPage, ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
+import { HelpPage } from "@/pages/help";
+import { hubRoutes } from "./hubs";
 
 const pages: Record<string, React.ReactNode> = {
   "/projects": <ProjectsPage />,
@@ -79,7 +80,10 @@ const pages: Record<string, React.ReactNode> = {
   "/chats": <ChatsPage />,
   "/employees": <EmployeesPage />,
   "/catalog": <CatalogPage />,
+  "/help": <HelpPage />,
 };
+
+const titleOf = (path: string) => sections.find((s) => s.path === path)?.title ?? "";
 
 export const router = createBrowserRouter([
   { element: <GuestOnly />, children: [{ path: "/login", element: <LoginPage /> }] },
@@ -193,25 +197,12 @@ export const router = createBrowserRouter([
               { path: "events", element: <ProjectEventsTab /> },
             ],
           },
-          ...sections
-            .filter(
-              (s) =>
-                ![
-                  "/references",
-                  "/finance",
-                  "/sales",
-                  "/warehouse",
-                  "/supply",
-                  "/teams",
-                  "/work-plan",
-                  "/site-work",
-                ].includes(s.path),
-            )
-            .map((s) => ({
-              path: s.path,
-              handle: { title: s.title },
-              element: pages[s.path] ?? <SectionPage title={s.title} />,
-            })),
+          ...Object.entries(pages).map(([path, element]) => ({
+            path,
+            handle: { title: titleOf(path) },
+            element,
+          })),
+          ...hubRoutes,
           {
             path: "/employees/new",
             handle: { title: "Новый сотрудник" },

@@ -28,3 +28,4 @@ export { UploadButton } from "./UploadButton";
 export { FileSlot } from "./FileSlot";
 export { Ring } from "./Ring";
 export { Snow } from "./Snow";
+export { Reveal } from "./Reveal";

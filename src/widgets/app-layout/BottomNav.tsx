@@ -5,8 +5,8 @@ import { useUnreadChat } from "@/entities/chat";
 import { navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
 
-const QUICK = ["/dashboard", "/projects", "/site-work", "/chats"];
-const SHORT: Record<string, string> = { "/site-work": "Работы" };
+const QUICK = ["/dashboard", "/projects", "/tasks", "/chats"];
+const SHORT: Record<string, string> = { "/dashboard": "Главная", "/tasks": "Задачи" };
 
 const cell =
   "flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[11.5px] text-muted transition-[color,transform] active:scale-95";

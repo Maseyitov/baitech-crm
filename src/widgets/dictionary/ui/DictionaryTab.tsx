@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { hasPermission, useMe, usePermission } from "@/entities/session";
@@ -71,7 +71,17 @@ export function DictionaryTab<T extends { id: number }>({
   const update = queries.useUpdate();
   const remove = queries.useRemove();
 
-  const [editing, setEditing] = useState<T | "new" | null>(null);
+  // «+» в шапке ведёт сюда с ?create=1: форма добавления открывается сразу.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [editing, setEditing] = useState<T | "new" | null>(() =>
+    !fixed && searchParams.get("create") === "1" && writable && canCreate ? "new" : null,
+  );
+  useEffect(() => {
+    if (fixed || !searchParams.has("create")) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("create");
+    setSearchParams(next, { replace: true });
+  }, [fixed, searchParams, setSearchParams]);
   const [deleting, setDeleting] = useState<T | null>(null);
   const [viewing, setViewing] = useState<T | null>(null);
 
