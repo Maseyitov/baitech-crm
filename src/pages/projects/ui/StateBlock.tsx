@@ -16,11 +16,16 @@ function Node({ label, now, children }: { label: string; now?: boolean; children
       <span
         className={cn(
           "absolute top-0 left-0 size-3.5 rounded-full border-2 border-white bg-green",
-          now && "animate-[pulse-glow_1.8s_ease-out_infinite] bg-glow",
+          now && "stg-dot border-[#ffe08a] bg-[#ffb020]",
         )}
       />
       <small className="block text-xs text-[#9db0cc]">{label}</small>
-      <div className={cn("text-sm font-medium break-words", now && "text-[#f7c66b]")}>
+      <div
+        className={cn(
+          "text-sm font-medium break-words",
+          now && "stg-blink inline-block rounded-md px-2 py-0.5 font-bold text-[#1b1300]",
+        )}
+      >
         {children}
       </div>
     </div>
@@ -47,6 +52,8 @@ export function StateBlock({ project }: { project: number }) {
         )?.code
       : undefined;
 
+  const nowStage = nowKey ? byKey.get(nowKey) : undefined;
+
   return (
     <section className="rounded-2xl p-4 text-[#e6ecf3] shadow-[0_18px_40px_-24px_rgb(14_46_91/0.7)] bg-grid-navy sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
@@ -66,36 +73,56 @@ export function StateBlock({ project }: { project: number }) {
         </div>
       </div>
 
-      <ol className="mb-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="Этапы объекта">
+      <ol
+        className="mb-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8"
+        aria-label="Этапы объекта"
+      >
         {stageKeys.map((k, i) => {
           const st = byKey.get(k.code);
-          const done = DONE.has(st?.status ?? "") && k.code !== nowKey;
           const now = k.code === nowKey;
+          const done = DONE.has(st?.status ?? "") && !now;
+          const skipped = st?.status === "excluded" || st?.status === "other";
           return (
             <li
               key={k.code}
               aria-current={now ? "step" : undefined}
               title={st?.note || k.label}
               className={cn(
-                "flex min-w-[104px] flex-1 flex-col gap-1 rounded-xl bg-white/6 p-2 text-xs text-[#b3c2da]",
-                now && "bg-glow/15 text-white outline outline-glow",
-                st?.status === "excluded" && "line-through opacity-60",
+                "flex min-w-0 flex-col gap-1 rounded-[10px] border border-[#34568c] bg-white/6 px-2.5 py-2 text-[12.5px] leading-tight text-[#b3c2da]",
+                done && "border-[#2e9e6b] text-[#d6f2e4]",
+                skipped && "border-dashed opacity-60",
+                now && "stg-blink border-[#ffe08a] font-bold text-[#1b1300]",
               )}
             >
               <b
                 className={cn(
-                  "grid size-[22px] place-items-center rounded-full bg-[#34568c] text-white",
-                  done && "bg-green",
+                  "grid size-[22px] place-items-center rounded-full bg-[#34568c] text-xs text-white",
+                  done && "bg-[#2e9e6b]",
+                  st?.status === "work" && "bg-[#4a8dff]",
+                  now && "bg-[#1b1300] text-[#ffd966]",
                 )}
               >
-                {done ? <Check size={13} strokeWidth={3} /> : i + 1}
+                {done && !skipped ? <Check size={13} strokeWidth={3} /> : i + 1}
               </b>
-              <span>{k.label}</span>
-              {now && <em className="text-[11px] text-glow not-italic">Остановились здесь</em>}
+              <span className="break-words">{k.label}</span>
+              {now && (
+                <em className="text-[11px] font-extrabold tracking-[0.04em] uppercase not-italic">
+                  Остановились здесь
+                </em>
+              )}
             </li>
           );
         })}
       </ol>
+
+      {nowStage?.note && (
+        <div className="mb-3 rounded-lg border-l-4 border-[#ffb020] bg-[#ffb020]/10 px-3 py-2.5">
+          <small className="block text-xs text-[#ffd98a]">
+            Сейчас: {stageKeys.find((k) => k.code === nowKey)?.label}
+          </small>
+          <p className="mt-0.5 text-sm">{nowStage.note}</p>
+        </div>
+      )}
 
       {s ? (
         <>

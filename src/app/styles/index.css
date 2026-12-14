@@ -81,3 +81,40 @@
     box-shadow: 0 0 0 11px rgb(31 209 127 / 0);
   }
 }
+
+/* «Остановились здесь»: текущий этап мигает жёлто-оранжевым, как у бэкенда */
+@keyframes stg-blink {
+  from {
+    background: #ffb020;
+    box-shadow: 0 0 0 0 rgb(255 176 32 / 0);
+  }
+  to {
+    background: #ff5a36;
+    box-shadow:
+      0 0 0 6px rgb(255 90 54 / 0.35),
+      0 0 18px 2px rgb(255 176 32 / 0.8);
+  }
+}
+@keyframes stg-dot {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.35);
+  }
+}
+.stg-blink {
+  animation: stg-blink 1s ease-in-out infinite alternate;
+}
+.stg-dot {
+  animation: stg-dot 1s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stg-blink,
+  .stg-dot {
+    animation: none;
+  }
+  .stg-blink {
+    background: #ff8a1f;
+  }
+}

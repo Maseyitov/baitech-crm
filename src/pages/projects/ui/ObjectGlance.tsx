@@ -5,16 +5,14 @@ import { blockerQueries, systemProgressQueries } from "@/entities/site";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { Card, CardTitle, DateText } from "@/shared/ui";
 
+/** Паспорт: подпись сверху, значение под ней (как dl.pp у бэкенда). */
 function Dl({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="text-sm">
+    <dl>
       {items.map(([k, v]) => (
-        <div
-          key={k}
-          className="grid grid-cols-[150px_1fr] gap-3 border-t border-[#eef1f5] py-1.5 first:border-0"
-        >
-          <dt className="text-muted">{k}</dt>
-          <dd className="min-w-0 break-words">{v || "—"}</dd>
+        <div key={k} className="border-b border-line py-2 last:border-0">
+          <dt className="mb-0.5 text-xs font-bold tracking-[0.04em] text-muted uppercase">{k}</dt>
+          <dd className="min-w-0 text-[15px] font-medium break-words">{v || "—"}</dd>
         </div>
       ))}
     </dl>
