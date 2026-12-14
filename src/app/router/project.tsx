@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import {
+  BlockersBoard,
   ClientView,
   MobChecklist,
   RemarksBoard,
@@ -35,11 +36,7 @@ import {
 } from "@/pages/finance";
 import { PlanItemsTab } from "@/pages/work-plan";
 import { ChatThread } from "@/pages/chats";
-import { blockerQueries } from "@/entities/site";
-import { InlineCreate } from "@/widgets/dictionary";
-import { blockerConfig } from "@/widgets/site-work";
 import {
-  BlockersTab,
   DesignTab,
   DocumentsTab,
   InputsTab,
@@ -260,22 +257,7 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
     path: "blockers",
     label: "Препятствия",
     perm: PV,
-    element: (
-      <>
-        <ScopedBox title="Препятствия" render={(f) => <BlockersTab fixed={f} />} />
-        <ScopedBox
-          render={(f) => (
-            <InlineCreate
-              title="Записать препятствие"
-              config={blockerConfig}
-              queries={blockerQueries}
-              fixed={f}
-              only={["title", "system", "area", "need", "resp", "due"]}
-            />
-          )}
-        />
-      </>
-    ),
+    element: <BlockersBoard />,
   },
   { path: "access", label: "Доступ", perm: "access.manage", element: <ProjectAccess /> },
 ];

@@ -359,3 +359,35 @@
     opacity: 1;
   }
 }
+
+/* Формы «как на бэкенде» (Django): подпись жирная с двоеточием, поля компактные. */
+.bk-form label > span:first-child {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.bk-form label > span:first-child::after {
+  content: ":";
+}
+.bk-form :is(input, select, textarea) {
+  min-height: 30px;
+  font-size: 13px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.bk-form form.space-y-4 > :not(:last-child) {
+  margin-bottom: 10px;
+}
+.bk-form form button {
+  min-height: 30px;
+  font-size: 12.5px;
+  padding-inline: 12px;
+}
+.bk-narrow form {
+  max-width: 82%;
+}
+@media (max-width: 640px) {
+  .bk-narrow form {
+    max-width: none;
+  }
+}

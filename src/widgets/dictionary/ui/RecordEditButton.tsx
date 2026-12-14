@@ -16,10 +16,13 @@ export function RecordEditButton<T extends { id: number }>({
   config,
   queries,
   item,
+  compact,
 }: {
   config: DictionaryConfig<T>;
   queries: Queries<T>;
   item: T;
+  /** Маленькая кнопка в строке списка. */
+  compact?: boolean;
 }) {
   const { data: me } = useMe();
   const [open, setOpen] = useState(false);
@@ -32,8 +35,12 @@ export function RecordEditButton<T extends { id: number }>({
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
-        <Pencil size={16} /> Изменить
+      <Button
+        size={compact ? "sm" : undefined}
+        className={compact ? "min-h-[26px] px-2 text-[12px] font-bold" : undefined}
+        onClick={() => setOpen(true)}
+      >
+        <Pencil size={compact ? 12 : 16} /> Изменить
       </Button>
       <Modal
         open={open}
