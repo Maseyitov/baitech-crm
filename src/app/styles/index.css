@@ -72,3 +72,12 @@
     }
   }
 }
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgb(31 209 127 / 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 11px rgb(31 209 127 / 0);
+  }
+}

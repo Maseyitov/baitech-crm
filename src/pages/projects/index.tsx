@@ -1,6 +1,21 @@
+import { useSearchParams } from "react-router";
 import { projectQueries } from "@/entities/project";
 import { DictionaryTab } from "@/widgets/dictionary";
 import { projectConfig } from "./configs";
+import { ProjectCards } from "./ui/ProjectCards";
+import { ViewToggle } from "./ui/ViewToggle";
 
-export const ProjectsPage = () => <DictionaryTab config={projectConfig} queries={projectQueries} />;
+export function ProjectsPage() {
+  const [params] = useSearchParams();
+  return (
+    <div className="space-y-3">
+      <ViewToggle />
+      {params.get("view") === "table" ? (
+        <DictionaryTab config={projectConfig} queries={projectQueries} />
+      ) : (
+        <ProjectCards />
+      )}
+    </div>
+  );
+}
 export { ProjectPage } from "./ProjectPage";

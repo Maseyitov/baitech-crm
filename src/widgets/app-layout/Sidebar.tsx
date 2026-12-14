@@ -1,9 +1,13 @@
-import { NavLink } from "react-router";
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router";
+import { ChevronDown } from "lucide-react";
 import { hasAnyPermission, hasPermission, useMe } from "@/entities/session";
 import { useUnreadChat } from "@/entities/chat";
 import { navGroups, type Section } from "@/shared/config/sections";
 import { cn } from "@/shared/lib/cn";
 import logo from "@/shared/assets/logo-word-dark-bg.png";
+
+const NAV_KEY = "nav-groups";
 
 function NavItem({
   path,
@@ -42,6 +46,21 @@ function NavItem({
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const unreadChat = useUnreadChat();
   const { data: me } = useMe();
+  const { pathname } = useLocation();
+  // Раскрытые группы меню запоминаются между визитами; группа с открытым разделом раскрыта всегда.
+  const [opened, setOpened] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(NAV_KEY) ?? "{}") as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  });
+  const toggle = (title: string, value: boolean) =>
+    setOpened((prev) => {
+      const next = { ...prev, [title]: value };
+      localStorage.setItem(NAV_KEY, JSON.stringify(next));
+      return next;
+    });
   const visible = (s: Section) =>
     hasPermission(me, s.perm ?? []) && (!s.anyPerm || hasAnyPermission(me, s.anyPerm));
   // Группа без доступных пунктов не показывается вместе с заголовком.
@@ -56,22 +75,45 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           CRM
         </small>
       </div>
-      <nav className="flex-1 space-y-0.5" aria-label="Разделы">
-        {groups.map((group) => (
-          <div key={group.title}>
-            <h5 className="mx-2.5 mt-3.5 mb-1 text-xs font-medium tracking-[0.02em] text-side-head">
-              {group.title}
-            </h5>
-            {group.items.map((item) => (
-              <NavItem
-                key={item.path}
-                {...item}
-                count={item.path === "/chats" ? unreadChat : undefined}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </div>
-        ))}
+      <nav className="flex-1 space-y-1" aria-label="Разделы">
+        {groups.map((group, i) => {
+          const active = group.items.some((it) => pathname.startsWith(it.path));
+          const open = active || (opened[group.title] ?? i === 0);
+          return (
+            <div key={group.title}>
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => toggle(group.title, !open)}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 font-head text-[13.5px] font-bold tracking-[0.03em] text-glow transition-colors hover:bg-glow/10 hover:text-[#5ce8a6]"
+              >
+                {group.title}
+                <ChevronDown
+                  size={16}
+                  strokeWidth={2}
+                  className={cn("transition-transform duration-200", !open && "-rotate-90")}
+                />
+              </button>
+              <div
+                className={cn(
+                  "grid transition-[grid-template-rows] duration-300",
+                  open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                )}
+              >
+                <div className={cn("min-h-0 overflow-hidden", !open && "invisible")}>
+                  {group.items.map((item) => (
+                    <NavItem
+                      key={item.path}
+                      {...item}
+                      count={item.path === "/chats" ? unreadChat : undefined}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </nav>
     </div>
   );
