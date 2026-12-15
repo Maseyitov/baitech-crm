@@ -1,7 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
+/**
+ * Полоса вкладок. Вкладок много, поэтому полосу можно двигать:
+ * мышкой (зажать и тянуть), колесом, стрелками по краям и тонким скроллом снизу.
+ * Выбранная вкладка сама встаёт в середину полосы.
+ */
 export function Tabs({
   items,
   className,
@@ -10,36 +16,140 @@ export function Tabs({
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const drag = useRef({ x: 0, left: 0, moved: false, down: false });
+  const [edge, setEdge] = useState({ left: false, right: false, pos: 0, size: 1 });
   const { pathname } = useLocation();
-  // Вкладок много — активная не должна прятаться за краем полосы.
+
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdge({
+      left: el.scrollLeft > 2,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+      pos: el.scrollWidth > el.clientWidth ? el.scrollLeft / el.scrollWidth : 0,
+      size: el.scrollWidth ? el.clientWidth / el.scrollWidth : 1,
+    });
+  }, []);
+
+  // Активная вкладка — в середину полосы, а не к самому краю.
   useEffect(() => {
-    ref.current
-      ?.querySelector('[aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const el = ref.current;
+    const a = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !a) return;
+    el.scrollTo({
+      left: a.offsetLeft - (el.clientWidth - a.offsetWidth) / 2,
+      behavior: "smooth",
+    });
   }, [pathname]);
-  return (
-    <nav
-      ref={ref}
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    // Колесо мыши крутит полосу вбок.
+    const wheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("wheel", wheel);
+    };
+  }, [update, items.length]);
+
+  const by = (dir: number) => {
+    const el = ref.current;
+    el?.scrollBy({ left: dir * el.clientWidth * 0.6, behavior: "smooth" });
+  };
+
+  const arrow = (dir: -1 | 1, show: boolean) => (
+    <button
+      type="button"
+      aria-label={dir < 0 ? "Прокрутить вкладки влево" : "Прокрутить вкладки вправо"}
+      tabIndex={-1}
+      onClick={() => by(dir)}
       className={cn(
-        "mb-4 flex [scrollbar-width:thin] gap-0.5 overflow-x-auto border-b border-line",
-        className,
+        "absolute top-0 bottom-1 z-[1] flex w-10 items-center text-muted transition-opacity hover:text-ink",
+        dir < 0
+          ? "left-0 justify-start bg-linear-to-r from-bg from-55% to-transparent"
+          : "right-0 justify-end bg-linear-to-l from-bg from-55% to-transparent",
+        show ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
-      {items.map((t) => (
-        <NavLink
-          key={t.to}
-          to={t.to}
-          end={t.end}
-          className={({ isActive }) =>
-            cn(
-              "border-b-3 border-transparent px-3.5 py-2.5 text-sm font-[550] whitespace-nowrap text-ink/85 transition-colors hover:text-navy",
-              isActive && "border-green font-bold text-ink",
-            )
+      {dir < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+    </button>
+  );
+
+  return (
+    <div className={cn("relative mb-4", className)}>
+      {arrow(-1, edge.left)}
+      <nav
+        ref={ref}
+        onScroll={update}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || e.button !== 0) return;
+          drag.current = { x: e.clientX, left: ref.current!.scrollLeft, moved: false, down: true };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d.down) return;
+          const dx = e.clientX - d.x;
+          if (!d.moved && Math.abs(dx) < 5) return;
+          if (!d.moved) ref.current!.setPointerCapture(e.pointerId);
+          d.moved = true;
+          ref.current!.scrollLeft = d.left - dx;
+        }}
+        onPointerUp={() => {
+          drag.current.down = false;
+        }}
+        onPointerCancel={() => {
+          drag.current.down = false;
+        }}
+        // После перетаскивания клик по вкладке не срабатывает.
+        onClickCapture={(e) => {
+          if (drag.current.moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            drag.current.moved = false;
           }
-        >
-          {t.label}
-        </NavLink>
-      ))}
-    </nav>
+        }}
+        onDragStart={(e) => e.preventDefault()}
+        className={cn(
+          "tabs-scroll flex cursor-grab gap-1 overflow-x-auto border-b border-line select-none active:cursor-grabbing",
+          edge.left && "pl-8",
+          edge.right && "pr-8",
+        )}
+      >
+        {items.map((t) => (
+          <NavLink
+            key={t.to}
+            to={t.to}
+            end={t.end}
+            draggable={false}
+            className={({ isActive }) =>
+              cn(
+                "-mb-px rounded-t-lg border-b-3 border-transparent px-4 py-3 text-[14.5px] font-[550] whitespace-nowrap text-ink/80 transition-colors hover:bg-surface2/70 hover:text-ink",
+                isActive && "border-green font-bold text-ink",
+              )
+            }
+          >
+            {t.label}
+          </NavLink>
+        ))}
+      </nav>
+      {arrow(1, edge.right)}
+      {edge.size < 1 && (
+        <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-[3px]">
+          <i
+            className="absolute inset-y-0 rounded-full bg-muted/40"
+            style={{ left: `${edge.pos * 100}%`, width: `${edge.size * 100}%` }}
+          />
+        </div>
+      )}
+    </div>
   );
 }

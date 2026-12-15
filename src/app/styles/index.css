@@ -417,3 +417,11 @@
 .bk-form textarea {
   min-height: 16rem;
 }
+
+/* Полоса вкладок: родной скролл скрыт, вместо него тонкая полоска (Tabs.tsx) */
+.tabs-scroll {
+  scrollbar-width: none;
+}
+.tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
