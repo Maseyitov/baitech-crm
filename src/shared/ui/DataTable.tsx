@@ -78,7 +78,7 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className={cn(loading && rows && "opacity-60 transition-opacity")}>
+        <tbody className={cn("rows-in transition-opacity", loading && rows && "opacity-60")}>
           {!rows &&
             loading &&
             Array.from({ length: 5 }, (_, i) => (

@@ -19,10 +19,19 @@ export function Tabs({
   const drag = useRef({ x: 0, left: 0, moved: false, down: false });
   const [edge, setEdge] = useState({ left: false, right: false, pos: 0, size: 1 });
   const { pathname } = useLocation();
+  const [bar, setBar] = useState<{ left: number; width: number } | null>(null);
 
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
+    const a = el.querySelector<HTMLElement>('[aria-current="page"]');
+    setBar((b) =>
+      !a
+        ? null
+        : b?.left === a.offsetLeft && b.width === a.offsetWidth
+          ? b
+          : { left: a.offsetLeft, width: a.offsetWidth },
+    );
     setEdge({
       left: el.scrollLeft > 2,
       right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
@@ -35,7 +44,8 @@ export function Tabs({
   useEffect(() => {
     const el = ref.current;
     const a = el?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!el || !a) return;
+    if (!el || !a) return setBar(null);
+    setBar({ left: a.offsetLeft, width: a.offsetWidth });
     el.scrollTo({
       left: a.offsetLeft - (el.clientWidth - a.offsetWidth) / 2,
       behavior: "smooth",
@@ -119,7 +129,7 @@ export function Tabs({
         }}
         onDragStart={(e) => e.preventDefault()}
         className={cn(
-          "tabs-scroll flex cursor-grab gap-1 overflow-x-auto border-b border-line select-none active:cursor-grabbing",
+          "tabs-scroll relative flex cursor-grab gap-1 overflow-x-auto border-b border-line select-none active:cursor-grabbing",
           edge.left && "pl-8",
           edge.right && "pr-8",
         )}
@@ -133,13 +143,20 @@ export function Tabs({
             className={({ isActive }) =>
               cn(
                 "-mb-px rounded-t-lg border-b-3 border-transparent px-4 py-3 text-[14.5px] font-[550] whitespace-nowrap text-ink/80 transition-colors hover:bg-surface2/70 hover:text-ink",
-                isActive && "border-green font-bold text-ink",
+                isActive && "font-bold text-ink",
               )
             }
           >
             {t.label}
           </NavLink>
         ))}
+        {bar && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-0 h-[3px] rounded-full bg-green transition-[left,width] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
+            style={{ left: bar.left, width: bar.width }}
+          />
+        )}
       </nav>
       {arrow(1, edge.right)}
       {edge.size < 1 && (

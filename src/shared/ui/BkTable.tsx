@@ -116,4 +116,3 @@ export function Chips<K extends string>({
     </div>
   );
 }
-

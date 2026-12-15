@@ -27,6 +27,15 @@ const usePageTitle = () => {
   return nav?.title ?? titleOf(matches.findLast((m) => titleOf(m))) ?? "";
 };
 
+/**
+ * Ключ страницы для анимации появления: раздел (и id карточки). Переход между
+ * вкладками раздела не пересоздаёт страницу — плавно меняется только содержимое вкладки.
+ */
+const pageKey = (path: string) => {
+  const [a = "", b = ""] = path.split("/").filter(Boolean);
+  return /^\d+$/.test(b) ? `${a}/${b}` : a;
+};
+
 export function AppLayout() {
   const title = usePageTitle();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,7 +88,7 @@ export function AppLayout() {
           <UserMenu />
         </header>
         <main
-          key={pathname}
+          key={pageKey(pathname)}
           className="page-in mx-auto w-full max-w-[1760px] p-4 pb-[calc(84px+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(84px+env(safe-area-inset-bottom))] lg:px-7 lg:pt-6 lg:pb-10"
         >
           <Outlet />

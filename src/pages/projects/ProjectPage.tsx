@@ -137,7 +137,7 @@ export function ProjectPage({ tabs }: { tabs: ProjectTabDef[] }) {
           end: !t.path,
         }))}
       />
-      <div key={id} className="page-in space-y-3.5">
+      <div key={pathname} className="tab-in space-y-3.5">
         <Outlet context={ctx} />
       </div>
     </div>

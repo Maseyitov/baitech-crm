@@ -34,7 +34,9 @@ export function SectionTabs({
   return (
     <div>
       {allowed.length > 1 && <Tabs items={allowed} />}
-      <Outlet />
+      <div key={pathname} className="tab-in">
+        <Outlet />
+      </div>
     </div>
   );
 }

@@ -27,11 +27,11 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-navy-deep/45" />
+        <Dialog.Overlay className="dlg-overlay fixed inset-0 z-40 bg-navy-deep/45" />
         <Dialog.Content
           {...(!description && { "aria-describedby": undefined })}
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] -translate-1/2 flex-col rounded-card border border-line bg-surface shadow-card",
+            "dlg-content fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] -translate-1/2 flex-col rounded-card border border-line bg-surface shadow-card",
             widths[size],
           )}
         >

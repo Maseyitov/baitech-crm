@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   DndContext,
   DragOverlay,
+  defaultDropAnimationSideEffects,
+  type DropAnimation,
   KeyboardSensor,
   PointerSensor,
   useDraggable,
@@ -48,6 +51,13 @@ import { leadDefaults, leadFields } from "../configs";
 
 const LIMIT = 500;
 
+/** Карточка «приземляется» в колонку плавно, а не исчезает рывком. */
+const drop: DropAnimation = {
+  duration: 220,
+  easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+  sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0.35" } } }),
+};
+
 const accent: Record<string, string> = {
   new: "border-t-info",
   work: "border-t-warn",
@@ -69,7 +79,7 @@ function LeadCard({
     <div
       className={cn(
         "rounded-card border border-line bg-surface p-3 text-left shadow-sm",
-        overlay && "rotate-1 shadow-card",
+        overlay ? "kb-lift border-green/60" : "kb-card",
       )}
     >
       <div className="font-medium text-navy">{lead.title}</div>
@@ -96,11 +106,14 @@ function Draggable({
   lead,
   disabled,
   onOpen,
+  justDropped,
   children,
 }: {
   lead: Lead;
   disabled: boolean;
   onOpen: () => void;
+  /** Только что отпустили карточку — клик от этого отпускания не открывает форму. */
+  justDropped: () => boolean;
   children: React.ReactNode;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: lead.id, disabled });
@@ -109,16 +122,18 @@ function Draggable({
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      onClick={onOpen}
+      onClick={() => !justDropped() && onOpen()}
       onKeyDown={(e) => {
         listeners?.onKeyDown?.(e);
         if (e.key === "Enter") onOpen();
       }}
       aria-label={`${lead.title}. ${disabled ? "" : "Пробел — взять и перенести стрелками"}`}
       className={cn(
-        "cursor-pointer rounded-card outline-none focus-visible:ring-3 focus-visible:ring-green/30",
-        !disabled && "touch-none",
-        isDragging && "opacity-40",
+        "rounded-card outline-none focus-visible:ring-3 focus-visible:ring-green/30",
+        disabled ? "cursor-pointer" : "cursor-grab touch-none",
+        // Место, откуда взяли карточку: пунктир, а не полупрозрачная копия.
+        isDragging &&
+          "rounded-card outline-2 outline-offset-0 outline-line outline-dashed [&>*]:!animate-none [&>*]:opacity-0",
       )}
     >
       {children}
@@ -143,14 +158,16 @@ function Column({
       ref={setNodeRef}
       aria-label={label}
       className={cn(
-        "flex min-w-52 flex-1 flex-col rounded-card border border-t-4 border-line bg-surface2/70 transition-colors",
+        "flex min-w-52 flex-1 flex-col rounded-card border border-t-4 border-line bg-surface2/70 transition-[background-color,box-shadow] duration-200",
         accent[code],
-        isOver && "bg-accent-soft",
+        isOver && "bg-accent-soft shadow-[inset_0_0_0_2px_var(--color-green)]",
       )}
     >
       <header className="px-3 pt-3 pb-2">
         <h3 className="font-head text-sm font-bold text-navy">{label}</h3>
-        <div className="text-[12.5px] text-muted">{count}</div>
+        <div key={count} className="tab-in text-[12.5px] text-muted">
+          {count}
+        </div>
       </header>
       <div className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {children}
@@ -173,6 +190,8 @@ export function Funnel() {
     id ? clients?.find((c) => c.code === String(id))?.label : undefined;
 
   const [dragging, setDragging] = useState<Lead | null>(null);
+  const droppedAt = useRef(0);
+  const justDropped = () => Date.now() - droppedAt.current < 250;
   const [losing, setLosing] = useState<Lead | null>(null);
   const [reason, setReason] = useState("");
   const [editing, setEditing] = useState<Lead | "new" | null>(null);
@@ -211,6 +230,7 @@ export function Funnel() {
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setDragging(null);
+    droppedAt.current = Date.now();
     const lead = leads.find((l) => l.id === active.id);
     const status = over?.id as string | undefined;
     if (!lead || !status || status === lead.status) return;
@@ -254,7 +274,10 @@ export function Funnel() {
           <DndContext
             sensors={sensors}
             onDragStart={({ active }) => setDragging(leads.find((l) => l.id === active.id) ?? null)}
-            onDragCancel={() => setDragging(null)}
+            onDragCancel={() => {
+              setDragging(null);
+              droppedAt.current = Date.now();
+            }}
             onDragEnd={onDragEnd}
           >
             <div
@@ -273,6 +296,7 @@ export function Funnel() {
                         lead={l}
                         disabled={!canEdit}
                         onOpen={() => setEditing(l)}
+                        justDropped={justDropped}
                       >
                         <LeadCard lead={l} clientName={clientName(l.client)} />
                       </Draggable>
@@ -281,11 +305,16 @@ export function Funnel() {
                 );
               })}
             </div>
-            <DragOverlay>
-              {dragging && (
-                <LeadCard lead={dragging} clientName={clientName(dragging.client)} overlay />
-              )}
-            </DragOverlay>
+            {/* В портале: анимация появления страницы сдвигает position:fixed, и карточка
+                уезжала от курсора. */}
+            {createPortal(
+              <DragOverlay dropAnimation={drop}>
+                {dragging && (
+                  <LeadCard lead={dragging} clientName={clientName(dragging.client)} overlay />
+                )}
+              </DragOverlay>,
+              document.body,
+            )}
           </DndContext>
         </>
       )}
