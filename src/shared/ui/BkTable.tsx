@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useCellLabels } from "@/shared/lib/useCellLabels";
 import { cn } from "@/shared/lib/cn";
 
 /** Простая таблица как на бэкенде: шапка на подложке, пустая — жирная надпись. */
@@ -22,9 +23,11 @@ export function BkTable({
   /** Пустая — серой строкой (как «Строк нет» в смете), а не крупной надписью по центру. */
   plainEmpty?: boolean;
 }) {
+  const ref = useRef<HTMLTableElement>(null);
+  useCellLabels(ref);
   return (
-    <div className="overflow-x-auto rounded-ctl">
-      <table className="w-full text-[14px]">
+    <div className="relative overflow-x-auto rounded-ctl">
+      <table ref={ref} className="dt-resp w-full text-[14px]">
         <thead>
           <tr>
             {head.map((h, i) => (

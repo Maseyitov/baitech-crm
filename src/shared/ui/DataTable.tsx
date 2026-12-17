@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useCellLabels } from "@/shared/lib/useCellLabels";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
@@ -40,12 +41,14 @@ export function DataTable<T>({
   onOrderingChange,
   empty,
 }: DataTableProps<T>) {
+  const ref = useRef<HTMLTableElement>(null);
+  useCellLabels(ref);
   const toggleSort = (field: string) =>
     onOrderingChange?.(ordering === field ? `-${field}` : ordering === `-${field}` ? "" : field);
 
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
-      <table className="w-full border-collapse text-left">
+    <div className="relative overflow-x-auto rounded-card border border-line bg-surface shadow-card">
+      <table ref={ref} className="dt-resp w-full border-collapse text-left">
         <thead>
           <tr>
             {columns.map((c) => (

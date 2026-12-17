@@ -59,7 +59,7 @@ export function EmployeesPage() {
       key: "position",
       header: "Тип и должности",
       cell: (e) => {
-        const parts = [e.employee_type_name, ...e.job_titles].filter(Boolean);
+        const parts = [e.employee_type_name, ...(e.job_titles ?? [])].filter(Boolean);
         return parts.length ? parts.join(", ") : <span className="text-muted">—</span>;
       },
     },

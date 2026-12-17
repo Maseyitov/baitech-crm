@@ -36,6 +36,21 @@ const pageKey = (path: string) => {
   return /^\d+$/.test(b) ? `${a}/${b}` : a;
 };
 
+/**
+ * Шапка страницы как у бэкенда (card accent с заголовком). У дашборда, карточек
+ * (объект, клиент, команда…) и чатов своя шапка — там её нет.
+ */
+const hasPageHead = (path: string) =>
+  !/\/\d+(\/|$)/.test(path) && !/^\/(dashboard|chats|profile|employees\/new)(\/|$)/.test(path);
+
+function PageHead({ title }: { title: string }) {
+  return (
+    <div className="mb-3.5 rounded-card border border-t-4 border-line border-t-accent-line bg-surface px-5 py-4 shadow-card max-sm:px-4 max-sm:py-3">
+      <h1 className="font-head text-[22px] leading-tight font-bold max-sm:text-[19px]">{title}</h1>
+    </div>
+  );
+}
+
 export function AppLayout() {
   const title = usePageTitle();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,6 +106,7 @@ export function AppLayout() {
           key={pageKey(pathname)}
           className="page-in mx-auto w-full max-w-[1760px] p-4 pb-[calc(84px+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(84px+env(safe-area-inset-bottom))] lg:px-7 lg:pt-6 lg:pb-10"
         >
+          {title && hasPageHead(pathname) && <PageHead title={title} />}
           <Outlet />
         </main>
       </div>

@@ -11,7 +11,7 @@ export function ProjectLink({ id }: { id: number | null | undefined }) {
     <Link
       to={`/projects/${id}`}
       onClick={(e) => e.stopPropagation()}
-      className="text-navy hover:text-green"
+      className="inline-block min-w-[150px] text-navy hover:text-green max-sm:min-w-0"
     >
       {known ? lookupLabel(options, id) : `Объект №${id}`}
     </Link>

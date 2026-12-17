@@ -22,7 +22,7 @@ export function ProfilePage() {
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge tone="info">{labelOf(meta?.roles, user.role)}</Badge>
-          {user.job_titles.map((t) => (
+          {(user.job_titles ?? []).map((t) => (
             <Badge key={t}>{t}</Badge>
           ))}
         </div>

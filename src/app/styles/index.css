@@ -609,3 +609,91 @@ input[type="radio"] {
     min-height: 38px;
   }
 }
+
+/* ---------- Адаптив: телефоны ---------- */
+/* Страница никогда не уезжает вбок (clip не ломает position: sticky) */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 640px) {
+  /* Фильтры: две ровные колонки, поиск / даты / кнопки — на всю ширину */
+  .bt-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bt-toolbar > * {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .bt-toolbar > .bt-spacer {
+    display: none;
+  }
+  .bt-toolbar > :has(input[type="search"]),
+  .bt-toolbar > .bt-period,
+  .bt-toolbar > .bt-actions,
+  .bt-toolbar > span,
+  .bt-toolbar > p {
+    grid-column: 1 / -1;
+  }
+  .bt-toolbar > .bt-actions > * {
+    flex: 1 1 auto;
+  }
+
+  /* Таблицы — карточками «подпись: значение», как table.responsive у бэкенда */
+  .dt-resp thead {
+    display: none;
+  }
+  .dt-resp,
+  .dt-resp tbody,
+  .dt-resp tr {
+    display: block;
+    width: 100%;
+  }
+  .dt-resp tbody > tr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .dt-resp tbody > tr:last-child {
+    border-bottom: 0;
+  }
+  .dt-resp tbody > tr > td {
+    display: grid;
+    grid-template-columns: minmax(92px, 36%) minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 4px 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    background: none !important;
+  }
+  .dt-resp tbody > tr > td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  /* Ячейка без подписи (кнопки, сводная строка, «пусто») — на всю ширину */
+  .dt-resp tbody > tr > td:not([data-label]),
+  .dt-resp tbody > tr > td[data-label=""] {
+    display: block;
+    width: auto !important;
+  }
+  /* Значки статусов и полосы не растягиваются на всю ячейку */
+  .dt-resp tbody > tr > td {
+    justify-items: start;
+  }
+  .dt-resp tbody > tr > td > * {
+    max-width: 100%;
+  }
+  .dt-resp tbody > tr > td:not([data-label])::before,
+  .dt-resp tbody > tr > td[data-label=""]::before {
+    content: none;
+  }
+  .dt-resp tbody > tr > td:first-child {
+    font-weight: 600;
+  }
+}

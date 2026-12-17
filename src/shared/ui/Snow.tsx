@@ -124,7 +124,7 @@ export function Snow() {
         aria-label="Снег"
         title={off ? "Включить снег" : "Выключить снег"}
         className={cn(
-          "fixed bottom-3.5 left-3.5 z-[9991] size-[34px] cursor-pointer rounded-full border border-white/50 bg-navy/85 text-[17px] leading-none text-white opacity-75 shadow-[0_2px_8px_rgb(0_0_0/0.25)] hover:opacity-100 max-lg:bottom-[calc(70px+env(safe-area-inset-bottom))] print:hidden",
+          "fixed bottom-3.5 left-3.5 z-[9991] size-[34px] cursor-pointer rounded-full border border-white/50 bg-navy/85 text-[17px] leading-none text-white opacity-75 shadow-[0_2px_8px_rgb(0_0_0/0.25)] hover:opacity-100 max-lg:bottom-[calc(70px+env(safe-area-inset-bottom))] max-sm:hidden print:hidden",
           off && "line-through opacity-45",
         )}
       >

@@ -161,15 +161,15 @@ export function DictionaryTab<T extends { id: number }>({
           />
         )}
         {config.period && (
-          <div className="flex items-center gap-1.5 text-sm text-muted">
-            <span>{config.period.label}</span>
+          <div className="bt-period flex items-center gap-1.5 text-sm text-muted">
+            <span className="flex-none">{config.period.label}</span>
             {(["gte", "lte"] as const).map((op) => {
               const name = `${config.period!.field}__${op}`;
               return (
                 <Input
                   key={op}
                   type="date"
-                  className="w-auto"
+                  className="w-auto min-w-0 max-sm:flex-1"
                   aria-label={`${config.period!.label} ${op === "gte" ? "с" : "по"}`}
                   value={list.values[name] ?? ""}
                   onChange={(e) => list.set({ [name]: e.target.value })}
