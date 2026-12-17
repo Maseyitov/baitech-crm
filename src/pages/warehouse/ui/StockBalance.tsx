@@ -2,20 +2,36 @@ import { ProjectFilter } from "@/widgets/dictionary";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { usePermission } from "@/entities/session";
-import { useStockBalance, useWarehouseOptions, type StockBalance } from "@/entities/stock";
+import { useProductOptions } from "@/entities/product";
+import { useStockBalance, warehouseQueries, type StockBalance } from "@/entities/stock";
+import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { getErrorMessage } from "@/shared/api";
 import { useListParams } from "@/shared/lib/useListParams";
 import { compareQty, formatQty } from "@/shared/lib/qty";
 import {
   Alert,
   Badge,
+  Button,
+  Card,
+  Chips,
   DataTable,
   Empty,
   SearchInput,
-  Select,
   Toolbar,
   type Column,
 } from "@/shared/ui";
+import { Download } from "lucide-react";
+
+/** CSV для Excel: «;» и BOM, чтобы кириллица открылась без каракулей. */
+function downloadCsv(name: string, rows: (string | number)[][]) {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const text = "\ufeff" + rows.map((r) => r.map(esc).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 const rowKey = (r: StockBalance) => `${r.product.id}-${r.warehouse.id}`;
 
@@ -25,8 +41,13 @@ const rowKey = (r: StockBalance) => `${r.product.id}-${r.warehouse.id}`;
  */
 export function StockBalanceTab({ project }: { project?: number } = {}) {
   const list = useListParams(["wh", "project"]);
-  const warehouses = useWarehouseOptions();
   const canCatalog = usePermission("products.view");
+  const canExport = usePermission("fin.export");
+  const whList = warehouseQueries.useList({ ...LOOKUP_PAGE, ordering: "name" }).data?.results;
+  const current = whList?.find((w) => String(w.id) === list.values.wh);
+  // Основной склад — это каталог: остаток там не ведётся (как на бэкенде).
+  const isMain = current?.kind === "main";
+  const catalog = useProductOptions();
   const { data, isFetching, isError, error } = useStockBalance({
     ...(list.values.wh && { wh: Number(list.values.wh) }),
     ...(project ? { project } : list.values.project && { project: Number(list.values.project) }),
@@ -47,6 +68,8 @@ export function StockBalanceTab({ project }: { project?: number } = {}) {
   }, [data, list.search]);
 
   const qty = (key: "physical" | "reserved") => (r: StockBalance) => formatQty(r[key]);
+  const withUnit = (r: StockBalance) =>
+    `${formatQty(r.physical)}${r.product.unit ? ` ${r.product.unit}` : ""}`;
   const columns: Column<StockBalance>[] = [
     {
       key: "product",
@@ -56,24 +79,23 @@ export function StockBalanceTab({ project }: { project?: number } = {}) {
           {canCatalog ? (
             <Link
               to={`/catalog/${r.product.id}`}
-              className="font-medium text-navy hover:text-green"
+              className="font-semibold text-ink hover:text-green"
             >
               {r.product.name}
             </Link>
           ) : (
-            <span className="font-medium">{r.product.name}</span>
+            <strong>{r.product.name}</strong>
           )}
           {r.product.sku && <div className="text-[12.5px] text-muted">{r.product.sku}</div>}
         </div>
       ),
     },
     { key: "warehouse", header: "Склад", cell: (r) => r.warehouse.name },
-    { key: "unit", header: "Ед.", cell: (r) => r.product.unit || "—" },
     {
       key: "physical",
-      header: "На складе",
+      header: "Остаток",
       className: "whitespace-nowrap text-right tabular-nums",
-      cell: qty("physical"),
+      cell: withUnit,
     },
     {
       key: "reserved",
@@ -87,7 +109,7 @@ export function StockBalanceTab({ project }: { project?: number } = {}) {
       className: "whitespace-nowrap text-right tabular-nums",
       cell: (r) =>
         compareQty(r.available, "0") > 0 ? (
-          <span className="font-semibold text-navy">{formatQty(r.available)}</span>
+          <strong className="tabular-nums">{formatQty(r.available)}</strong>
         ) : (
           <Badge tone={compareQty(r.available, "0") < 0 ? "bad" : "warn"}>
             {formatQty(r.available)}
@@ -106,26 +128,60 @@ export function StockBalanceTab({ project }: { project?: number } = {}) {
           onChange={(search) => list.set({ search })}
           placeholder="Товар или артикул"
         />
-        {warehouses && (
-          <Select
-            className="w-auto max-w-60"
-            value={list.values.wh}
-            onChange={(e) => list.set({ wh: e.target.value })}
-            aria-label="Склад"
-          >
-            <option value="">Все склады</option>
-            {warehouses.map((w) => (
-              <option key={w.code} value={w.code}>
-                {w.label}
-              </option>
-            ))}
-          </Select>
-        )}
         {!project && (
           <ProjectFilter value={list.values.project} onChange={(v) => list.set({ project: v })} />
         )}
+        {canExport && rows && rows.length > 0 && !isMain && (
+          <Button
+            className="ml-auto min-h-8 px-2.5 text-[13px] font-semibold"
+            onClick={() =>
+              downloadCsv("Остатки.csv", [
+                ["Товар", "Артикул", "Склад", "Остаток", "Ед.", "В резерве", "Доступно"],
+                ...rows.map((r) => [
+                  r.product.name,
+                  r.product.sku,
+                  r.warehouse.name,
+                  formatQty(r.physical),
+                  r.product.unit,
+                  formatQty(r.reserved),
+                  formatQty(r.available),
+                ]),
+              ])
+            }
+          >
+            <Download size={14} /> Экспорт CSV
+          </Button>
+        )}
       </Toolbar>
-      {isError ? (
+      {whList && whList.length > 0 && (
+        <Chips
+          items={[
+            ["", "Все склады"],
+            ...whList.map((w): [string, string] => [String(w.id), w.name]),
+          ]}
+          value={list.values.wh ?? ""}
+          onChange={(wh) => list.set({ wh })}
+        />
+      )}
+      {isMain ? (
+        <Card>
+          <p className="text-muted">
+            Основной склад — это каталог товаров: здесь есть всё, что в каталоге, остаток не
+            ведётся. Берите товар запросом на свой склад.
+          </p>
+          {catalog ? (
+            <ul className="mt-3 divide-y divide-line">
+              {catalog.map((p) => (
+                <li key={p.code} className="py-1.5 font-semibold">
+                  {p.label}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-[13px] text-muted">Нет доступа к каталогу товаров.</p>
+          )}
+        </Card>
+      ) : isError ? (
         <Alert>{getErrorMessage(error)}</Alert>
       ) : (
         <>
@@ -135,10 +191,10 @@ export function StockBalanceTab({ project }: { project?: number } = {}) {
             rowKey={rowKey}
             loading={isFetching}
             empty={
-              <Empty title={filtered ? "Ничего не нашлось" : "Остатков пока нет"}>
+              <Empty title={filtered ? "Ничего не нашлось" : "На складе пока пусто"}>
                 {filtered
                   ? "Измените запрос или фильтры."
-                  : "Остатки появятся после первого поступления на вкладке «Движение»."}
+                  : "Добавьте склад и оформите поступление или начальный остаток."}
               </Empty>
             }
           />

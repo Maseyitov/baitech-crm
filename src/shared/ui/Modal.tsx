@@ -31,7 +31,7 @@ export function Modal({
         <Dialog.Content
           {...(!description && { "aria-describedby": undefined })}
           className={cn(
-            "dlg-content fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] -translate-1/2 flex-col rounded-card border border-line bg-surface shadow-card",
+            "dlg-content fixed top-1/2 left-1/2 z-50 flex -translate-1/2 flex-col rounded-card border border-line bg-surface shadow-card",
             widths[size],
           )}
         >

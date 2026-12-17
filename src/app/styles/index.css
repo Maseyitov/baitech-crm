@@ -31,7 +31,7 @@
   --color-field-bg: #ffffff;
   --color-topbar: rgb(255 255 255 / 0.85);
   --color-row: #e9edf2;
-  --color-row-hover: #f2f8f5;
+  --color-row-hover: color-mix(in srgb, #038d4b 6%, transparent);
   --color-track: #e3e8ee;
   --color-dots: #d9e0ea;
   --color-mark: #ffe9a8;
@@ -54,7 +54,7 @@
   --color-warn-ink: #6e4300;
   --color-info-ink: #234a6e;
 
-  --radius-ctl: 7px;
+  --radius-ctl: 10px;
   --radius-card: 14px;
 
   --shadow-card: 0 1px 2px rgb(14 46 91 / 0.05), 0 10px 28px -14px rgb(14 46 91 / 0.18);
@@ -97,7 +97,7 @@
   --color-topbar: rgb(21 29 39 / 0.9);
   --color-accent-soft: #1b2a3f;
   --color-row: #263241;
-  --color-row-hover: #1a2430;
+  --color-row-hover: color-mix(in srgb, #4cc38a 6%, transparent);
   --color-track: #263241;
   --color-dots: transparent;
   --color-mark: #6b5522;
@@ -391,7 +391,7 @@
   padding: 0.65rem 0.8rem;
   font-size: 16px;
   line-height: 1.5;
-  border-radius: 7px;
+  border-radius: 10px;
 }
 .bk-narrow form {
   max-width: 82%;
@@ -531,5 +531,81 @@
   .kb-card,
   .kb-lift {
     animation: none !important;
+  }
+}
+
+
+/* ---------- Как в ui2.css бэкенда ---------- */
+/* Фокус на полях: зелёное кольцо 4px */
+:root {
+  --bt-ring: color-mix(in srgb, var(--color-green) 38%, transparent);
+  --z: 1;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px var(--bt-ring);
+}
+[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-bad) 28%, transparent);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-green);
+}
+::selection {
+  background: color-mix(in srgb, var(--color-green) 32%, transparent);
+}
+
+/* Огромные мониторы: интерфейс крупнее, а не растягивается по ширине.
+   zoom увеличивает и vh, поэтому высоты «на весь экран» делим на масштаб. */
+@supports (zoom: 1) {
+  @media (min-width: 2200px) {
+    :root {
+      zoom: 1.2;
+      --z: 1.2;
+    }
+  }
+  @media (min-width: 2900px) {
+    :root {
+      zoom: 1.4;
+      --z: 1.4;
+    }
+  }
+  @media (min-width: 3800px) {
+    :root {
+      zoom: 1.8;
+      --z: 1.8;
+    }
+  }
+}
+.h-screen {
+  height: calc(100vh / var(--z));
+}
+.min-h-screen {
+  min-height: calc(100vh / var(--z));
+}
+.w-screen {
+  width: calc(100vw / var(--z));
+}
+.dlg-content {
+  max-height: calc(90dvh / var(--z));
+}
+.chat-page {
+  height: calc((100dvh - 110px * var(--z)) / var(--z));
+}
+
+/* Телефоны: кнопки под палец, поля 16px — iPhone не приближает страницу при фокусе */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  button.rounded-ctl:not(.min-h-8):not([class*="min-h-[26px]"]) {
+    min-height: 44px;
+  }
+  button.rounded-ctl.min-h-8 {
+    min-height: 38px;
   }
 }

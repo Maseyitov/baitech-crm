@@ -18,7 +18,7 @@ export function ChatsPage() {
   if (!code && first && isDesktop) return <Navigate to={chatHref(first)} replace />;
 
   return (
-    <div className="grid h-[calc(100dvh-110px)] min-h-[420px] overflow-hidden rounded-card border border-line bg-surface shadow-card md:grid-cols-[280px_1fr]">
+    <div className="chat-page grid min-h-[420px] overflow-hidden rounded-card border border-line bg-surface shadow-card md:grid-cols-[280px_1fr]">
       <aside className={cn("min-h-0 border-line md:block md:border-r", code && "hidden")}>
         <ChannelList activeCode={code} />
       </aside>
