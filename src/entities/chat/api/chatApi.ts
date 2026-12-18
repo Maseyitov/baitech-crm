@@ -89,8 +89,9 @@ export const chatApi = {
         .filter((m) => Number.isFinite(m.id))
         .sort((a, b) => a.id - b.id),
     ),
-  send: (code: string, data: { text: string; reply_to?: number | null }) =>
-    api.post(`${path(code)}/messages/`, data).then((r) => {
+  send: (code: string, { text, reply_to }: { text: string; reply_to?: number | null }) =>
+    // reply_to отправляем только при ответе: пустое значение сервер не принимает.
+    api.post(`${path(code)}/messages/`, reply_to ? { text, reply_to } : { text }).then((r) => {
       const d = r.data as unknown;
       return toMessage(isObj(d) && isObj(d.message) ? d.message : (d as Raw));
     }),

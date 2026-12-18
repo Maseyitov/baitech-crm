@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listOf, toChannel, toMessage } from "./chatApi";
 
 describe("chat response parsing", () => {
@@ -30,5 +30,23 @@ describe("chat response parsing", () => {
     });
     expect(m).toMatchObject({ id: 5, author: 3, name: "Айбек", at: "2026-12-01T10:00:00Z" });
     expect(toMessage({ id: 6, author: 7, name: "Б", text: "", at: "x" }).author).toBe(7);
+  });
+});
+
+describe("chat send payload", () => {
+  it("sends reply_to only when replying", async () => {
+    const { api } = await import("@/shared/api");
+    const { chatApi } = await import("./chatApi");
+    const post = vi
+      .spyOn(api, "post")
+      .mockResolvedValue({ data: { id: 9, author: 1, text: "x", at: "" } });
+    await chatApi.send("obj:5", { text: "Привет", reply_to: null });
+    expect(post).toHaveBeenLastCalledWith("/chat/channels/obj%3A5/messages/", { text: "Привет" });
+    await chatApi.send("obj:5", { text: "Да", reply_to: 4 });
+    expect(post).toHaveBeenLastCalledWith("/chat/channels/obj%3A5/messages/", {
+      text: "Да",
+      reply_to: 4,
+    });
+    post.mockRestore();
   });
 });
