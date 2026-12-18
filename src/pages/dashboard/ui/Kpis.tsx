@@ -22,7 +22,7 @@ function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
       <Link
         to={kpi.to}
         onPointerMove={spotlightMove}
-        className={cn(dxCard(true), "group flex flex-col gap-0.5 px-4.5 py-4")}
+        className={cn(dxCard(true), "group flex h-full flex-col gap-0.5 px-4.5 py-4")}
       >
         <span
           className={cn(
@@ -51,7 +51,7 @@ function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
 /** Плитки показателей, как dx-kpis у бэкенда. Плитки без данных (нет прав) не показываются. */
 export function Kpis({ items }: { items: Kpi[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(188px,1fr))]">
+    <div className="flex flex-wrap gap-3 *:min-w-0 *:flex-[1_1_40%] sm:*:flex-[1_1_188px]">
       {items
         .filter((k) => k.value !== undefined)
         .map((k, i) => (

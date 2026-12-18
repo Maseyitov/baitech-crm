@@ -58,8 +58,13 @@ export const planItemConfig: DictionaryConfig<PlanItem> = {
       header: "Исполнитель",
       cell: (i) => (
         <div className="min-w-0">
-          {i.executor || <UserName id={i.assignee} />}
-          {i.crew && (
+          {i.executor ||
+            (i.assignee ? (
+              <UserName id={i.assignee} />
+            ) : (
+              !i.crew && <span className="text-muted">—</span>
+            ))}
+          {i.crew && !i.executor && (
             <div className="text-[12.5px]">
               <CrewLink id={i.crew} />
             </div>

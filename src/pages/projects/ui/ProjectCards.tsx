@@ -103,7 +103,7 @@ export function ProjectCards() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="bt-toolbar flex flex-wrap items-center gap-2">
         <SearchInput
           value={search}
           onChange={(v) => {
@@ -111,12 +111,13 @@ export function ProjectCards() {
             setPage(1);
           }}
           placeholder="Найти объект"
-          className="w-full max-w-[260px]"
+          className="w-full max-w-[260px] max-sm:max-w-none"
         />
-        <span className="flex-1" />
-        <RecordCreateButton config={projectConfig} queries={projectQueries}>
-          Добавить объект
-        </RecordCreateButton>
+        <div className="bt-actions ml-auto flex flex-wrap gap-2">
+          <RecordCreateButton config={projectConfig} queries={projectQueries}>
+            Добавить объект
+          </RecordCreateButton>
+        </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {[{ code: "", label: "Все" }, ...projectStatuses].map((s) => (

@@ -45,7 +45,7 @@ export function Flag({ on, label }: { on: boolean; label: string }) {
 export function Text({ value, sub }: { value: string | null | undefined; sub?: string | null }) {
   return (
     <div className="min-w-0">
-      {value ? <span className="font-medium">{value}</span> : <span className="text-muted">—</span>}
+      {value ? <span className="block max-w-72 font-medium">{value}</span> : <span className="text-muted">—</span>}
       {sub && <div className="max-w-80 truncate text-[12.5px] text-muted">{sub}</div>}
     </div>
   );

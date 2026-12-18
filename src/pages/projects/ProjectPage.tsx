@@ -35,8 +35,10 @@ function ObjHead({
       >
         <ChevronLeft size={20} />
       </Link>
-      <div className="min-w-0 flex-1">
-        <h1 className="font-head text-[22px] leading-tight font-bold">{p.name}</h1>
+      <div className="min-w-0 flex-1 max-md:basis-[calc(100%-3.5rem)]">
+        <h1 className="font-head text-[22px] leading-tight font-bold max-sm:text-[19px]">
+          {p.name}
+        </h1>
         <div className="text-[13px] text-muted">
           {p.code}
           {p.code && p.customer && ", "}
