@@ -27,3 +27,12 @@ describe("currencySign", () => {
     expect(currencySign("USD")).toBe("USD");
   });
 });
+
+describe("formatMoney с числами", () => {
+  it("принимает число и не падает", () => {
+    expect(formatMoney(600000)).toBe("600\u00a0000\u00a0сом");
+    expect(formatMoney(500000.5)).toBe("500\u00a0000,50\u00a0сом");
+    expect(formatMoney(0.1 + 0.2)).toBe("0,30\u00a0сом");
+    expect(formatMoney(NaN)).toBe("—");
+  });
+});

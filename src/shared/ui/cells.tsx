@@ -7,7 +7,7 @@ export function Money({
   value,
   currency,
 }: {
-  value: string | null | undefined;
+  value: string | number | null | undefined;
   currency?: string;
 }) {
   return (

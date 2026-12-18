@@ -16,7 +16,7 @@ import { expenseConfig, paymentConfig } from "../configs";
 
 type Key = "revenue" | "received" | "receivable" | "expenses" | "profit";
 
-const num = (v: string | undefined) => Number(v ?? 0) || 0;
+const num = (v: string | number | null | undefined) => Number(v ?? 0) || 0;
 
 function Kpi({ value, label, tone }: { value: number; label: string; tone?: "ok" | "bad" }) {
   return (
@@ -28,7 +28,7 @@ function Kpi({ value, label, tone }: { value: number; label: string; tone?: "ok"
           tone === "bad" && "text-bad",
         )}
       >
-        <Money value={String(value)} />
+        <Money value={value} />
       </b>
       <span className="text-[13px] text-muted">{label}</span>
     </div>
