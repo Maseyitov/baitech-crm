@@ -7,7 +7,15 @@ import { Button, Field, PasswordInput } from "@/shared/ui";
 import { sessionApi } from "@/entities/session";
 import { passwordSchema, type PasswordValues } from "../model/schema";
 
-export function PasswordForm() {
+/** Подсказки к новому паролю — те же правила, что проверяет сервер. */
+const RULES = [
+  "Не похож на ваше имя, email или телефон.",
+  "Не короче 10 символов.",
+  "Не слишком простой и не из списка распространённых.",
+  "Не только из цифр.",
+];
+
+export function PasswordForm({ onDone, onCancel }: { onDone?: () => void; onCancel?: () => void }) {
   const {
     register,
     handleSubmit,
@@ -21,6 +29,7 @@ export function PasswordForm() {
     onSuccess: () => {
       reset();
       toast.success("Пароль изменён");
+      onDone?.();
     },
     onError: (error) => {
       const message = applyServerErrors(error, setError, ["old_password", "new_password"]);
@@ -44,6 +53,11 @@ export function PasswordForm() {
         />
       </Field>
       <Field label="Новый пароль" error={errors.new_password?.message}>
+        <ul className="mb-1.5 list-disc space-y-0.5 pl-4 text-[12.5px] text-muted">
+          {RULES.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
         <PasswordInput
           autoComplete="new-password"
           aria-invalid={!!errors.new_password}
@@ -57,9 +71,12 @@ export function PasswordForm() {
           {...register("confirm")}
         />
       </Field>
-      <Button type="submit" variant="primary" disabled={change.isPending}>
-        {change.isPending ? "Меняем…" : "Сменить пароль"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="primary" disabled={change.isPending}>
+          {change.isPending ? "Меняем…" : "Сменить пароль"}
+        </Button>
+        {onCancel && <Button onClick={onCancel}>Отмена</Button>}
+      </div>
     </form>
   );
 }

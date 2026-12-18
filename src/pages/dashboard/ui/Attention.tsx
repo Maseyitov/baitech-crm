@@ -32,7 +32,7 @@ function NeedsAttention({ review }: { review: Paginated<PlanItem> | undefined })
             </small>
           </span>
           <Link
-            to="/tasks/plan"
+            to={`/projects/${it.project}/plan`}
             className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn hover:brightness-95"
           >
             проверить

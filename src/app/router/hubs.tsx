@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import { SectionTabs } from "@/widgets/section-tabs";
+import { AllBlockers, Calendar, MyTasks, Workplan } from "@/pages/tasks";
 import { ActsTab, PayKitsTab } from "@/pages/finance";
-import { ChecksTab, PlanEventsTab, PlanItemsTab } from "@/pages/work-plan";
+import { PlanEventsTab } from "@/pages/work-plan";
 import {
-  BlockersTab,
   CommentsTab,
   DesignTab,
   DocumentsTab,
@@ -14,10 +14,7 @@ import {
   ProjectEventsTab,
   PtoTab,
   RemarksTab,
-  StagesTab,
-  StateTab,
   SystemsTab,
-  TasksTab,
 } from "@/pages/site-work";
 
 interface HubTab {
@@ -42,12 +39,10 @@ const hubs: Hub[] = [
     title: "Задачи и графики",
     noAccess: "Нет доступа к задачам",
     tabs: [
-      { path: "list", label: "Задачи", perm: PV, element: <TasksTab /> },
-      { path: "plan", label: "График работ", perm: PV, element: <PlanItemsTab /> },
-      { path: "checks", label: "Испытания и проверки", perm: PV, element: <ChecksTab /> },
-      { path: "blockers", label: "Препятствия", perm: PV, element: <BlockersTab /> },
-      { path: "state", label: "Состояние работ", perm: PV, element: <StateTab /> },
-      { path: "stages", label: "Этапы объектов", perm: PV, element: <StagesTab /> },
+      { path: "list", label: "Задачи", perm: PV, element: <MyTasks /> },
+      { path: "plan", label: "График производственных работ", perm: PV, element: <Workplan /> },
+      { path: "calendar", label: "Календарь", perm: PV, element: <Calendar /> },
+      { path: "blockers", label: "Препятствия", perm: PV, element: <AllBlockers /> },
     ],
   },
   {

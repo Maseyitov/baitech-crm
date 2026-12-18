@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen,
+  CircleDollarSign,
   Boxes,
   BriefcaseBusiness,
   Building2,
@@ -20,7 +20,8 @@ import {
   PieChart,
   ScrollText,
   ShoppingCart,
-  Truck,
+  RefreshCw,
+  Wrench,
   UsersRound,
   Wallet,
   HardHat,
@@ -68,8 +69,25 @@ export const navGroups: { title: string; items: Section[] }[] = [
     title: "Снабжение и ресурсы",
     items: [
       { path: "/supply", title: "Снабжение", icon: ShoppingCart, perm: "supply.view" },
-      { path: "/warehouse", title: "Склад и техника", icon: Boxes, perm: "supply.view" },
       { path: "/catalog", title: "Каталог товаров", icon: Package, perm: "products.view" },
+      {
+        path: "/warehouse",
+        title: "Склад",
+        icon: Boxes,
+        perm: "supply.view",
+        match: [
+          "/warehouse/balance",
+          "/warehouse/moves",
+          "/warehouse/warehouses",
+          "/warehouse/trips",
+        ],
+      },
+      {
+        path: "/warehouse/assets",
+        title: "Инструмент и техника",
+        icon: Wrench,
+        perm: "supply.view",
+      },
     ],
   },
   {
@@ -77,11 +95,17 @@ export const navGroups: { title: string; items: Section[] }[] = [
     items: [
       {
         path: "/teams",
-        title: "Команды и бригады",
+        title: "Команда и бригады",
         icon: HardHat,
         anyPerm: [PV, "fin.crewpay"],
       },
-      { path: "/mobilization", title: "Выход на объект", icon: Truck, perm: PV },
+      {
+        path: "/references/rates",
+        title: "Расценки",
+        icon: CircleDollarSign,
+        anyPerm: ["fin.rates", PV, "employees.view"],
+        match: ["/references/rates", "/references/system-types", "/references/employee-types"],
+      },
     ],
   },
   {
@@ -133,11 +157,10 @@ export const navGroups: { title: string; items: Section[] }[] = [
         perm: "employees.view",
       },
       {
-        path: "/references",
-        title: "Справочники",
-        icon: BookOpen,
-        anyPerm: ["fin.rates", PV, "employees.view"],
-        match: ["/references/rates", "/references/system-types", "/references/employee-types"],
+        path: "/onec",
+        title: "Обмен с 1С",
+        icon: RefreshCw,
+        anyPerm: ["access.manage", "fin.export"],
       },
       { path: "/references/audit", title: "Журнал", icon: ScrollText, perm: "audit.view" },
     ],

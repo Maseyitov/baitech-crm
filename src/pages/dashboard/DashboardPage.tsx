@@ -22,7 +22,9 @@ import { Objects } from "./ui/Objects";
 export function DashboardPage() {
   const d = useDashboardData();
   const c = d.counters.data;
-  const name = d.me?.full_name.split(/\s+/)[0] ?? "";
+  // Как на бэке: ФИО идёт «Фамилия Имя Отчество» — обращаемся по имени (второе слово).
+  const words = d.me?.full_name.trim().split(/\s+/) ?? [];
+  const name = words[1] ?? words[0] ?? "";
 
   const kpis: Kpi[] = [
     { label: "Активные объекты", value: c?.projects_in_work, icon: Building2, to: "/projects" },
@@ -61,7 +63,7 @@ export function DashboardPage() {
             label: "Объёмы на проверку",
             value: d.review ? d.reviewCount : undefined,
             icon: ClipboardCheck,
-            to: "/tasks/plan",
+            to: "/work-plan/items",
           },
           {
             label: "Мои разделы проекта",

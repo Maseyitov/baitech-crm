@@ -136,7 +136,7 @@ export function ProjectGpr() {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {canEdit && (
-            <Link to="/tasks/plan">
+            <Link to="/work-plan/items">
               <Button variant="primary" size="sm">
                 <Pencil size={14} /> Редактировать
               </Button>

@@ -7,7 +7,15 @@ import { Button, Field, Input } from "@/shared/ui";
 import { sessionApi, sessionKeys, type User } from "@/entities/session";
 import { profileSchema, type ProfileValues } from "../model/schema";
 
-export function ProfileForm({ user }: { user: User }) {
+export function ProfileForm({
+  user,
+  onDone,
+  onCancel,
+}: {
+  user: User;
+  onDone?: () => void;
+  onCancel?: () => void;
+}) {
   const queryClient = useQueryClient();
   const {
     register,
@@ -26,6 +34,7 @@ export function ProfileForm({ user }: { user: User }) {
       queryClient.setQueryData(sessionKeys.me, updated);
       reset({ full_name: updated.full_name, phone: updated.phone });
       toast.success("Профиль сохранён");
+      onDone?.();
     },
     onError: (error) => {
       const message = applyServerErrors(error, setError, ["full_name", "phone"]);
@@ -41,9 +50,12 @@ export function ProfileForm({ user }: { user: User }) {
       <Field label="Телефон" error={errors.phone?.message}>
         <Input type="tel" autoComplete="tel" aria-invalid={!!errors.phone} {...register("phone")} />
       </Field>
-      <Button type="submit" variant="primary" disabled={!isDirty || save.isPending}>
-        {save.isPending ? "Сохраняем…" : "Сохранить"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="primary" disabled={!isDirty || save.isPending}>
+          {save.isPending ? "Сохраняем…" : "Сохранить"}
+        </Button>
+        {onCancel && <Button onClick={onCancel}>Отмена</Button>}
+      </div>
     </form>
   );
 }

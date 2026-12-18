@@ -1,16 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import {
-  ArrowDown,
-  ArrowLeft,
-  CheckCheck,
-  Pin,
-  PinOff,
-  Reply,
-  Search,
-  Send,
-  X,
-} from "lucide-react";
+import { ArrowDown, ArrowLeft, Pin, Reply, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   canPin,
@@ -26,26 +16,13 @@ import { useMe } from "@/entities/session";
 import { applyServerErrors, getErrorMessage } from "@/shared/api";
 import { useDebounced } from "@/shared/lib/useDebounced";
 import { cn } from "@/shared/lib/cn";
-import { Avatar } from "@/shared/ui";
-import { avatarColor } from "@/shared/lib/avatarColor";
+import { Bubble, type Pending } from "./Bubble";
 import { ChannelIcon } from "./ChannelList";
-import { dayLabel, grouped, hhmm, sameDay } from "../lib/time";
+import { EmojiButton } from "./EmojiButton";
+import { dayLabel, grouped, sameDay } from "../lib/time";
+import { draftKey, readDraft } from "../lib/draft";
 
 const MAX = 2000;
-
-function highlight(text: string, q: string): ReactNode {
-  if (!q) return text;
-  const parts = text.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
-  return parts.map((p, i) =>
-    i % 2 ? (
-      <mark key={i} className="rounded-sm bg-mark px-0.5 text-inherit">
-        {p}
-      </mark>
-    ) : (
-      p
-    ),
-  );
-}
 
 const SUBTITLE: Record<Channel["section"], string> = {
   g: "Общий чат компании",
@@ -57,134 +34,6 @@ function DaySep({ at }: { at: string }) {
   return (
     <div className="sticky top-1 z-[1] my-2 self-center rounded-full border border-line bg-surface/90 px-3 py-0.5 text-xs text-muted shadow-sm backdrop-blur">
       {dayLabel(at)}
-    </div>
-  );
-}
-
-function ActionBtn({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      onClick={onClick}
-      className="grid size-8 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
-    >
-      {children}
-    </button>
-  );
-}
-
-function Bubble({
-  msg,
-  mine,
-  first,
-  last,
-  quoted,
-  q,
-  pinnable,
-  onReply,
-  onPin,
-  onQuote,
-  flash,
-}: {
-  msg: Message;
-  mine: boolean;
-  first: boolean;
-  last: boolean;
-  quoted?: Message;
-  q: string;
-  pinnable: boolean;
-  onReply: () => void;
-  onPin: () => void;
-  onQuote: () => void;
-  flash: boolean;
-}) {
-  const color = avatarColor(msg.author || msg.name);
-  return (
-    <div
-      id={`msg-${msg.id}`}
-      className={cn(
-        "group flex items-end gap-2",
-        mine && "flex-row-reverse",
-        first ? "mt-2" : "mt-0.5",
-      )}
-    >
-      {!mine && (
-        <span className="w-8 flex-none max-sm:w-7">
-          {last && (
-            <Avatar
-              name={msg.name}
-              seed={msg.author || msg.name}
-              className="max-sm:size-7 max-sm:text-[11px]"
-            />
-          )}
-        </span>
-      )}
-      <div
-        className={cn(
-          "relative max-w-[min(620px,78%)] min-w-0 border px-3 pt-1.5 pb-1 shadow-[0_1px_1px_rgb(14_46_91/0.05)] transition-[background-color,box-shadow] duration-500 max-sm:max-w-[82%]",
-          mine ? "border-bubble-me-line bg-bubble-me" : "border-line bg-surface",
-          mine
-            ? cn("rounded-2xl", last && "rounded-br-md")
-            : cn("rounded-2xl", last && "rounded-bl-md"),
-          flash && "shadow-[0_0_0_3px_var(--bt-ring)]",
-        )}
-      >
-        {first && !mine && (
-          <div className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[13px] leading-tight">
-            <b className="font-semibold" style={{ color }}>
-              {msg.name}
-            </b>
-            {msg.position && (
-              <span className="rounded-full bg-info-soft px-1.5 text-[11px] font-semibold text-info-ink">
-                {msg.position}
-              </span>
-            )}
-          </div>
-        )}
-        {quoted && (
-          <button
-            type="button"
-            onClick={onQuote}
-            className="my-1 block w-full cursor-pointer rounded-md border-l-3 border-green bg-green/8 px-2 py-1 text-left text-[12.5px] hover:bg-green/12"
-          >
-            <b className="block truncate font-semibold text-green">{quoted.name}</b>
-            <span className="line-clamp-1 text-muted">{quoted.text}</span>
-          </button>
-        )}
-        <span className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-          {highlight(msg.text, q)}
-        </span>
-        <span className="float-right mt-1.5 ml-2.5 inline-flex translate-y-0.5 items-center gap-1 text-[11px] text-muted tabular-nums select-none">
-          {msg.pinned && <Pin size={11} className="text-warn" aria-label="закреплено" />}
-          {hhmm(msg.at)}
-          {mine && <CheckCheck size={14} className="text-green" aria-hidden />}
-        </span>
-      </div>
-      <div
-        className={cn(
-          "flex flex-none items-center self-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-70",
-          mine && "flex-row-reverse",
-        )}
-      >
-        <ActionBtn label="Ответить" onClick={onReply}>
-          <Reply size={16} />
-        </ActionBtn>
-        {pinnable && (
-          <ActionBtn label={msg.pinned ? "Открепить" : "Закрепить"} onClick={onPin}>
-            {msg.pinned ? <PinOff size={15} /> : <Pin size={15} />}
-          </ActionBtn>
-        )}
-      </div>
     </div>
   );
 }
@@ -205,7 +54,8 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
   const q = useDebounced(searchOpen ? search.trim() : "", 400);
   const { data: messages, isPending, isError, error, refetch } = useChannelMessages(code, q);
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => readDraft(code));
+  const [pending, setPending] = useState<Pending[]>([]);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [flashId, setFlashId] = useState<number | null>(null);
   const send = useSendMessage(code);
@@ -218,8 +68,25 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
   const lastId = messages?.at(-1)?.id;
 
   useEffect(() => {
-    if (lastId !== undefined && !q) markRead(code);
-  }, [code, lastId, q, markRead]);
+    if (lastId !== undefined && !q && channels) markRead(code);
+  }, [code, lastId, q, markRead, channels]);
+
+  // «Новые сообщения»: запоминаем, сколько было непрочитанных в момент открытия чата.
+  const [unreadAtOpen, setUnreadAtOpen] = useState<number | undefined>(() =>
+    channels ? (channels.find((c) => c.code === code)?.unread ?? 0) : undefined,
+  );
+  if (unreadAtOpen === undefined && channels)
+    setUnreadAtOpen(channels.find((c) => c.code === code)?.unread ?? 0);
+  // undefined — ещё не решили; null — разделителя нет. Вычисляется один раз при первой загрузке.
+  const [newFrom, setNewFrom] = useState<number | null | undefined>(undefined);
+  if (newFrom === undefined && messages && !q && unreadAtOpen !== undefined) {
+    const from =
+      messages.length > unreadAtOpen ? messages[messages.length - unreadAtOpen] : undefined;
+    setNewFrom(unreadAtOpen > 0 && from ? from.id : null);
+  }
+  const newFromId = newFrom ?? null;
+  const setNewFromId = setNewFrom;
+  const firstLoad = useRef(true);
 
   // Прокрутка вниз, если пользователь и так был внизу.
   const stick = useRef(true);
@@ -228,12 +95,38 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
   const seen = useRef(lastId);
   useLayoutEffect(() => {
     const el = listRef.current;
-    if (!el) return;
+    if (!el || lastId === undefined) return;
+    if (firstLoad.current && !q) {
+      firstLoad.current = false;
+      const sep = document.getElementById("new-sep");
+      if (sep) {
+        el.scrollTop = sep.offsetTop - 8;
+        stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        seen.current = lastId;
+        return;
+      }
+    }
     if (stick.current) el.scrollTop = el.scrollHeight;
-    else if (lastId !== undefined && seen.current !== undefined && lastId > seen.current)
-      setMissed((n) => n + 1);
+    else if (seen.current !== undefined && lastId > seen.current) setMissed((n) => n + 1);
     seen.current = lastId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- реагируем только на новое последнее сообщение
   }, [lastId, code]);
+
+  // Новое «своё» сообщение в очереди — сразу показываем его внизу.
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (el && pending.length && stick.current) el.scrollTop = el.scrollHeight;
+  }, [pending]);
+
+  // Черновик хранится отдельно для каждого чата.
+  useEffect(() => {
+    try {
+      if (text.trim()) localStorage.setItem(draftKey(code), text);
+      else localStorage.removeItem(draftKey(code));
+    } catch {
+      // приватный режим — без черновиков
+    }
+  }, [text, code]);
 
   const toBottom = () => {
     const el = listRef.current;
@@ -264,21 +157,52 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
     window.setTimeout(() => setFlashId((v) => (v === id ? null : v)), 1400);
   };
 
+  const deliver = async (p: Pending) => {
+    setPending((list) => list.map((x) => (x.tempId === p.tempId ? { ...x, failed: false } : x)));
+    try {
+      await send.mutateAsync({ text: p.text, reply_to: p.reply_to });
+      setPending((list) => list.filter((x) => x.tempId !== p.tempId));
+    } catch (e) {
+      setPending((list) => list.map((x) => (x.tempId === p.tempId ? { ...x, failed: true } : x)));
+      toast.error(applyServerErrors(e, () => {}, []) ?? getErrorMessage(e));
+    }
+  };
+
+  // Как в мессенджерах: поле очищается сразу, сообщение висит с часиками, пока не дойдёт.
   const submit = () => {
     const value = text.trim();
-    if (!value || send.isPending) return;
+    if (!value) return;
+    const p: Pending = {
+      tempId: `${Date.now()}-${Math.random()}`,
+      text: value,
+      reply_to: replyTo?.id ?? null,
+      at: new Date().toISOString(),
+      failed: false,
+    };
     stick.current = true;
-    send.mutate(
-      { text: value, reply_to: replyTo?.id ?? null },
-      {
-        onSuccess: () => {
-          setText("");
-          setReplyTo(null);
-          inputRef.current?.focus();
-        },
-        onError: (e) => toast.error(applyServerErrors(e, () => {}, []) ?? getErrorMessage(e)),
-      },
-    );
+    setNewFromId(null);
+    setPending((list) => [...list, p]);
+    setText("");
+    setReplyTo(null);
+    inputRef.current?.focus();
+    void deliver(p);
+  };
+
+  const insert = (piece: string) => {
+    const el = inputRef.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    const next = (text.slice(0, start) + piece + text.slice(end)).slice(0, MAX);
+    setText(next);
+    el?.focus();
+    requestAnimationFrame(() => {
+      el?.setSelectionRange(start + piece.length, start + piece.length);
+    });
+  };
+
+  const reply = (m: Message) => {
+    setReplyTo(m);
+    inputRef.current?.focus();
   };
 
   const isMine = (m: Message) => m.mine ?? m.author === me?.id;
@@ -417,19 +341,26 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
             return (
               <div key={m.id} className="contents">
                 {newDay && <DaySep at={m.at} />}
+                {m.id === newFromId && (
+                  <div
+                    id="new-sep"
+                    className="my-2 flex items-center gap-3 text-xs font-semibold text-green"
+                  >
+                    <span className="h-px flex-1 bg-green/35" />
+                    Новые сообщения
+                    <span className="h-px flex-1 bg-green/35" />
+                  </div>
+                )}
                 <Bubble
                   msg={m}
                   mine={isMine(m)}
-                  first={first}
+                  first={first || m.id === newFromId}
                   last={last}
                   quoted={m.reply_to ? byId.get(m.reply_to) : undefined}
                   q={q}
                   pinnable={pinnable}
                   flash={flashId === m.id}
-                  onReply={() => {
-                    setReplyTo(m);
-                    inputRef.current?.focus();
-                  }}
+                  onReply={() => reply(m)}
                   onQuote={() => m.reply_to && jumpTo(m.reply_to)}
                   onPin={() =>
                     pin.mutate(m.id, { onError: (e) => toast.error(getErrorMessage(e)) })
@@ -438,6 +369,33 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
               </div>
             );
           })}
+          {!q &&
+            pending.map((p, i) => {
+              const prevMine = i > 0 || (messages?.length ? isMine(messages.at(-1)!) : false);
+              return (
+                <Bubble
+                  key={p.tempId}
+                  msg={{
+                    text: p.text,
+                    at: p.at,
+                    name: me?.full_name ?? "",
+                    author: me?.id ?? 0,
+                    pinned: false,
+                    position: "",
+                  }}
+                  pending={p}
+                  mine
+                  first={!prevMine}
+                  last={i === pending.length - 1}
+                  quoted={p.reply_to ? byId.get(p.reply_to) : undefined}
+                  q=""
+                  pinnable={false}
+                  flash={false}
+                  onRetry={() => void deliver(p)}
+                  onDiscard={() => setPending((list) => list.filter((x) => x.tempId !== p.tempId))}
+                />
+              );
+            })}
         </div>
         {!atBottom && (
           <button
@@ -481,7 +439,8 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
             </button>
           </div>
         )}
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-1.5 sm:gap-2">
+          <EmojiButton onPick={insert} />
           <textarea
             ref={inputRef}
             value={text}
@@ -492,17 +451,22 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
                 submit();
               }
               if (e.key === "Escape" && replyTo) setReplyTo(null);
+              // ↑ в пустом поле — ответить на последнее сообщение (как Ctrl+↑ в Telegram).
+              if (e.key === "ArrowUp" && !text && !replyTo && messages?.length) {
+                e.preventDefault();
+                reply(messages.at(-1)!);
+              }
             }}
             maxLength={MAX}
             rows={1}
             placeholder="Сообщение…"
             aria-label="Сообщение"
-            title="Enter — отправить, Shift+Enter — новая строка"
+            title="Enter — отправить, Shift+Enter — новая строка, ↑ — ответить на последнее"
             className="thin-scroll max-h-40 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-[22px] border border-field bg-field-bg px-4 py-[10px] text-[15px] leading-[1.45] outline-none focus:border-green"
           />
           <button
             type="submit"
-            disabled={!text.trim() || send.isPending}
+            disabled={!text.trim()}
             aria-label="Отправить"
             title="Отправить (Enter)"
             className="grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-linear-to-b from-[#07a65a] to-[#038d4b] text-white shadow-pri transition hover:from-[#059650] hover:to-[#027a41] active:scale-95 disabled:cursor-default disabled:opacity-45 disabled:shadow-none"

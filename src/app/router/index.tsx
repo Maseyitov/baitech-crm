@@ -73,6 +73,7 @@ import { ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 import { HelpPage } from "@/pages/help";
+import { OnecPage } from "@/pages/onec";
 import { hubRoutes } from "./hubs";
 import { projectRoute } from "./project";
 
@@ -83,6 +84,7 @@ const pages: Record<string, React.ReactNode> = {
   "/employees": <EmployeesPage />,
   "/catalog": <CatalogPage />,
   "/help": <HelpPage />,
+  "/onec": <OnecPage />,
 };
 
 const titleOf = (path: string) => sections.find((s) => s.path === path)?.title ?? "";

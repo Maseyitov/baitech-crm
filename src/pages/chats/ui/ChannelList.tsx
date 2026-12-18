@@ -4,6 +4,7 @@ import { Building2, MessagesSquare, Plus, Search, UsersRound } from "lucide-reac
 import { useChannels, type Channel } from "@/entities/chat";
 import { getErrorMessage } from "@/shared/api";
 import { Avatar } from "@/shared/ui";
+import { readDraft } from "../lib/draft";
 import { cn } from "@/shared/lib/cn";
 import { PeopleDialog } from "./PeopleDialog";
 import { chatHref } from "../lib/href";
@@ -45,6 +46,7 @@ export function ChannelIcon({ channel, size = 44 }: { channel: Channel; size?: n
 
 function Item({ c, active }: { c: Channel; active: boolean }) {
   const when = shortWhen(c.lastAt);
+  const draft = active ? "" : readDraft(c.code).trim();
   return (
     <Link
       to={chatHref(c.code)}
@@ -69,7 +71,14 @@ function Item({ c, active }: { c: Channel; active: boolean }) {
               c.unread ? "font-medium text-ink" : "text-muted",
             )}
           >
-            {c.last ?? SUBTITLE[c.section]}
+            {draft ? (
+              <>
+                <span className="text-bad">Черновик: </span>
+                {draft}
+              </>
+            ) : (
+              (c.last ?? SUBTITLE[c.section])
+            )}
           </span>
           {c.unread > 0 && (
             <span className="grid h-5 min-w-5 flex-none place-items-center rounded-full bg-green px-1.5 text-[11.5px] font-bold text-white tabular-nums">
