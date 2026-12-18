@@ -1,4 +1,5 @@
 import { forwardRef, useState, type FormEvent, type ReactNode } from "react";
+import { cn } from "@/shared/lib/cn";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { Card } from "./Card";
@@ -16,8 +17,12 @@ import { Select } from "./Select";
 export const FormCard = forwardRef<
   HTMLFormElement,
   {
-    title: string;
+    title?: string;
     fields: FormSpec[];
+    /** box — пунктирная рамка внутри шапки (раскрывающаяся форма «+ Добавить»). */
+    variant?: "card" | "box";
+    /** Кнопки рядом с «Сохранить», например «Отмена». */
+    extra?: ReactNode;
     submit: string;
     pending?: boolean;
     error?: unknown;
@@ -25,7 +30,10 @@ export const FormCard = forwardRef<
     onSubmit: (values: FormValues) => Promise<boolean> | boolean;
     children?: ReactNode;
   }
->(function FormCard({ title, fields, submit, pending, error, errorText, onSubmit, children }, ref) {
+>(function FormCard(
+  { title, fields, variant = "card", extra, submit, pending, error, errorText, onSubmit, children },
+  ref,
+) {
   const [values, setValues] = useState<FormValues>(() => formInitial(fields));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (name: string, v: string | boolean) => {
@@ -44,10 +52,11 @@ export const FormCard = forwardRef<
     if (await onSubmit(values)) setValues(formInitial(fields));
   };
 
+  const Box = variant === "box" ? DashedBox : Card;
   return (
     <form ref={ref} noValidate onSubmit={send}>
-      <Card className="space-y-3">
-        <h3 className="font-head text-[17px] font-bold">{title}</h3>
+      <Box className="space-y-3">
+        {title && <h3 className="font-head text-[17px] font-bold">{title}</h3>}
         {!!error && <Alert>{errorText ? errorText(error) : String(error)}</Alert>}
         {fields.map((f) => {
           const v = values[f.name];
@@ -108,10 +117,26 @@ export const FormCard = forwardRef<
           );
         })}
         {children}
-        <Button type="submit" variant="primary" disabled={pending}>
-          {submit}
-        </Button>
-      </Card>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="primary" disabled={pending}>
+            {submit}
+          </Button>
+          {extra}
+        </div>
+      </Box>
     </form>
   );
 });
+
+function DashedBox({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "rounded-card border border-dashed border-line bg-surface2/50 p-3.5",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

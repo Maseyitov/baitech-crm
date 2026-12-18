@@ -36,3 +36,4 @@ export { Collapse } from "./Collapse";
 export { DateInput } from "./DateInput";
 export { FormCard } from "./FormCard";
 export { formInitial, formPayload, type FormSpec, type FormValues } from "./formSpec";
+export { FilePick } from "./FilePick";

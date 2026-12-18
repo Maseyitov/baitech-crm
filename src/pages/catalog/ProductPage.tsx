@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { UserName } from "@/entities/employee";
@@ -17,8 +17,6 @@ import {
   Money,
   UploadButton,
 } from "@/shared/ui";
-import { RecordEditButton } from "@/widgets/dictionary";
-import { productConfig } from "./configs";
 import { formatQty } from "@/shared/lib/qty";
 
 const MAX_PHOTO_MB = 10;
@@ -28,6 +26,7 @@ export function ProductPage() {
   const { data: p, isLoading, error } = productQueries.useItem(id);
   const canManage = usePermission("products.manage");
   const upload = useUploadProductPhoto();
+  const navigate = useNavigate();
 
   if (isLoading) return <Card className="h-40 animate-pulse" />;
   if (error || !p)
@@ -97,7 +96,11 @@ export function ProductPage() {
                 {p.serial_tracking && <Badge tone="info">Серийный учёт</Badge>}
               </div>
             </div>
-            <RecordEditButton config={productConfig} queries={productQueries} item={p} />
+            {canManage && (
+              <Button size="sm" onClick={() => navigate(`/catalog/${p.id}/edit`)}>
+                Изменить
+              </Button>
+            )}
           </div>
           <InfoList
             items={[

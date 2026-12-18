@@ -1,28 +1,21 @@
-import {
-  deliveryQueries,
-  purchaseQueries,
-  supplyQueries,
-  supplyRequestQueries,
-} from "@/entities/supply";
-import { DictionaryTab, type Scope } from "@/widgets/dictionary";
-import { SectionTabs } from "@/widgets/section-tabs";
-import { requestConfig, supplyConfig } from "./configs";
-import { deliveryConfig, purchaseConfig } from "./nested";
-import { supplyTabs } from "./tabs";
+import { Navigate, Outlet } from "react-router";
+import { usePermission } from "@/entities/session";
+import { Card, Empty } from "@/shared/ui";
 
-export const SupplyPage = () => (
-  <SectionTabs base="/supply" tabs={supplyTabs} noAccess="Нет доступа к снабжению" />
-);
+export { RequestsTab } from "./RequestsTab";
+export { PurchasesTab } from "./PurchasesTab";
+export { DeliveriesTab } from "./DeliveriesTab";
 
-export const RequestsTab = ({ fixed }: Scope) => (
-  <DictionaryTab config={requestConfig} queries={supplyRequestQueries} fixed={fixed} />
-);
-export const PurchasesTab = ({ fixed }: Scope) => (
-  <DictionaryTab config={purchaseConfig} queries={purchaseQueries} fixed={fixed} />
-);
-export const DeliveriesTab = ({ fixed }: Scope) => (
-  <DictionaryTab config={deliveryConfig} queries={deliveryQueries} fixed={fixed} />
-);
-export const SupplyListsTab = ({ fixed }: Scope) => (
-  <DictionaryTab config={supplyConfig} queries={supplyQueries} fixed={fixed} />
-);
+/** «Снабжение»: вкладки Заявки / Закупки / Поставки и приёмка, как у бэкенда. */
+export function SupplyPage() {
+  const can = usePermission("supply.view");
+  if (!can)
+    return (
+      <Card>
+        <Empty title="Нет доступа к снабжению">Попросите руководителя выдать нужные права.</Empty>
+      </Card>
+    );
+  return <Outlet />;
+}
+
+export const SupplyIndex = () => <Navigate to="/supply/requests" replace />;

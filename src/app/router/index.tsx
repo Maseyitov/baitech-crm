@@ -20,7 +20,7 @@ import {
   OffersTab,
   SalesPage,
 } from "@/pages/sales";
-import { CatalogPage, ProductPage } from "@/pages/catalog";
+import { CatalogPage, ImportPage, ProductFormPage, ProductPage } from "@/pages/catalog";
 import {
   AssetsPage,
   BalancePage,
@@ -28,13 +28,7 @@ import {
   RequestsPage,
   WarehousesPage,
 } from "@/pages/warehouse";
-import {
-  DeliveriesTab,
-  PurchasesTab,
-  RequestsTab,
-  SupplyListsTab,
-  SupplyPage,
-} from "@/pages/supply";
+import { DeliveriesTab, PurchasesTab, RequestsTab, SupplyIndex, SupplyPage } from "@/pages/supply";
 import { CrewAct, CrewReport, TeamsPage } from "@/pages/teams";
 import { ChecksTab, PlanEventsTab, PlanItemsTab, WorkPlanPage } from "@/pages/work-plan";
 import {
@@ -158,10 +152,11 @@ export const router = createBrowserRouter([
                 handle: { title: "Снабжение" },
                 element: <SupplyPage />,
                 children: [
+                  { index: true, element: <SupplyIndex /> },
                   { path: "requests", element: <RequestsTab /> },
                   { path: "purchases", element: <PurchasesTab /> },
                   { path: "deliveries", element: <DeliveriesTab /> },
-                  { path: "lists", element: <SupplyListsTab /> },
+                  { path: "lists", element: <SupplyIndex /> },
                 ],
               },
               {
@@ -230,6 +225,21 @@ export const router = createBrowserRouter([
               { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
               projectRoute,
               { path: "/new/:kind", handle: { title: "Добавить" }, element: <PickProjectPage /> },
+              {
+                path: "/catalog/new",
+                handle: { title: "Каталог товаров" },
+                element: <ProductFormPage />,
+              },
+              {
+                path: "/catalog/import",
+                handle: { title: "Каталог товаров" },
+                element: <ImportPage />,
+              },
+              {
+                path: "/catalog/:id/edit",
+                handle: { title: "Каталог товаров" },
+                element: <ProductFormPage />,
+              },
               { path: "/catalog/:id", handle: { title: "Товар" }, element: <ProductPage /> },
               { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
             ],
