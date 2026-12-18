@@ -55,6 +55,7 @@ import { HelpPage } from "@/pages/help";
 import { hubRoutes } from "./hubs";
 import { projectRoute } from "./project";
 import { PickProjectPage } from "@/pages/pick";
+import { ActsPage, DesignPage, DocumentsPage, RemarksPage } from "@/pages/ops";
 
 const pages: Record<string, React.ReactNode> = {
   "/projects": <ProjectsPage />,
@@ -146,6 +147,29 @@ export const router = createBrowserRouter([
                     element: <Navigate to="/warehouse/assets?kind=vehicle" replace />,
                   },
                 ],
+              },
+              { path: "/design", element: <Navigate to="/design/board" replace /> },
+              {
+                path: "/design/:tab",
+                handle: { title: "Проектирование и ПТО" },
+                element: <DesignPage />,
+              },
+              {
+                path: "/systems/*",
+                handle: { title: "Инженерные системы" },
+                element: <SystemTypesPage />,
+              },
+              {
+                path: "/documents/*",
+                handle: { title: "Документооборот" },
+                element: <DocumentsPage />,
+              },
+              { path: "/acts", element: <Navigate to="/acts/list" replace /> },
+              { path: "/acts/:tab", handle: { title: "Акты и АВР" }, element: <ActsPage /> },
+              {
+                path: "/remarks/*",
+                handle: { title: "Комментарии и замечания" },
+                element: <RemarksPage />,
               },
               {
                 path: "/supply",

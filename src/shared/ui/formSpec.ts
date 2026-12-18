@@ -11,6 +11,11 @@ export interface FormSpec {
   initial?: string | boolean;
   /** Выбор связи (id): в данные уходит число или null. */
   ref?: boolean;
+  /** Половина ширины на широком экране (две колонки). */
+  half?: boolean;
+  /** Подзаголовок группы полей над этим полем. */
+  section?: string;
+  placeholder?: string;
 }
 
 export type FormValues = Record<string, string | boolean>;

@@ -24,8 +24,8 @@ export const SystemTypesPage = () => (
     queries={q(systemTypeQueries)}
     editPerm="passport.edit"
     fields={[
-      { name: "name", label: "Название", required: true },
-      { name: "description", label: "Описание", type: "textarea" },
+      { name: "name", label: "Тип системы", required: true },
+      { name: "description", label: "Описание" },
     ]}
   />
 );

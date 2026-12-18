@@ -22,6 +22,7 @@ export const pickTargets = {
   remark: { title: "Новое замечание", tab: "remarks", anchor: "remark-new" },
   document: { title: "Новый документ", tab: "documents", anchor: "doc-new" },
   pto: { title: "Новый документ ПТО", tab: "pto", anchor: "pto-new" },
+  section: { title: "Новый раздел проекта", tab: "sections", anchor: "section-new" },
 } satisfies Record<string, PickTarget>;
 
 export type PickKind = keyof typeof pickTargets;

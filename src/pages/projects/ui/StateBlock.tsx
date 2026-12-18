@@ -1,38 +1,12 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { UserName } from "@/entities/employee";
-import { projectStateQueries, stageQueries } from "@/entities/site";
+import { currentStage, DONE, projectStateQueries, stageQueries, TRACK } from "@/entities/site";
 import { cn } from "@/shared/lib/cn";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { DateText } from "@/shared/ui";
 import { RecordCreateButton, RecordEditButton } from "@/widgets/dictionary";
 import { stateConfig } from "@/widgets/site-work";
-
-const DONE = new Set(["done", "excluded", "other"]);
-
-/**
- * Регламент этапов бэкенда (stage_track, 12 этапов). Ключи сопоставляются с
- * записями «Этапы» (project-stages) по полю key.
- */
-const TRACK = [
-  {
-    key: "contract",
-    label: "Подписание договора",
-    what: "Согласовываем системы, объёмы, стоимость, сроки, условия оплаты и границы ответственности. Отдельно фиксируем, кто выполняет ПНР.",
-    done: "Договор и приложения подписаны. Руководитель проекта назначен.",
-  },
-  { key: "docs", label: "Приёмка и проверка документации", what: "", done: "" },
-  { key: "survey", label: "Обследование и согласование фронта работ", what: "", done: "" },
-  { key: "planning", label: "Планирование и мобилизация", what: "", done: "" },
-  { key: "supply", label: "Комплектация и выдача материалов", what: "", done: "" },
-  { key: "routes", label: "Разметка и монтаж кабельных трасс", what: "", done: "" },
-  { key: "cabling", label: "Прокладка и маркировка кабеля", what: "", done: "" },
-  { key: "cabinets", label: "Монтаж шкафов и оборудования", what: "", done: "" },
-  { key: "termination", label: "Оконцевание и коммутация", what: "", done: "" },
-  { key: "check", label: "Проверка монтажа и линий", what: "", done: "" },
-  { key: "ready", label: "Подтверждение готовности к ПНР", what: "", done: "" },
-  { key: "pnr", label: "Пусконаладочные работы (ПНР)", what: "", done: "" },
-];
 
 function Node({ label, now, children }: { label: string; now?: boolean; children: ReactNode }) {
   return (
@@ -70,12 +44,7 @@ export function StateBlock({ project }: { project: number }) {
   });
   const s = states?.results[0];
   const byKey = new Map(stages?.results.map((x) => [x.key, x]));
-  const nowIdx = Math.max(
-    0,
-    TRACK.findIndex((k) => byKey.get(k.key)?.status === "work") >= 0
-      ? TRACK.findIndex((k) => byKey.get(k.key)?.status === "work")
-      : TRACK.findIndex((k) => !DONE.has(byKey.get(k.key)?.status ?? "")),
-  );
+  const nowIdx = currentStage(stages?.results ?? []);
   const now = TRACK[nowIdx];
 
   return (

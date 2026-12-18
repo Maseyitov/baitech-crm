@@ -2,20 +2,8 @@ import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import { SectionTabs } from "@/widgets/section-tabs";
 import { AllBlockers, Calendar, MyTasks, Workplan } from "@/pages/tasks";
-import { ActsTab, PayKitsTab } from "@/pages/finance";
 import { PlanEventsTab } from "@/pages/work-plan";
-import {
-  CommentsTab,
-  DesignTab,
-  DocumentsTab,
-  InputsTab,
-  MaterialsTab,
-  MobilizationTab,
-  ProjectEventsTab,
-  PtoTab,
-  RemarksTab,
-  SystemsTab,
-} from "@/pages/site-work";
+import { MaterialsTab, MobilizationTab, ProjectEventsTab } from "@/pages/site-work";
 
 interface HubTab {
   path: string;
@@ -54,46 +42,7 @@ const hubs: Hub[] = [
       { path: "marks", label: "Отметки исполнителей", perm: PV, element: <PlanEventsTab /> },
     ],
   },
-  {
-    base: "/design",
-    title: "Проектирование и ПТО",
-    noAccess: "Нет доступа к проектированию",
-    tabs: [
-      { path: "sections", label: "Разделы проекта", perm: PV, element: <DesignTab /> },
-      { path: "pto", label: "ПТО", perm: PV, element: <PtoTab /> },
-      { path: "inputs", label: "Исходные данные", perm: PV, element: <InputsTab /> },
-    ],
-  },
-  {
-    base: "/systems",
-    title: "Инженерные системы",
-    noAccess: "Нет доступа к системам",
-    tabs: [{ path: "progress", label: "Готовность систем", perm: PV, element: <SystemsTab /> }],
-  },
-  {
-    base: "/documents",
-    title: "Документооборот",
-    noAccess: "Нет доступа к документам",
-    tabs: [{ path: "all", label: "Документы", perm: PV, element: <DocumentsTab /> }],
-  },
-  {
-    base: "/acts",
-    title: "Акты и АВР",
-    noAccess: "Нет доступа к актам",
-    tabs: [
-      { path: "list", label: "Акты", perm: "fin.docs", element: <ActsTab /> },
-      { path: "pay-kits", label: "Платёжные комплекты", perm: "fin.docs", element: <PayKitsTab /> },
-    ],
-  },
-  {
-    base: "/remarks",
-    title: "Комментарии и замечания",
-    noAccess: "Нет доступа к замечаниям",
-    tabs: [
-      { path: "list", label: "Замечания", perm: PV, element: <RemarksTab /> },
-      { path: "comments", label: "Комментарии", perm: PV, element: <CommentsTab /> },
-    ],
-  },
+
   {
     base: "/mobilization",
     title: "Выход на объект",

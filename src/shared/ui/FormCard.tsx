@@ -58,64 +58,82 @@ export const FormCard = forwardRef<
       <Box className="space-y-3">
         {title && <h3 className="font-head text-[17px] font-bold">{title}</h3>}
         {!!error && <Alert>{errorText ? errorText(error) : String(error)}</Alert>}
-        {fields.map((f) => {
-          const v = values[f.name];
-          const invalid = !!errors[f.name] || undefined;
-          if (f.type === "checkbox")
-            return (
-              <Checkbox
-                key={f.name}
-                label={`${f.label}:`}
-                checked={!!v}
-                onChange={(e) => set(f.name, e.target.checked)}
-              />
-            );
-          const control =
-            f.type === "select" ? (
-              <Select
-                value={String(v)}
-                aria-invalid={invalid}
-                onChange={(e) => set(f.name, e.target.value)}
+        <div className="grid gap-3 md:grid-cols-2">
+          {fields.map((f) => {
+            const v = values[f.name];
+            const span = f.half ? "" : "md:col-span-2";
+            const head = f.section && (
+              <h4
+                key={`s-${f.name}`}
+                className="mt-2 border-b border-line pb-1.5 font-head text-[14px] font-bold tracking-wide text-muted uppercase first:mt-0 md:col-span-2"
               >
-                {f.empty !== null && <option value="">{f.empty ?? "---------"}</option>}
-                {(f.options ?? []).map((o) => (
-                  <option key={o.code} value={o.code}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            ) : f.type === "textarea" ? (
-              <textarea
-                rows={3}
-                value={String(v)}
-                aria-invalid={invalid}
-                onChange={(e) => set(f.name, e.target.value)}
-                className="w-full rounded-ctl border border-field bg-field-bg px-2.5 py-2 text-[15px] outline-none focus:border-green aria-invalid:border-bad"
-              />
-            ) : (
-              <Input
-                value={String(v)}
-                aria-invalid={invalid}
-                onChange={(e) => set(f.name, e.target.value)}
-                {...(f.type === "date" && { type: "date", className: "sm:max-w-[220px]" })}
-                {...(f.type === "datetime" && {
-                  type: "datetime-local",
-                  className: "sm:max-w-[220px]",
-                })}
-                {...((f.type === "number" || f.type === "money") && {
-                  type: "number",
-                  min: 0,
-                  step: f.type === "money" ? "0.01" : "any",
-                  inputMode: "decimal" as const,
-                })}
-              />
+                {f.section}
+              </h4>
             );
-          return (
-            <Field key={f.name} label={`${f.label}:`} error={errors[f.name]}>
-              {control}
-            </Field>
-          );
-        })}
+            const invalid = !!errors[f.name] || undefined;
+            if (f.type === "checkbox")
+              return [
+                head,
+                <div key={f.name} className={cn("flex items-end", f.half && "pb-2.5", span)}>
+                  <Checkbox
+                    label={`${f.label}:`}
+                    checked={!!v}
+                    onChange={(e) => set(f.name, e.target.checked)}
+                  />
+                </div>,
+              ];
+            const control =
+              f.type === "select" ? (
+                <Select
+                  value={String(v)}
+                  aria-invalid={invalid}
+                  onChange={(e) => set(f.name, e.target.value)}
+                >
+                  {f.empty !== null && <option value="">{f.empty ?? "---------"}</option>}
+                  {(f.options ?? []).map((o) => (
+                    <option key={o.code} value={o.code}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              ) : f.type === "textarea" ? (
+                <textarea
+                  rows={3}
+                  placeholder={f.placeholder}
+                  value={String(v)}
+                  aria-invalid={invalid}
+                  onChange={(e) => set(f.name, e.target.value)}
+                  className="w-full rounded-ctl border border-field bg-field-bg px-2.5 py-2 text-[15px] outline-none focus:border-green aria-invalid:border-bad"
+                />
+              ) : (
+                <Input
+                  value={String(v)}
+                  placeholder={f.placeholder}
+                  aria-invalid={invalid}
+                  onChange={(e) => set(f.name, e.target.value)}
+                  {...(f.type === "date" && { type: "date", className: "sm:max-w-[220px]" })}
+                  {...(f.type === "datetime" && {
+                    type: "datetime-local",
+                    className: "sm:max-w-[220px]",
+                  })}
+                  {...((f.type === "number" || f.type === "money") && {
+                    type: "number",
+                    min: 0,
+                    step: f.type === "money" ? "0.01" : "any",
+                    inputMode: "decimal" as const,
+                  })}
+                />
+              );
+            return [
+              head,
+              <div key={f.name} className={span}>
+                <Field label={`${f.label}:`} error={errors[f.name]}>
+                  {control}
+                </Field>
+              </div>,
+            ];
+          })}
+        </div>
         {children}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="primary" disabled={pending}>

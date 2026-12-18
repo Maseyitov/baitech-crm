@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Box } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { currencies } from "@/entities/finance";
@@ -10,10 +11,10 @@ import {
   Button,
   Card,
   Empty,
-  Field,
   FilePick,
   formPayload,
   FormCard,
+  HeadCard,
   type FormSpec,
 } from "@/shared/ui";
 
@@ -24,16 +25,29 @@ function useFields(): FormSpec[] {
   const price = usePermission("finance.view");
   const buy = usePermission("fin.prices");
   return [
-    { name: "name", label: "Название", required: true },
-    { name: "sku", label: "Артикул" },
-    { name: "code", label: "Код" },
-    { name: "manufacturer", label: "Производитель" },
-    { name: "model_name", label: "Модель" },
+    {
+      name: "name",
+      label: "Название",
+      required: true,
+      section: "Основное",
+      placeholder: "IP-камера купольная 4 Мп",
+    },
+    { name: "sku", label: "Артикул", half: true, placeholder: "BT-0001" },
+    { name: "code", label: "Код", half: true, placeholder: "Код из 1С или Excel" },
+    { name: "manufacturer", label: "Производитель", half: true, placeholder: "Hikvision" },
+    { name: "model_name", label: "Модель", half: true, placeholder: "DS-2CD2143G2-I" },
     { name: "specs", label: "Характеристики", type: "textarea" },
-    { name: "unit", label: "Единица измерения", required: true, initial: "шт" },
-    { name: "pack_qty", label: "В упаковке", type: "number" },
-    { name: "pack_unit", label: "Единица упаковки" },
-    { name: "pack_basis", label: "Основание коэффициента упаковки" },
+    {
+      name: "unit",
+      label: "Единица измерения",
+      required: true,
+      initial: "шт",
+      half: true,
+      section: "Учёт и упаковка",
+    },
+    { name: "pack_qty", label: "В упаковке", type: "number", half: true },
+    { name: "pack_unit", label: "Единица упаковки", half: true, placeholder: "бухта, коробка" },
+    { name: "pack_basis", label: "Основание коэффициента упаковки", half: true },
     { name: "suppliers", label: "Поставщики" },
     { name: "serial_tracking", label: "Серийный учёт", type: "checkbox" },
     {
@@ -43,12 +57,14 @@ function useFields(): FormSpec[] {
       options: currencies,
       empty: null,
       initial: "KGS",
+      half: true,
+      section: "Цены",
     },
-    ...(price ? [{ name: "price", label: "Цена", type: "money" } as FormSpec] : []),
+    ...(price ? [{ name: "price", label: "Цена", type: "money", half: true } as FormSpec] : []),
     ...(buy
       ? ([
-          { name: "buy_price", label: "Закупочная цена", type: "money" },
-          { name: "book_price", label: "Учётная цена", type: "money" },
+          { name: "buy_price", label: "Закупочная цена", type: "money", half: true },
+          { name: "book_price", label: "Учётная цена", type: "money", half: true },
         ] as FormSpec[])
       : []),
   ];
@@ -81,15 +97,25 @@ export function ProductFormPage() {
         <Empty title="Нет прав на изменение каталога" />
       </Card>
     );
-  if (id && item.isLoading) return <Card className="mx-auto h-60 max-w-xl animate-pulse" />;
+  if (id && item.isLoading) return <Card className="mx-auto h-60 max-w-3xl animate-pulse" />;
   const fields = withValues(base, item.data);
   const back = () => navigate(id ? `/catalog/${id}` : "/catalog");
 
   return (
-    <div className="pop-in mx-auto max-w-xl">
+    <div className="pop-in mx-auto max-w-3xl space-y-4">
+      <HeadCard
+        title={id ? "Изменить товар" : "Новый товар"}
+        subtitle={
+          item.data?.name ?? "Заполните карточку товара — её выбирают в «Снабжении» и на складе."
+        }
+        actions={
+          <Button size="sm" onClick={back}>
+            ← {id ? "К товару" : "К товарам"}
+          </Button>
+        }
+      />
       <FormCard
         key={item.data?.id ?? "new"}
-        title={id ? "Изменить товар" : "Новый товар"}
         fields={fields}
         submit="Сохранить"
         pending={create.isPending || update.isPending || upload.isPending}
@@ -120,13 +146,31 @@ export function ProductFormPage() {
           }
         }}
       >
-        {item.data?.photo && (
-          <AuthImage src={item.data.photo} alt="Текущее фото" className="h-32 w-44 rounded-ctl" />
-        )}
-        <Field label="Фото:">
-          <FilePick file={photo} onFile={setPhoto} accept="image/*" />
-        </Field>
+        <h4 className="mt-2 border-b border-line pb-1.5 font-head text-[14px] font-bold tracking-wide text-muted uppercase">
+          Фото
+        </h4>
+        <div className="flex flex-wrap items-center gap-4">
+          <PhotoPreview file={photo} current={item.data?.photo} />
+          <div className="min-w-[220px] flex-1">
+            <FilePick file={photo} onFile={setPhoto} accept="image/*" />
+            <p className="mt-1.5 text-[12.5px] text-muted">JPG или PNG, до {MAX_PHOTO_MB} МБ.</p>
+          </div>
+        </div>
       </FormCard>
+    </div>
+  );
+}
+
+/** Превью: выбранный файл, иначе текущее фото, иначе заглушка. */
+function PhotoPreview({ file, current }: { file: File | null; current?: string | null }) {
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  const cls = "aspect-[4/3] w-40 rounded-ctl border border-line object-cover";
+  if (url) return <img src={url} alt="Новое фото" className={cls} />;
+  if (current) return <AuthImage src={current} alt="Текущее фото" className={cls} />;
+  return (
+    <div className={`${cls} grid place-items-center bg-surface2 text-muted`}>
+      <Box size={22} />
     </div>
   );
 }
