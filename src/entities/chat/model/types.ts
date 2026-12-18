@@ -16,6 +16,10 @@ export interface Message {
   at: string;
   reply_to: number | null;
   pinned: boolean;
+  /** Сервер может сам сказать «моё» (как chat.js бэкенда). */
+  mine?: boolean;
+  /** Должность автора, если сервер её отдаёт. */
+  position?: string;
 }
 
 /** Схема в Swagger пока пустая ([{}]) — берём то, что обычно отдаёт профиль. */

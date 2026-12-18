@@ -206,7 +206,7 @@ export function Thread({ code }: { code: string }) {
           <MessageItem
             key={m.id}
             msg={m}
-            mine={m.author === me?.id}
+            mine={m.mine ?? m.author === me?.id}
             quoted={m.reply_to ? byId.get(m.reply_to) : undefined}
             q={q}
             pinnable={pinnable}
