@@ -867,28 +867,39 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
   background-color: var(--color-bg);
 }
 
-/* Тонкие скроллы в стиле сайта (чат, списки) вместо системных со стрелками */
-.thin-scroll {
+/* Скроллы в стиле сайта везде (страница, таблицы, списки, окна) вместо системных со стрелками */
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--color-field) transparent;
 }
-.thin-scroll::-webkit-scrollbar {
+*::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-.thin-scroll::-webkit-scrollbar-button {
+*::-webkit-scrollbar-button {
   display: none;
 }
-.thin-scroll::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
   background: transparent;
 }
-.thin-scroll::-webkit-scrollbar-thumb {
+*::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 99px;
   background: var(--color-field) padding-box;
 }
-.thin-scroll::-webkit-scrollbar-thumb:hover {
+*::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-muted);
+}
+@media (hover: hover) {
+  *:hover {
+    scrollbar-color: var(--color-muted) transparent;
+  }
+}
+
+/* Новые карточки и строки появляются плавно */
+.pop-in {
+  animation: card-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 /* Всплывающее меню сообщения и панель эмодзи в чате */

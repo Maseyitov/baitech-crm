@@ -65,7 +65,7 @@ export function FinanceOverview() {
       {projects.error && <Alert>{getErrorMessage(projects.error)}</Alert>}
 
       <Card className="overflow-hidden p-0">
-        <div className="thin-scroll overflow-x-auto">
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm max-sm:min-w-0">
             <thead>
               <tr className="border-b border-line bg-surface2 text-left text-[12.5px] text-muted max-sm:hidden">

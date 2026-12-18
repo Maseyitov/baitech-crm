@@ -11,7 +11,8 @@ import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { Alert, BkTable, Card, HeadCard, Hint, Input, Td } from "@/shared/ui";
 import { CrewFields } from "./ui/CrewFields";
 import { CrewSection } from "./ui/CrewSection";
-import { AddBox, Avatar } from "./ui/kit";
+import { Avatar } from "./ui/kit";
+import { useAddBoxes } from "./ui/useAddBoxes";
 import { crewPayload, emptyCrew, err, pill } from "./ui/lib";
 
 /** «Команда и бригады» одной страницей, как teams/list.html у бэкенда. */
@@ -44,34 +45,39 @@ export function TeamsPage() {
     ? staff.filter((s) => `${s.u.full_name} ${s.post}`.toLowerCase().includes(needle))
     : staff;
 
+  const crewBox = useAddBoxes([
+    {
+      key: "crew",
+      label: "+ Новая команда",
+      primary: true,
+      submit: "Создать",
+      pending: create.isPending,
+      onSubmit: async () => {
+        try {
+          await create.mutateAsync(crewPayload(draft));
+          setDraft(emptyCrew);
+          toast.success("Команда создана");
+          return true;
+        } catch (e) {
+          err(e);
+          return false;
+        }
+      },
+      content: (
+        <>
+          <CrewFields value={draft} onChange={setDraft} />
+        </>
+      ),
+    },
+  ]);
+
   return (
     <div className="space-y-4">
       <HeadCard
         title="Команда и бригады"
         subtitle="Постоянные составы: кто в команде, чем занимается и кто за неё отвечает. Готовую команду отправляют на объект."
-        actions={
-          canEdit && (
-            <AddBox
-              label="+ Новая команда"
-              primary
-              submit="Создать"
-              pending={create.isPending}
-              onSubmit={async () => {
-                try {
-                  await create.mutateAsync(crewPayload(draft));
-                  setDraft(emptyCrew);
-                  toast.success("Команда создана");
-                  return true;
-                } catch (e) {
-                  err(e);
-                  return false;
-                }
-              }}
-            >
-              <CrewFields value={draft} onChange={setDraft} />
-            </AddBox>
-          )
-        }
+        actions={canEdit && crewBox.buttons}
+        below={canEdit && crewBox.panel}
       />
       <Hint
         id="teams"

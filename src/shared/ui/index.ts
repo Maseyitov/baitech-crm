@@ -32,3 +32,4 @@ export { Reveal } from "./Reveal";
 export { BkTable, Td, Chips } from "./BkTable";
 export { HeadCard } from "./HeadCard";
 export { Hint } from "./Hint";
+export { Collapse } from "./Collapse";

@@ -31,7 +31,7 @@ import {
   Select,
   Td,
 } from "@/shared/ui";
-import { AddBox } from "./ui/kit";
+import { useAddBoxes } from "./ui/useAddBoxes";
 import { err, n, pill, qty } from "./ui/lib";
 
 const som = (v: number) => `${qty(Math.round(v * 100) / 100)}`;
@@ -125,6 +125,65 @@ export function CrewReport() {
   });
   const [drop, setDrop] = useState<TeamPayment | null>(null);
 
+  const payBox = useAddBoxes([
+    {
+      key: "pay",
+      label: "+ Записать",
+      primary: true,
+      submit: "Записать",
+      pending: addPay.isPending,
+      onSubmit: async () => {
+        try {
+          await addPay.mutateAsync({ team: id, ...pay, comment: pay.comment.trim() });
+          setPay({ ...pay, amount: "", comment: "" });
+          toast.success("Записано");
+          return true;
+        } catch (e) {
+          err(e);
+          return false;
+        }
+      },
+      content: (
+        <>
+          <Field label="Вид">
+            <Select value={pay.kind} onChange={(e) => setPay({ ...pay, kind: e.target.value })}>
+              {teamPaymentKinds.map((k) => (
+                <option key={k.code} value={k.code}>
+                  {k.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Сумма, сом">
+            <Input
+              required
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={pay.amount}
+              onChange={(e) => setPay({ ...pay, amount: e.target.value })}
+            />
+          </Field>
+          <Field label="Дата">
+            <Input
+              required
+              type="date"
+              value={pay.paid_at}
+              onChange={(e) => setPay({ ...pay, paid_at: e.target.value })}
+            />
+          </Field>
+          <Field label="Комментарий">
+            <Input
+              maxLength={255}
+              value={pay.comment}
+              onChange={(e) => setPay({ ...pay, comment: e.target.value })}
+            />
+          </Field>
+        </>
+      ),
+    },
+  ]);
+
   const crew = crewQ.data;
   if (crewQ.isLoading) return <Card className="h-40 animate-pulse" />;
   if (crewQ.error || !crew)
@@ -196,62 +255,9 @@ export function CrewReport() {
           <Card>
             <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
               <h2 className="font-head text-[18px] font-bold">Аванс, выплата, удержание</h2>
-              <AddBox
-                label="+ Записать"
-                primary
-                submit="Записать"
-                pending={addPay.isPending}
-                onSubmit={async () => {
-                  try {
-                    await addPay.mutateAsync({ team: id, ...pay, comment: pay.comment.trim() });
-                    setPay({ ...pay, amount: "", comment: "" });
-                    toast.success("Записано");
-                    return true;
-                  } catch (e) {
-                    err(e);
-                    return false;
-                  }
-                }}
-              >
-                <Field label="Вид">
-                  <Select
-                    value={pay.kind}
-                    onChange={(e) => setPay({ ...pay, kind: e.target.value })}
-                  >
-                    {teamPaymentKinds.map((k) => (
-                      <option key={k.code} value={k.code}>
-                        {k.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Сумма, сом">
-                  <Input
-                    required
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={pay.amount}
-                    onChange={(e) => setPay({ ...pay, amount: e.target.value })}
-                  />
-                </Field>
-                <Field label="Дата">
-                  <Input
-                    required
-                    type="date"
-                    value={pay.paid_at}
-                    onChange={(e) => setPay({ ...pay, paid_at: e.target.value })}
-                  />
-                </Field>
-                <Field label="Комментарий">
-                  <Input
-                    maxLength={255}
-                    value={pay.comment}
-                    onChange={(e) => setPay({ ...pay, comment: e.target.value })}
-                  />
-                </Field>
-              </AddBox>
+              {payBox.buttons}
             </div>
+            <div className="-mt-3 mb-3">{payBox.panel}</div>
             {payments.length ? (
               <BkTable
                 head={["Дата", "Вид", "Сумма, сом", "Комментарий", ""]}

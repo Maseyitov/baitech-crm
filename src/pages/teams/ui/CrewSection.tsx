@@ -17,7 +17,8 @@ import { cn } from "@/shared/lib/cn";
 import type { LookupOption } from "@/shared/lib/lookup";
 import { Button, ConfirmDialog, Field, Input, Modal, Select } from "@/shared/ui";
 import { CrewFields } from "./CrewFields";
-import { AddBox, Avatar } from "./kit";
+import { Avatar } from "./kit";
+import { useAddBoxes } from "./useAddBoxes";
 import { crewPayload, err, pill, type CrewDraft } from "./lib";
 
 interface Props {
@@ -114,8 +115,165 @@ export function CrewSection({ crew, members, companies, plan, people, projects, 
     }
   };
 
+  const ownBox = useAddBoxes([
+    {
+      key: "own",
+      label: "+ Наш сотрудник",
+      pending: addMember.isPending,
+      onSubmit: async () => {
+        if (!ownUser) {
+          toast.error("Выберите сотрудника.");
+          return false;
+        }
+        const ok = await create(
+          { kind: "own", user: Number(ownUser), duty: ownDuty.trim() },
+          "Сотрудник добавлен в команду",
+        );
+        if (ok) {
+          setOwnUser("");
+          setOwnDuty("");
+        }
+        return ok;
+      },
+      content: (
+        <>
+          <Field label="Наш сотрудник">
+            <Select value={ownUser} onChange={(e) => setOwnUser(e.target.value)}>
+              <option value="">---------</option>
+              {free.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.full_name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Уточнение" hint="Необязательно: например, «прокладка кабеля».">
+            <Input value={ownDuty} maxLength={255} onChange={(e) => setOwnDuty(e.target.value)} />
+          </Field>
+        </>
+      ),
+    },
+  ]);
+  const extBox = useAddBoxes([
+    {
+      key: "company",
+      label: "+ Компания",
+      pending: addCompany.isPending,
+      onSubmit: async () => {
+        try {
+          await addCompany.mutateAsync({
+            group: crew.id,
+            name: co.name.trim(),
+            lead_name: co.lead_name.trim(),
+            lead_phone: co.lead_phone.trim(),
+          });
+          setCo({ name: "", lead_name: "", lead_phone: "" });
+          toast.success("Компания добавлена");
+          return true;
+        } catch (e) {
+          err(e);
+          return false;
+        }
+      },
+      content: (
+        <>
+          <Field label="Компания">
+            <Input
+              required
+              maxLength={255}
+              value={co.name}
+              onChange={(e) => setCo({ ...co, name: e.target.value })}
+            />
+          </Field>
+          <Field label="Ответственный за компанию">
+            <Input
+              maxLength={255}
+              value={co.lead_name}
+              onChange={(e) => setCo({ ...co, lead_name: e.target.value })}
+            />
+          </Field>
+          <Field label="Телефон ответственного">
+            <Input
+              type="tel"
+              maxLength={40}
+              value={co.lead_phone}
+              onChange={(e) => setCo({ ...co, lead_phone: e.target.value })}
+            />
+          </Field>
+        </>
+      ),
+    },
+    ...(companies.length > 0
+      ? [
+          {
+            key: "person",
+            label: "+ Человек из компании",
+            pending: addMember.isPending,
+            onSubmit: async () => {
+              if (!person.company) {
+                toast.error("Выберите компанию.");
+                return false;
+              }
+              const ok = await create(
+                {
+                  kind: "external",
+                  company: Number(person.company),
+                  name: person.name.trim(),
+                  phone: person.phone.trim(),
+                  duty: person.duty.trim(),
+                },
+                "Человек добавлен в команду",
+              );
+              if (ok) setPerson({ company: "", name: "", phone: "", duty: "" });
+              return ok;
+            },
+            content: (
+              <>
+                <Field label="Компания">
+                  <Select
+                    value={person.company}
+                    onChange={(e) => setPerson({ ...person, company: e.target.value })}
+                  >
+                    <option value="">---------</option>
+                    {companies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="Имя">
+                  <Input
+                    required
+                    maxLength={255}
+                    value={person.name}
+                    onChange={(e) => setPerson({ ...person, name: e.target.value })}
+                  />
+                </Field>
+                <Field label="Телефон">
+                  <Input
+                    type="tel"
+                    maxLength={40}
+                    value={person.phone}
+                    onChange={(e) => setPerson({ ...person, phone: e.target.value })}
+                  />
+                </Field>
+                <Field label="Уточнение" hint="Необязательно: например, «прокладка кабеля».">
+                  <Input
+                    maxLength={255}
+                    value={person.duty}
+                    onChange={(e) => setPerson({ ...person, duty: e.target.value })}
+                  />
+                </Field>
+              </>
+            ),
+          },
+        ]
+      : []),
+  ]);
+
   return (
-    <section className="rounded-card border border-line bg-surface p-4 shadow-card max-sm:p-3.5">
+    <section className="pop-in rounded-card border border-line bg-surface p-4 shadow-card max-sm:p-3.5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-head text-[18px] font-bold">{crew.name}</h2>
@@ -197,7 +355,7 @@ export function CrewSection({ crew, members, companies, plan, people, projects, 
               <div
                 key={m.id}
                 className={cn(
-                  "mb-1.5 flex items-center gap-3 rounded-card border border-line bg-surface px-3 py-2",
+                  "pop-in mb-1.5 flex items-center gap-3 rounded-card border border-line bg-surface px-3 py-2 transition-colors",
                   m.is_lead && "border-l-[3px] border-l-green",
                 )}
               >
@@ -250,44 +408,10 @@ export function CrewSection({ crew, members, companies, plan, people, projects, 
           })}
           {!own.length && <p className="text-muted">Наших сотрудников нет.</p>}
           {canEdit && (
-            <AddBox
-              label="+ Наш сотрудник"
-              className="mt-2"
-              pending={addMember.isPending}
-              onSubmit={async () => {
-                if (!ownUser) {
-                  toast.error("Выберите сотрудника.");
-                  return false;
-                }
-                const ok = await create(
-                  { kind: "own", user: Number(ownUser), duty: ownDuty.trim() },
-                  "Сотрудник добавлен в команду",
-                );
-                if (ok) {
-                  setOwnUser("");
-                  setOwnDuty("");
-                }
-                return ok;
-              }}
-            >
-              <Field label="Наш сотрудник">
-                <Select value={ownUser} onChange={(e) => setOwnUser(e.target.value)}>
-                  <option value="">---------</option>
-                  {free.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.full_name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Уточнение" hint="Необязательно: например, «прокладка кабеля».">
-                <Input
-                  value={ownDuty}
-                  maxLength={255}
-                  onChange={(e) => setOwnDuty(e.target.value)}
-                />
-              </Field>
-            </AddBox>
+            <>
+              <div className="mt-2 flex flex-wrap gap-2">{ownBox.buttons}</div>
+              {ownBox.panel}
+            </>
           )}
         </div>
 
@@ -297,7 +421,10 @@ export function CrewSection({ crew, members, companies, plan, people, projects, 
           {companies.map((c) => {
             const list = ext.filter((m) => m.company === c.id);
             return (
-              <div key={c.id} className="mb-2 rounded-card border border-line bg-surface p-3">
+              <div
+                key={c.id}
+                className="pop-in mb-2 rounded-card border border-line bg-surface p-3"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <strong>{c.name}</strong>
@@ -331,7 +458,7 @@ export function CrewSection({ crew, members, companies, plan, people, projects, 
                   )}
                 </div>
                 {list.map((m) => (
-                  <div key={m.id} className="mt-2 flex items-center gap-3">
+                  <div key={m.id} className="pop-in mt-2 flex items-center gap-3">
                     <Avatar name={m.name} ext />
                     <div className="min-w-0 flex-1">
                       <strong className="block truncate">{m.name}</strong>
@@ -362,113 +489,10 @@ export function CrewSection({ crew, members, companies, plan, people, projects, 
           })}
           {!companies.length && <p className="text-muted">Сторонних компаний нет.</p>}
           {canEdit && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              <AddBox
-                label="+ Компания"
-                pending={addCompany.isPending}
-                onSubmit={async () => {
-                  try {
-                    await addCompany.mutateAsync({
-                      group: crew.id,
-                      name: co.name.trim(),
-                      lead_name: co.lead_name.trim(),
-                      lead_phone: co.lead_phone.trim(),
-                    });
-                    setCo({ name: "", lead_name: "", lead_phone: "" });
-                    toast.success("Компания добавлена");
-                    return true;
-                  } catch (e) {
-                    err(e);
-                    return false;
-                  }
-                }}
-              >
-                <Field label="Компания">
-                  <Input
-                    required
-                    maxLength={255}
-                    value={co.name}
-                    onChange={(e) => setCo({ ...co, name: e.target.value })}
-                  />
-                </Field>
-                <Field label="Ответственный за компанию">
-                  <Input
-                    maxLength={255}
-                    value={co.lead_name}
-                    onChange={(e) => setCo({ ...co, lead_name: e.target.value })}
-                  />
-                </Field>
-                <Field label="Телефон ответственного">
-                  <Input
-                    type="tel"
-                    maxLength={40}
-                    value={co.lead_phone}
-                    onChange={(e) => setCo({ ...co, lead_phone: e.target.value })}
-                  />
-                </Field>
-              </AddBox>
-              {companies.length > 0 && (
-                <AddBox
-                  label="+ Человек из компании"
-                  pending={addMember.isPending}
-                  onSubmit={async () => {
-                    if (!person.company) {
-                      toast.error("Выберите компанию.");
-                      return false;
-                    }
-                    const ok = await create(
-                      {
-                        kind: "external",
-                        company: Number(person.company),
-                        name: person.name.trim(),
-                        phone: person.phone.trim(),
-                        duty: person.duty.trim(),
-                      },
-                      "Человек добавлен в команду",
-                    );
-                    if (ok) setPerson({ company: "", name: "", phone: "", duty: "" });
-                    return ok;
-                  }}
-                >
-                  <Field label="Компания">
-                    <Select
-                      value={person.company}
-                      onChange={(e) => setPerson({ ...person, company: e.target.value })}
-                    >
-                      <option value="">---------</option>
-                      {companies.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <Field label="Имя">
-                    <Input
-                      required
-                      maxLength={255}
-                      value={person.name}
-                      onChange={(e) => setPerson({ ...person, name: e.target.value })}
-                    />
-                  </Field>
-                  <Field label="Телефон">
-                    <Input
-                      type="tel"
-                      maxLength={40}
-                      value={person.phone}
-                      onChange={(e) => setPerson({ ...person, phone: e.target.value })}
-                    />
-                  </Field>
-                  <Field label="Уточнение" hint="Необязательно: например, «прокладка кабеля».">
-                    <Input
-                      maxLength={255}
-                      value={person.duty}
-                      onChange={(e) => setPerson({ ...person, duty: e.target.value })}
-                    />
-                  </Field>
-                </AddBox>
-              )}
-            </div>
+            <>
+              <div className="mt-2 flex flex-wrap gap-2">{extBox.buttons}</div>
+              {extBox.panel}
+            </>
           )}
         </div>
       </div>

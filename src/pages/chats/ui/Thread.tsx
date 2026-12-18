@@ -289,7 +289,7 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
             setAtBottom(bottom);
             if (bottom) setMissed(0);
           }}
-          className="chat-bg thin-scroll flex h-full flex-col overflow-y-auto overscroll-contain px-2.5 py-3 sm:px-4"
+          className="chat-bg flex h-full flex-col overflow-y-auto overscroll-contain px-2.5 py-3 sm:px-4"
         >
           {isPending &&
             [60, 40, 70, 45].map((w, i) => (
@@ -462,7 +462,7 @@ export function Thread({ code, embedded = false }: { code: string; embedded?: bo
             placeholder="Сообщение…"
             aria-label="Сообщение"
             title="Enter — отправить, Shift+Enter — новая строка, ↑ — ответить на последнее"
-            className="thin-scroll max-h-40 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-[22px] border border-field bg-field-bg px-4 py-[10px] text-[15px] leading-[1.45] outline-none focus:border-green"
+            className="max-h-40 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-[22px] border border-field bg-field-bg px-4 py-[10px] text-[15px] leading-[1.45] outline-none focus:border-green"
           />
           <button
             type="submit"
