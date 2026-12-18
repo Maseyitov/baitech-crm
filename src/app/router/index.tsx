@@ -22,12 +22,11 @@ import {
 } from "@/pages/sales";
 import { CatalogPage, ProductPage } from "@/pages/catalog";
 import {
-  AssetsTab,
-  MovesTab,
-  StockBalanceTab,
-  TripsTab,
-  WarehousePage,
-  WarehousesTab,
+  AssetsPage,
+  BalancePage,
+  MovesPage,
+  RequestsPage,
+  WarehousesPage,
 } from "@/pages/warehouse";
 import {
   DeliveriesTab,
@@ -137,14 +136,21 @@ export const router = createBrowserRouter([
               },
               {
                 path: "/warehouse",
-                handle: { title: "Склад и техника" },
-                element: <WarehousePage />,
                 children: [
-                  { path: "balance", element: <StockBalanceTab /> },
-                  { path: "moves", element: <MovesTab /> },
-                  { path: "warehouses", element: <WarehousesTab /> },
-                  { path: "assets", element: <AssetsTab /> },
-                  { path: "trips", element: <TripsTab /> },
+                  { index: true, element: <Navigate to="/warehouse/balance" replace /> },
+                  { path: "balance", handle: { title: "Склад" }, element: <BalancePage /> },
+                  { path: "moves", handle: { title: "Склад" }, element: <MovesPage /> },
+                  { path: "warehouses", handle: { title: "Склад" }, element: <WarehousesPage /> },
+                  { path: "requests", handle: { title: "Склад" }, element: <RequestsPage /> },
+                  {
+                    path: "assets",
+                    handle: { title: "Инструмент и техника" },
+                    element: <AssetsPage />,
+                  },
+                  {
+                    path: "trips",
+                    element: <Navigate to="/warehouse/assets?kind=vehicle" replace />,
+                  },
                 ],
               },
               {

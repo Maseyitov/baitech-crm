@@ -24,7 +24,7 @@ import { usePermission } from "@/entities/session";
 import { downloadFile, getErrorMessage, statusOf } from "@/shared/api";
 import { cn } from "@/shared/lib/cn";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
-import { Alert, Button, Card, Empty } from "@/shared/ui";
+import { Alert, Button, Card, DateInput, Empty } from "@/shared/ui";
 import { RecordCreateButton } from "@/widgets/dictionary";
 import { useProject } from "../model/context";
 import {
@@ -100,12 +100,11 @@ function PassportForm({ project: p, passport }: { project: Project; passport?: O
     setV((x) => ({ ...x, [k]: e.target.value }));
   const input = (k: string, type = "text") =>
     canEdit ? (
-      <input
-        type={type}
-        className={cn(cell, type === "date" && "bk-native")}
-        value={v[k]}
-        onChange={set(k)}
-      />
+      type === "date" ? (
+        <DateInput type="date" className={cell} value={v[k]} onChange={set(k)} />
+      ) : (
+        <input type={type} className={cell} value={v[k]} onChange={set(k)} />
+      )
     ) : type === "date" ? (
       d(v[k]) || "—"
     ) : (
@@ -167,16 +166,16 @@ function PassportForm({ project: p, passport }: { project: Project; passport?: O
               <Row label="Период производства работ">
                 {canEdit ? (
                   <div className="flex items-center gap-2">
-                    <input
+                    <DateInput
                       type="date"
-                      className={cn(cell, "bk-native")}
+                      className={cell}
                       value={v.planned_start}
                       onChange={set("planned_start")}
                     />
                     <span>—</span>
-                    <input
+                    <DateInput
                       type="date"
-                      className={cn(cell, "bk-native")}
+                      className={cell}
                       value={v.planned_end}
                       onChange={set("planned_end")}
                     />

@@ -30,7 +30,7 @@ import {
 import { deliveryQueries, supplyRequestQueries } from "@/entities/supply";
 import { getErrorMessage } from "@/shared/api";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
-import { Alert, Badge, BkTable, Button, Card, CardTitle, Td } from "@/shared/ui";
+import { Alert, Badge, BkTable, Button, Card, CardTitle, DateInput, Td } from "@/shared/ui";
 import { BkList, InlineSelect } from "@/widgets/dictionary";
 import { designConfig, documentConfig, ptoConfig, taskConfig } from "@/widgets/site-work";
 import { useProject, useProjectScope } from "../model/context";
@@ -788,10 +788,10 @@ export function StagesBoard() {
               value={form.version}
               onChange={(e) => setForm({ ...form, version: e.target.value })}
             />
-            <input
+            <DateInput
               type="date"
               aria-label="Срок"
-              className={`bk-native ${field}`}
+              className={field}
               value={form.due}
               onChange={(e) => setForm({ ...form, due: e.target.value })}
             />

@@ -78,7 +78,7 @@ export const navGroups: { title: string; items: Section[] }[] = [
           "/warehouse/balance",
           "/warehouse/moves",
           "/warehouse/warehouses",
-          "/warehouse/trips",
+          "/warehouse/requests",
         ],
       },
       {
