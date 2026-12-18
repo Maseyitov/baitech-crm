@@ -389,7 +389,7 @@ export function WarehousesPage() {
                 {w.responsible && <> · {nameOf(w.responsible)}</>} {w.address}
               </span>
               {!w.active && (
-                <span className="ml-1.5 rounded-full bg-surface2 px-2 py-0.5 text-[12px] text-muted">
+                <span className="ml-1.5 rounded-full bg-row px-2 py-0.5 text-[12px] text-muted">
                   закрыт
                 </span>
               )}
@@ -439,7 +439,13 @@ interface Line {
 let lineKey = 0;
 const newLine = (): Line => ({ key: ++lineKey, product: "", qty: "", comment: "" });
 
-function RequestForm({ form }: { form: RefObject<HTMLFormElement | null> }) {
+function RequestForm({
+  form,
+  onSent,
+}: {
+  form: RefObject<HTMLFormElement | null>;
+  onSent: () => void;
+}) {
   const me = useMe().data;
   const canManage = usePermission("supply.edit");
   const qc = useQueryClient();
@@ -495,9 +501,7 @@ function RequestForm({ form }: { form: RefObject<HTMLFormElement | null> }) {
       });
       toast.success("Запрос отправлен");
       void qc.invalidateQueries({ queryKey: ["stock-requests"] });
-      setFromWh("");
-      setNote("");
-      setLines([newLine()]);
+      onSent();
     } catch (e2) {
       setErrors([
         statusOf(e2) === 404
@@ -600,18 +604,34 @@ interface StockRequest {
   created_by?: number | null;
 }
 
-const REQUEST_STATUS: Record<string, string> = {
-  new: "Новый",
-  draft: "Черновик",
-  sent: "Отправлен",
-  received: "Получен",
-  rejected: "Отклонён",
-  cancelled: "Отменён",
+/** Статусы как у бэкенда; синонимы кодов сводятся к одному ключу. */
+const REQUEST_STATUSES: [string, string][] = [
+  ["pending", "Ожидает ответа"],
+  ["sent", "Отправлено, ждёт приёмки"],
+  ["accepted", "Принято"],
+  ["rejected", "Отказано"],
+];
+const STATUS_ALIAS: Record<string, string> = {
+  new: "pending",
+  draft: "pending",
+  waiting: "pending",
+  pending: "pending",
+  sent: "sent",
+  shipped: "sent",
+  in_transit: "sent",
+  accepted: "accepted",
+  received: "accepted",
+  done: "accepted",
+  rejected: "rejected",
+  declined: "rejected",
+  refused: "rejected",
+  cancelled: "rejected",
 };
-const requestTone: Record<string, string> = {
-  received: "bg-ok-soft text-ok",
-  sent: "bg-warn-soft text-warn-ink",
-  rejected: "bg-bad-soft text-bad",
+const statusKey = (s: string) => STATUS_ALIAS[s] ?? s;
+const requestDot: Record<string, string> = {
+  sent: "bg-warn",
+  accepted: "bg-ok",
+  rejected: "bg-bad",
 };
 
 /** «Запросы между складами»: входящие и исходящие, фильтр по статусу. */
@@ -639,14 +659,13 @@ function RequestList() {
         ? (r.to_wh != null && mineIds.has(r.to_wh)) || r.created_by === me?.id
         : true,
   );
-  const shown = status ? inBox.filter((r) => r.status === status) : inBox;
-  const statuses = [...new Set(all.map((r) => r.status))];
+  const shown = status ? inBox.filter((r) => statusKey(r.status) === status) : inBox;
   const whName = (id: number | null) => whs.find((w) => w.id === id)?.name ?? "—";
-  const label = (r: StockRequest) => r.status_display || REQUEST_STATUS[r.status] || r.status;
+  const label = (r: StockRequest) =>
+    r.status_display || REQUEST_STATUSES.find(([k]) => k === statusKey(r.status))?.[1] || r.status;
 
   return (
     <Card>
-      <h2 className="mb-3 font-head text-[18px] font-bold">Запросы между складами</h2>
       <ChipRow
         items={[
           ["all", "Все"],
@@ -657,13 +676,7 @@ function RequestList() {
         onChange={setBox}
       />
       <ChipRow
-        items={[
-          ["", "Любой статус"],
-          ...statuses.map((c): [string, string] => [
-            c,
-            REQUEST_STATUS[c] ?? all.find((r) => r.status === c)?.status_display ?? c,
-          ]),
-        ]}
+        items={[["", "Любой статус"], ...REQUEST_STATUSES]}
         value={status}
         onChange={setStatus}
       />
@@ -680,14 +693,16 @@ function RequestList() {
         >
           {shown.map((r) => (
             <tr key={r.id} className="pop-in">
-              <Td>№{r.id}</Td>
-              <Td>{whName(r.from_wh)}</Td>
-              <Td>{whName(r.to_wh)}</Td>
+              <Td className="font-semibold text-accent-line">№{r.id}</Td>
+              <Td className="font-semibold">{whName(r.from_wh)}</Td>
+              <Td className="font-semibold">{whName(r.to_wh)}</Td>
               <Td>{r.items_count ?? r.items?.length ?? "—"}</Td>
               <Td>
-                <span
-                  className={`inline-flex rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold ${requestTone[r.status] ?? "bg-surface2 text-ink"}`}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-row px-2 py-0.5 text-[12px] font-semibold">
+                  <span
+                    aria-hidden
+                    className={`size-1.5 rounded-full ${requestDot[statusKey(r.status)] ?? "bg-muted"}`}
+                  />
                   {label(r)}
                 </span>
                 {r.problem && (
@@ -707,13 +722,36 @@ function RequestList() {
   );
 }
 
+/** «Запросы»: список между складами; «Новый запрос» открывает форму (?new=1), как у бэкенда. */
 export function RequestsPage() {
   const canRequest = usePermission("supply.view");
   const form = useRef<HTMLFormElement>(null);
+  const [sp, setSp] = useSearchParams();
+  const creating = canRequest && sp.get("new") === "1";
+  const toList = () => setSp({}, { replace: true });
+
+  if (creating)
+    return (
+      <Shell title="Новый запрос на склад" top={<TopAdd target={form} />}>
+        <div className="pop-in">
+          <RequestForm form={form} onSent={toList} />
+        </div>
+      </Shell>
+    );
   return (
-    <Shell title="Новый запрос на склад" top={canRequest && <TopAdd target={form} />}>
-      <RequestForm form={form} />
-      <RequestList />
+    <Shell
+      title="Запросы между складами"
+      head={
+        canRequest && (
+          <Button variant="primary" size="sm" onClick={() => setSp({ new: "1" })}>
+            Новый запрос
+          </Button>
+        )
+      }
+    >
+      <div className="pop-in">
+        <RequestList />
+      </div>
     </Shell>
   );
 }
