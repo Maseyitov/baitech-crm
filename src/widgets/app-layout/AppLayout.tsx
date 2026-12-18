@@ -44,7 +44,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen">
       <TopProgress />
-      <aside className="sticky top-0 hidden h-screen w-62 flex-none [scrollbar-width:thin] [scrollbar-color:#34568c_transparent] overflow-y-auto bg-grid-navy lg:block">
+      <aside className="nav-scroll sticky top-0 hidden h-screen w-62 flex-none overflow-y-auto bg-grid-navy lg:block">
         <Sidebar />
       </aside>
 

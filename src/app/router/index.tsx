@@ -8,13 +8,7 @@ import { DashboardPage } from "@/pages/dashboard";
 import { ProfilePage } from "@/pages/profile";
 import { ChatsPage } from "@/pages/chats";
 import { EmployeeCreatePage, EmployeePage, EmployeesPage } from "@/pages/employees";
-import {
-  AuditTab,
-  EmployeeTypesTab,
-  RatesTab,
-  ReferencesPage,
-  SystemTypesTab,
-} from "@/pages/references";
+import { AuditTab, EmployeeTypesPage, RatesPage, SystemTypesPage } from "@/pages/references";
 import { FinanceOverview, ProfitPage, RewardsPage } from "@/pages/finance";
 import {
   ClientPage,
@@ -95,12 +89,19 @@ export const router = createBrowserRouter([
               { index: true, element: <Navigate to="/dashboard" replace /> },
               {
                 path: "/references",
-                handle: { title: "Справочники" },
-                element: <ReferencesPage />,
                 children: [
-                  { path: "rates", element: <RatesTab /> },
-                  { path: "system-types", element: <SystemTypesTab /> },
-                  { path: "employee-types", element: <EmployeeTypesTab /> },
+                  { index: true, element: <Navigate to="/references/rates" replace /> },
+                  { path: "rates", handle: { title: "Расценки" }, element: <RatesPage /> },
+                  {
+                    path: "system-types",
+                    handle: { title: "Каталог систем" },
+                    element: <SystemTypesPage />,
+                  },
+                  {
+                    path: "employee-types",
+                    handle: { title: "Типы сотрудников" },
+                    element: <EmployeeTypesPage />,
+                  },
                   { path: "audit", element: <Navigate to="/audit" replace /> },
                 ],
               },

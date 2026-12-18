@@ -158,7 +158,7 @@ export function ProjectGpr() {
           </Empty>
         </Card>
       ) : (
-        <div className="max-h-[78vh] [scrollbar-width:thin] overflow-auto rounded-[10px] border border-line bg-surface">
+        <div className="max-h-[78vh] overflow-auto rounded-[10px] border border-line bg-surface">
           <table className="min-w-full border-separate border-spacing-0 text-[13.6px]">
             <thead className="sticky top-0 z-10">
               <tr>

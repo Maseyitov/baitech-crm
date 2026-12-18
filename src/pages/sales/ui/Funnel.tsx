@@ -280,12 +280,7 @@ export function Funnel() {
             }}
             onDragEnd={onDragEnd}
           >
-            <div
-              className={cn(
-                "flex [scrollbar-width:thin] gap-3 overflow-x-auto pb-3",
-                isLoading && "opacity-60",
-              )}
-            >
+            <div className={cn("flex gap-3 overflow-x-auto pb-3", isLoading && "opacity-60")}>
               {leadStatuses.map((s) => {
                 const items = leads.filter((l) => l.status === s.code);
                 return (
