@@ -108,8 +108,8 @@ export function MyTasks({ me }: { me: User }) {
             <span className={cn("size-2 flex-none rounded-full bg-green", late && "bg-bad")} />
             <span className="min-w-0 flex-1 text-sm">
               <span className="block truncate">{t.title}</span>
-              <small className="block truncate text-xs text-muted">
-                <ProjectLink id={t.project} />
+              <small className="block text-xs text-muted">
+                <ProjectLink id={t.project} className="block max-w-full min-w-0 truncate" />
               </small>
             </span>
             {t.due && (

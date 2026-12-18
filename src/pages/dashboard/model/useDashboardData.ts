@@ -58,9 +58,15 @@ export function useDashboardData() {
   const late = c?.late_plan_items ?? 0;
   const open = c?.my_open_tasks ?? 0;
 
+  // Пока счётчики грузятся, плитки показываются с прочерком — иначе они появляются по одной
+  // и сдвигают страницу вниз (особенно заметно на телефоне).
+  const kpiLoading =
+    counters.isLoading || remarks.isLoading || review.isLoading || mySections.isLoading;
+
   return {
     me,
     pv,
+    kpiLoading,
     counters,
     active,
     shown,

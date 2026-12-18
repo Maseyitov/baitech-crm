@@ -40,7 +40,9 @@ export function Tabs({
     });
   }, []);
 
-  // Активная вкладка — в середину полосы, а не к самому краю.
+  // Активная вкладка — в середину полосы, а не к самому краю. При открытии страницы — сразу,
+  // без анимации, чтобы полоса не ехала у человека на глазах; при переходе — плавно.
+  const first = useRef(true);
   useEffect(() => {
     const el = ref.current;
     const a = el?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -48,8 +50,9 @@ export function Tabs({
     setBar({ left: a.offsetLeft, width: a.offsetWidth });
     el.scrollTo({
       left: a.offsetLeft - (el.clientWidth - a.offsetWidth) / 2,
-      behavior: "smooth",
+      behavior: first.current ? "instant" : "smooth",
     });
+    first.current = false;
   }, [pathname]);
 
   useEffect(() => {
@@ -129,9 +132,9 @@ export function Tabs({
         }}
         onDragStart={(e) => e.preventDefault()}
         className={cn(
-          "tabs-scroll relative flex cursor-grab gap-1 overflow-x-auto border-b border-line select-none active:cursor-grabbing",
-          edge.left && "pl-8",
-          edge.right && "pr-8",
+          // Отступ под стрелки постоянный (scroll-padding), а не появляется вместе с ними —
+          // иначе вкладки дёргаются вбок, когда полоса прокручивается.
+          "tabs-scroll relative flex cursor-grab scroll-px-10 gap-1 overflow-x-auto border-b border-line select-none active:cursor-grabbing",
         )}
       >
         {items.map((t) => (

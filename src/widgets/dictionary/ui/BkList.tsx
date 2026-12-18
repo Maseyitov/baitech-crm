@@ -108,6 +108,14 @@ export function BkList<T extends { id: number }>({
           {chips && <Chips items={chips.items} value={chip} onChange={setChip} />}
           {error ? (
             <Alert>{getErrorMessage(error)}</Alert>
+          ) : !data ? (
+            // Пока список грузится — заглушка, а не «записей нет»: так не мелькает неправда
+            // и форма под списком не прыгает вниз, когда строки придут.
+            <div className="mt-3 space-y-2" aria-busy="true" aria-label="Загрузка">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-11 animate-pulse rounded-ctl bg-surface2" />
+              ))}
+            </div>
           ) : (
             <BkTable
               head={head_}

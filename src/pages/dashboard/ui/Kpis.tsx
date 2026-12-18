@@ -48,12 +48,13 @@ function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
   );
 }
 
-/** Плитки показателей, как dx-kpis у бэкенда. Плитки без данных (нет прав) не показываются. */
-export function Kpis({ items }: { items: Kpi[] }) {
+/** Плитки показателей, как dx-kpis у бэкенда. Плитки без данных (нет прав) не показываются;
+ * пока данные грузятся (loading), видны все плитки с прочерком. */
+export function Kpis({ items, loading }: { items: Kpi[]; loading?: boolean }) {
   return (
     <div className="flex flex-wrap gap-3 *:min-w-0 *:flex-[1_1_40%] sm:*:flex-[1_1_188px]">
       {items
-        .filter((k) => k.value !== undefined)
+        .filter((k) => loading || k.value !== undefined)
         .map((k, i) => (
           <Tile key={k.label} kpi={k} index={i} />
         ))}

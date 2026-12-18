@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 import { Dialog } from "radix-ui";
 import { Menu, Search, X } from "lucide-react";
@@ -122,7 +122,10 @@ export function AppLayout() {
           key={pageKey(pathname)}
           className="page-in mx-auto w-full max-w-[1760px] p-4 pb-[calc(84px+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(84px+env(safe-area-inset-bottom))] lg:px-7 lg:pt-6 lg:pb-10"
         >
-          <Outlet />
+          {/* Раздел грузится отдельным файлом — пока он качается, показываем заглушку */}
+          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-surface2" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <BottomNav onMenu={() => setMenuOpen(true)} />

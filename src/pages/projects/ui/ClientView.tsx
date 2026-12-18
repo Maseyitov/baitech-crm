@@ -34,11 +34,7 @@ export function ClientView() {
           label={ready?.v == null && ready?.why ? `Готовность · ${ready.why}` : "Готовность"}
           accent
         />
-        <Tile
-          value={open}
-          label="Открытых замечаний"
-          tone={open ? "text-bad" : "text-ok"}
-        />
+        <Tile value={open} label="Открытых замечаний" tone={open ? "text-bad" : "text-ok"} />
         <Tile value={acts?.count ?? "—"} label="Подписанных актов" />
       </Kpis>
       <Card>

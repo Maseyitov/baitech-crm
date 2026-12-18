@@ -11,7 +11,9 @@ function Dl({ items }: { items: [string, ReactNode][] }) {
     <dl>
       {items.map(([k, v]) => (
         <div key={k} className="border-b border-line py-[9px] last:border-0">
-          <dt className="mb-0.5 text-right text-xs font-bold tracking-[0.04em] text-muted uppercase">{k}</dt>
+          <dt className="mb-0.5 text-right text-xs font-bold tracking-[0.04em] text-muted uppercase">
+            {k}
+          </dt>
           <dd className="min-w-0 text-[15px] font-[550] break-words">{v || "—"}</dd>
         </div>
       ))}

@@ -100,7 +100,7 @@ export function DashboardPage() {
           </Button>
         </Card>
       ) : (
-        <Kpis items={kpis} />
+        <Kpis items={kpis} loading={d.kpiLoading} />
       )}
       {d.pv && (
         <>

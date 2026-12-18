@@ -1,14 +1,11 @@
+import { lazyPage } from "./lazyPage";
 import { createBrowserRouter, Navigate } from "react-router";
 import { PageError } from "./PageError";
 import { RequireAuth } from "./RequireAuth";
 import { GuestOnly } from "./GuestOnly";
 import { AppLayout } from "@/widgets/app-layout";
 import { LoginPage } from "@/pages/login";
-import { DashboardPage } from "@/pages/dashboard";
-import { ProfilePage } from "@/pages/profile";
 import { ChatsPage } from "@/pages/chats";
-import { EmployeeCreatePage, EmployeePage, EmployeesPage } from "@/pages/employees";
-import { AuditTab, EmployeeTypesPage, RatesPage, SystemTypesPage } from "@/pages/references";
 import { FinanceOverview, ProfitPage, RewardsPage } from "@/pages/finance";
 import {
   ClientPage,
@@ -20,16 +17,7 @@ import {
   OffersTab,
   SalesPage,
 } from "@/pages/sales";
-import { CatalogPage, ImportPage, ProductFormPage, ProductPage } from "@/pages/catalog";
-import {
-  AssetsPage,
-  BalancePage,
-  MovesPage,
-  RequestsPage,
-  WarehousesPage,
-} from "@/pages/warehouse";
 import { DeliveriesTab, PurchasesTab, RequestsTab, SupplyIndex, SupplyPage } from "@/pages/supply";
-import { CrewAct, CrewReport, TeamsPage } from "@/pages/teams";
 import { ChecksTab, PlanEventsTab, PlanItemsTab, WorkPlanPage } from "@/pages/work-plan";
 import {
   BlockersTab,
@@ -51,11 +39,37 @@ import {
 import { NewProjectPage, ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
-import { HelpPage } from "@/pages/help";
 import { hubRoutes } from "./hubs";
 import { projectRoute } from "./project";
 import { PickProjectPage } from "@/pages/pick";
-import { ActsPage, DesignPage, DocumentsPage, RemarksPage } from "@/pages/ops";
+
+// Разделы, которые не нужны при первом входе, грузятся при открытии отдельными файлами.
+const DashboardPage = lazyPage(() => import("@/pages/dashboard"), "DashboardPage");
+const ProfilePage = lazyPage(() => import("@/pages/profile"), "ProfilePage");
+const EmployeeCreatePage = lazyPage(() => import("@/pages/employees"), "EmployeeCreatePage");
+const EmployeePage = lazyPage(() => import("@/pages/employees"), "EmployeePage");
+const EmployeesPage = lazyPage(() => import("@/pages/employees"), "EmployeesPage");
+const AuditTab = lazyPage(() => import("@/pages/references"), "AuditTab");
+const EmployeeTypesPage = lazyPage(() => import("@/pages/references"), "EmployeeTypesPage");
+const RatesPage = lazyPage(() => import("@/pages/references"), "RatesPage");
+const SystemTypesPage = lazyPage(() => import("@/pages/references"), "SystemTypesPage");
+const CatalogPage = lazyPage(() => import("@/pages/catalog"), "CatalogPage");
+const ImportPage = lazyPage(() => import("@/pages/catalog"), "ImportPage");
+const ProductFormPage = lazyPage(() => import("@/pages/catalog"), "ProductFormPage");
+const ProductPage = lazyPage(() => import("@/pages/catalog"), "ProductPage");
+const AssetsPage = lazyPage(() => import("@/pages/warehouse"), "AssetsPage");
+const BalancePage = lazyPage(() => import("@/pages/warehouse"), "BalancePage");
+const MovesPage = lazyPage(() => import("@/pages/warehouse"), "MovesPage");
+const RequestsPage = lazyPage(() => import("@/pages/warehouse"), "RequestsPage");
+const WarehousesPage = lazyPage(() => import("@/pages/warehouse"), "WarehousesPage");
+const CrewAct = lazyPage(() => import("@/pages/teams"), "CrewAct");
+const CrewReport = lazyPage(() => import("@/pages/teams"), "CrewReport");
+const TeamsPage = lazyPage(() => import("@/pages/teams"), "TeamsPage");
+const HelpPage = lazyPage(() => import("@/pages/help"), "HelpPage");
+const ActsPage = lazyPage(() => import("@/pages/ops"), "ActsPage");
+const DesignPage = lazyPage(() => import("@/pages/ops"), "DesignPage");
+const DocumentsPage = lazyPage(() => import("@/pages/ops"), "DocumentsPage");
+const RemarksPage = lazyPage(() => import("@/pages/ops"), "RemarksPage");
 
 const pages: Record<string, React.ReactNode> = {
   "/projects": <ProjectsPage />,

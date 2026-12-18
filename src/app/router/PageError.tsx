@@ -1,10 +1,25 @@
+import { useEffect } from "react";
 import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router";
 import { Button, Card, Empty } from "@/shared/ui";
+
+const RELOAD_KEY = "baitech-reloaded-at";
 
 /** Ошибка внутри страницы: меню остаётся, вместо пустого экрана — понятное сообщение. */
 export function PageError() {
   const error = useRouteError();
   const navigate = useNavigate();
+  // После обновления сайта старые файлы разделов удаляются: открытая вкладка их не найдёт.
+  // Перезагружаем страницу (не чаще раза в минуту), чтобы браузер взял новую версию.
+  const stale =
+    error instanceof Error &&
+    /dynamically imported module|Importing a module script/i.test(error.message);
+  useEffect(() => {
+    if (!stale) return;
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+    if (Date.now() - last < 60_000) return;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    window.location.reload();
+  }, [stale]);
   const text = isRouteErrorResponse(error)
     ? `${error.status} ${error.statusText}`
     : error instanceof Error

@@ -1,4 +1,4 @@
-import { useForm, Controller, type Path } from "react-hook-form";
+import { useForm, useWatch, Controller, type Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -86,7 +86,6 @@ export function EmployeeForm({ employee, onSaved, onCancel, readOnly }: Props) {
     register,
     control,
     handleSubmit,
-    watch,
     setValue,
     setError,
     reset,
@@ -117,7 +116,8 @@ export function EmployeeForm({ employee, onSaved, onCancel, readOnly }: Props) {
       : undefined,
   });
 
-  const role = watch("role");
+  const role = useWatch({ control, name: "role" });
+  const password = useWatch({ control, name: "password" });
   const isEmployee = role === "employee";
   const permsKnown = isCreate || employee?.extra_perms !== undefined;
 
@@ -227,7 +227,7 @@ export function EmployeeForm({ employee, onSaved, onCancel, readOnly }: Props) {
               <div className="sm:col-span-2">
                 <Field label="Пароль для входа" error={errors.password?.message}>
                   <NewPasswordInput
-                    value={watch("password")}
+                    value={password}
                     onGenerate={(p) =>
                       setValue("password", p, { shouldDirty: true, shouldValidate: true })
                     }

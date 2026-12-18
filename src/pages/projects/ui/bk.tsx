@@ -94,5 +94,9 @@ export function Tile({
 
 /** Ряд плиток (у бэкенда .kpis). */
 export function Kpis({ children }: { children: ReactNode }) {
-  return <div className="grid [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))] gap-2.5">{children}</div>;
+  return (
+    <div className="grid [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
+      {children}
+    </div>
+  );
 }
