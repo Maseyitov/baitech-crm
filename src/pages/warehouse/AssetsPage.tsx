@@ -34,7 +34,7 @@ const err = (e: unknown) => toast.error(getErrorMessage(e));
 function StatusCell({ a }: { a: Asset }) {
   const update = assetQueries.useUpdate();
   const [status, setStatus] = useState(a.status);
-  const [holder, setHolder] = useState(a.holder);
+  const [holder, setHolder] = useState(a.holder ?? "");
   return (
     <form
       className="flex flex-wrap items-center gap-1.5"

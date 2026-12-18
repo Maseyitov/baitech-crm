@@ -43,3 +43,13 @@ describe("пустые количества", () => {
     expect(subQty(undefined, "2")).toBe("-2.000");
   });
 });
+
+describe("количество числом от бэкенда", () => {
+  it("форматирует и сравнивает числа так же, как строки", () => {
+    expect(formatQty(1200)).toBe(formatQty("1200.000"));
+    expect(formatQty(2.5, "м")).toBe(formatQty("2.5", "м"));
+    expect(formatQty(0)).toBe("0");
+    expect(compareQty(12, "12.000")).toBe(0);
+    expect(compareQty(-1, 0)).toBe(-1);
+  });
+});

@@ -64,7 +64,7 @@ function Shell({
   );
 }
 
-const byName = (a: Warehouse, b: Warehouse) => a.name.localeCompare(b.name, "ru");
+const byName = (a: Warehouse, b: Warehouse) => (a.name ?? "").localeCompare(b.name ?? "", "ru");
 const useWarehouses = () =>
   (warehouseQueries.useList({ ...LOOKUP_PAGE, ordering: "name" }).data?.results ?? [])
     .slice()
@@ -99,7 +99,7 @@ export function BalancePage() {
   const balance = useStockBalance(wh ? { wh: Number(wh) } : {});
   const rows = (balance.data ?? [])
     .slice()
-    .sort((a, b) => a.product.name.localeCompare(b.product.name, "ru"));
+    .sort((a, b) => (a.product.name ?? "").localeCompare(b.product.name ?? "", "ru"));
 
   return (
     <Shell

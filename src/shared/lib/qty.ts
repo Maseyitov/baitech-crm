@@ -1,11 +1,23 @@
 const NBSP = String.fromCharCode(160);
 
+/** Бэкенд отдаёт количество строкой ("12.000") или числом (12) — приводим к строке. */
+const asQtyString = (v: string | number) =>
+  typeof v === "number"
+    ? Number.isFinite(v)
+      ? String(v).includes("e")
+        ? v.toFixed(3)
+        : String(v)
+      : ""
+    : String(v);
+
 /**
  * Количество из строки decimal ("1200.000", "10", "0") без float:
  * лишние нули дробной части убираются, тысячи разделяются — 1 200, 2,5.
  */
-export function formatQty(value: string | null | undefined, unit?: string | null) {
-  if (value == null || value === "") return "—";
+export function formatQty(raw: string | number | null | undefined, unit?: string | null) {
+  if (raw == null || raw === "") return "—";
+  const value = asQtyString(raw).trim();
+  if (value === "") return "—";
   const negative = value.startsWith("-");
   const [int = "0", frac = ""] = value.replace(/^[-+]/, "").split(".");
   const grouped = (int.replace(/^0+(?=\d)/, "") || "0").replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
@@ -14,11 +26,11 @@ export function formatQty(value: string | null | undefined, unit?: string | null
   return unit ? `${text}${NBSP}${unit}` : text;
 }
 
-type QtyIn = string | null | undefined;
+type QtyIn = string | number | null | undefined;
 
 /** Количество в тысячных долях (BigInt), чтобы считать без float. Пусто — ноль. */
 const toMilli = (v: QtyIn) => {
-  const t = (v ?? "").trim().replace(",", ".");
+  const t = (v == null ? "" : asQtyString(v)).trim().replace(",", ".");
   const negative = t.startsWith("-");
   const [int = "0", frac = ""] = t.replace(/^[-+]/, "").split(".");
   const n = BigInt(int || "0") * 1000n + BigInt((frac + "000").slice(0, 3));
