@@ -15,6 +15,7 @@ import { useDashboardData } from "./model/useDashboardData";
 import { ActivityRow } from "./ui/Activity";
 import { AttentionRow } from "./ui/Attention";
 import { Hero } from "./ui/Hero";
+import { firstName } from "@/shared/lib/person";
 import { Kpis, type Kpi } from "./ui/Kpis";
 import { Objects } from "./ui/Objects";
 
@@ -22,9 +23,7 @@ import { Objects } from "./ui/Objects";
 export function DashboardPage() {
   const d = useDashboardData();
   const c = d.counters.data;
-  // Как на бэке: ФИО идёт «Фамилия Имя Отчество» — обращаемся по имени (второе слово).
-  const words = d.me?.full_name.trim().split(/\s+/) ?? [];
-  const name = words[1] ?? words[0] ?? "";
+  const name = firstName(d.me?.full_name);
 
   const kpis: Kpi[] = [
     { label: "Активные объекты", value: c?.projects_in_work, icon: Building2, to: "/projects" },

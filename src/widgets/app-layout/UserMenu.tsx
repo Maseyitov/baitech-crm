@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { useMe } from "@/entities/session";
 import { cn } from "@/shared/lib/cn";
+import { firstName } from "@/shared/lib/person";
 import { Avatar } from "@/shared/ui";
 
 /** Кнопка пользователя в шапке: сразу ведёт в профиль (выход — там же, с подтверждением). */
@@ -21,8 +22,8 @@ export function UserMenu() {
       }
     >
       <Avatar name={user.full_name} seed={user.id} />
-      <span className="hidden max-w-48 truncate text-sm font-medium sm:block">
-        {user.full_name}
+      <span className="hidden max-w-28 truncate text-sm font-medium sm:block">
+        {firstName(user.full_name)}
       </span>
     </NavLink>
   );

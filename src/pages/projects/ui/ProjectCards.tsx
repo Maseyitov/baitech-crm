@@ -48,20 +48,31 @@ function ProjectCard({
         </span>
         <StatusBadge options={projectStatuses} tones={projectTone} code={p.status} />
       </div>
-      <h3 className="text-[17px] text-navy">{p.name}</h3>
-      {p.customer && <span className="text-[13px] text-muted">{p.customer}</span>}
-      <div className="my-1 flex items-center gap-3.5">
+      {/* Название и заказчик всегда занимают по две строки — карточки в ряду одинаковые */}
+      <h3 className="line-clamp-2 min-h-[2lh] text-[17px] text-navy" title={p.name}>
+        {p.name}
+      </h3>
+      <span
+        className={cn(
+          "line-clamp-2 min-h-[2lh] text-[13px] text-muted",
+          !p.customer && "italic opacity-70",
+        )}
+        title={p.customer || undefined}
+      >
+        {p.customer || "Заказчик не указан"}
+      </span>
+      <div className="my-1 flex flex-1 items-center gap-3.5">
         <Ring value={summary?.readiness.v} />
         <div className="grid min-w-0 grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[13.5px]">
           <small className="text-xs text-muted">Этап</small>
-          <b className="min-w-0 break-words">{state?.stage || "—"}</b>
+          <b className="line-clamp-2 min-w-0 break-words">{state?.stage || "—"}</b>
           <small className="text-xs text-muted">Следующий шаг</small>
-          <span className="min-w-0 break-words">{state?.next_step || "—"}</span>
+          <span className="line-clamp-2 min-w-0 break-words">{state?.next_step || "—"}</span>
           <small className="text-xs text-muted">Срок</small>
           <span>{state?.due ? <DateText value={state.due} /> : "—"}</span>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="mt-auto flex flex-wrap gap-1.5">
         {blockers > 0 ? (
           <span className="inline-flex items-center gap-1 rounded-full border border-warn-line bg-warn-soft px-2.5 py-0.5 text-[12.5px] font-medium text-warn">
             <CircleAlert size={13} /> препятствий: {blockers}
