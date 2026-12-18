@@ -1,8 +1,7 @@
-/** Тема оформления: авто (как в системе) → светлая → тёмная. Выбор хранится в браузере, как у бэкенда. */
+/** Тема оформления: по умолчанию как в системе, кнопка переключает светлую и тёмную. Выбор хранится в браузере. */
 export type ThemeMode = "auto" | "light" | "dark";
 
 export const THEME_KEY = "baitech-theme";
-export const THEME_ORDER: ThemeMode[] = ["auto", "light", "dark"];
 
 const media = () => window.matchMedia?.("(prefers-color-scheme: dark)");
 

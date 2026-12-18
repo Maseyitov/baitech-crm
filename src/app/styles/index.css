@@ -534,7 +534,6 @@
   }
 }
 
-
 /* ---------- Как в ui2.css бэкенда ---------- */
 /* Фокус на полях: зелёное кольцо 4px */
 :root {
@@ -696,4 +695,146 @@ body {
   .dt-resp tbody > tr > td:first-child {
     font-weight: 600;
   }
+}
+
+/* ---------- Выпадающие списки и даты в стиле сайта ---------- */
+:root {
+  --bt-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6a80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --bt-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23038d4b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='3'/%3E%3Cpath d='M16 2.5v4M8 2.5v4M3 10h18'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] {
+  --bt-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --bt-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234cc38a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='3'/%3E%3Cpath d='M16 2.5v4M8 2.5v4M3 10h18'/%3E%3C/svg%3E");
+}
+
+/* Своя стрелка вместо системной */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--bt-chev);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  padding-right: 34px !important;
+  text-overflow: ellipsis;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+select:not([multiple]):not([size]):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-green) 55%, var(--color-field));
+}
+
+/* Открытый список тоже в стиле сайта (Chrome/Edge 135+, остальные — системный) */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]):not([size]) {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-ink);
+  }
+  select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+  ::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    max-height: min(340px, 50dvh);
+    overflow-y: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow:
+      0 2px 6px rgb(14 46 91 / 0.08),
+      0 18px 40px -16px rgb(14 46 91 / 0.35);
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 0.16s ease,
+      translate 0.16s ease,
+      display 0.16s allow-discrete,
+      overlay 0.16s allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  select option {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: var(--color-surface2);
+    outline: none;
+  }
+  select option:checked {
+    background: color-mix(in srgb, var(--color-green) 11%, transparent);
+    color: var(--color-green-dark);
+    font-weight: 600;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--color-green);
+  }
+  select option:disabled {
+    color: var(--color-muted);
+    cursor: default;
+  }
+}
+
+/* Даты: своя иконка календаря, поле целиком открывает календарь */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"] {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  width: 18px;
+  height: 18px;
+  padding: 4px;
+  margin-left: 4px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: transparent;
+  opacity: 1;
+  background: var(--bt-cal) center / 17px no-repeat;
+  transition: background-color 0.15s;
+}
+input[type="date"]:hover::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator,
+input[type="month"]:hover::-webkit-calendar-picker-indicator {
+  background-color: color-mix(in srgb, var(--color-green) 12%, transparent);
+}
+input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+input[type="date"]:invalid::-webkit-datetime-edit,
+input[type="date"]:not(:focus):placeholder-shown::-webkit-datetime-edit {
+  color: var(--color-muted);
+}
+input[type="date"]::-webkit-datetime-edit-day-field:focus,
+input[type="date"]::-webkit-datetime-edit-month-field:focus,
+input[type="date"]::-webkit-datetime-edit-year-field:focus {
+  background: color-mix(in srgb, var(--color-green) 18%, transparent);
+  color: inherit;
+  border-radius: 4px;
 }
