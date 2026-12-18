@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { toast } from "sonner";
 import { Download, Plus } from "lucide-react";
@@ -440,9 +441,16 @@ const newLine = (): Line => ({ key: ++lineKey, product: "", qty: "", comment: ""
 
 function RequestForm({ form }: { form: RefObject<HTMLFormElement | null> }) {
   const me = useMe().data;
+  const canManage = usePermission("supply.edit");
+  const qc = useQueryClient();
   const whs = useWarehouses();
   const products = useProductOptions() ?? [];
-  const mine = whs.filter((w) => w.active && w.responsible === me?.id);
+  const manager = me?.role === "founder" || canManage;
+  // «Ваш» склад: тот, за который вы отвечаете. Владелец и снабжение запрашивают на любой
+  // рабочий склад, кроме основного (он — каталог).
+  const mine = whs.filter(
+    (w) => w.active && (w.responsible === me?.id || (manager && w.kind !== "main")),
+  );
   const [toWh, setToWh] = useState("");
   const [fromWh, setFromWh] = useState("");
   const [note, setNote] = useState("");
@@ -486,6 +494,7 @@ function RequestForm({ form }: { form: RefObject<HTMLFormElement | null> }) {
         items,
       });
       toast.success("Запрос отправлен");
+      void qc.invalidateQueries({ queryKey: ["stock-requests"] });
       setFromWh("");
       setNote("");
       setLines([newLine()]);
@@ -578,12 +587,133 @@ function RequestForm({ form }: { form: RefObject<HTMLFormElement | null> }) {
   );
 }
 
+interface StockRequest {
+  id: number;
+  status: string;
+  status_display?: string;
+  problem?: boolean;
+  from_wh: number | null;
+  to_wh: number | null;
+  items?: unknown[];
+  items_count?: number;
+  created_at: string;
+  created_by?: number | null;
+}
+
+const REQUEST_STATUS: Record<string, string> = {
+  new: "Новый",
+  draft: "Черновик",
+  sent: "Отправлен",
+  received: "Получен",
+  rejected: "Отклонён",
+  cancelled: "Отменён",
+};
+const requestTone: Record<string, string> = {
+  received: "bg-ok-soft text-ok",
+  sent: "bg-warn-soft text-warn-ink",
+  rejected: "bg-bad-soft text-bad",
+};
+
+/** «Запросы между складами»: входящие и исходящие, фильтр по статусу. */
+function RequestList() {
+  const me = useMe().data;
+  const whs = useWarehouses();
+  const [box, setBox] = useState<"all" | "in" | "out">("all");
+  const [status, setStatus] = useState("");
+  const q = useQuery({
+    queryKey: ["stock-requests"],
+    queryFn: () =>
+      api
+        .get<StockRequest[] | { results: StockRequest[] }>("/stock-requests/", {
+          params: { page_size: 500, ordering: "-created_at" },
+        })
+        .then((r) => (Array.isArray(r.data) ? r.data : (r.data?.results ?? []))),
+    retry: (n, e) => statusOf(e) !== 404 && n < 2,
+  });
+  const all = q.data ?? [];
+  const mineIds = new Set(whs.filter((w) => w.responsible === me?.id).map((w) => w.id));
+  const inBox = all.filter((r) =>
+    box === "in"
+      ? r.from_wh != null && mineIds.has(r.from_wh)
+      : box === "out"
+        ? (r.to_wh != null && mineIds.has(r.to_wh)) || r.created_by === me?.id
+        : true,
+  );
+  const shown = status ? inBox.filter((r) => r.status === status) : inBox;
+  const statuses = [...new Set(all.map((r) => r.status))];
+  const whName = (id: number | null) => whs.find((w) => w.id === id)?.name ?? "—";
+  const label = (r: StockRequest) => r.status_display || REQUEST_STATUS[r.status] || r.status;
+
+  return (
+    <Card>
+      <h2 className="mb-3 font-head text-[18px] font-bold">Запросы между складами</h2>
+      <ChipRow
+        items={[
+          ["all", "Все"],
+          ["in", "Мне (входящие)"],
+          ["out", "От меня (исходящие)"],
+        ]}
+        value={box}
+        onChange={setBox}
+      />
+      <ChipRow
+        items={[
+          ["", "Любой статус"],
+          ...statuses.map((c): [string, string] => [
+            c,
+            REQUEST_STATUS[c] ?? all.find((r) => r.status === c)?.status_display ?? c,
+          ]),
+        ]}
+        value={status}
+        onChange={setStatus}
+      />
+      {q.isError && statusOf(q.error) !== 404 && <Alert>{getErrorMessage(q.error)}</Alert>}
+      {q.isError && statusOf(q.error) === 404 ? (
+        <p className="text-muted">
+          Список запросов недоступен: на бэкенде нет API /stock-requests/.
+        </p>
+      ) : (
+        <BkTable
+          head={["№", "Откуда", "Куда", "Позиций", "Статус", "Дата"]}
+          hasRows={shown.length > 0}
+          empty={q.isLoading ? "Загрузка…" : "Запросов нет"}
+        >
+          {shown.map((r) => (
+            <tr key={r.id} className="pop-in">
+              <Td>№{r.id}</Td>
+              <Td>{whName(r.from_wh)}</Td>
+              <Td>{whName(r.to_wh)}</Td>
+              <Td>{r.items_count ?? r.items?.length ?? "—"}</Td>
+              <Td>
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold ${requestTone[r.status] ?? "bg-surface2 text-ink"}`}
+                >
+                  {label(r)}
+                </span>
+                {r.problem && (
+                  <span className="ml-1 inline-flex rounded-full bg-bad-soft px-2.5 py-0.5 text-[12.5px] font-semibold text-bad">
+                    замечания
+                  </span>
+                )}
+              </Td>
+              <Td className="text-[13px] whitespace-nowrap">
+                {dayjs(r.created_at).format("DD.MM.YYYY HH:mm")}
+              </Td>
+            </tr>
+          ))}
+        </BkTable>
+      )}
+    </Card>
+  );
+}
+
 export function RequestsPage() {
   const canRequest = usePermission("supply.view");
   const form = useRef<HTMLFormElement>(null);
   return (
     <Shell title="Новый запрос на склад" top={canRequest && <TopAdd target={form} />}>
       <RequestForm form={form} />
+      <RequestList />
     </Shell>
   );
 }
