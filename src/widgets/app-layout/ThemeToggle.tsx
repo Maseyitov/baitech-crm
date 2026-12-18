@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { setTheme } from "@/shared/lib/theme";
+import { onThemeChange, setTheme } from "@/shared/lib/theme";
 
 const isDark = () => document.documentElement.dataset.theme === "dark";
 
 /** Кнопка темы: светлая ⇄ тёмная (по умолчанию — как в системе). */
 export function ThemeToggle() {
   const [dark, setDark] = useState(isDark);
+  useEffect(() => onThemeChange(() => setDark(isDark())), []);
   const label = dark ? "Включить светлую тему" : "Включить тёмную тему";
   const Icon = dark ? Moon : Sun;
   return (

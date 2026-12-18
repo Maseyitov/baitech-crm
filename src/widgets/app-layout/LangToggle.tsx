@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { getLang, setLang, type Lang } from "@/shared/i18n";
+import { useEffect, useState } from "react";
+import { getLang, onLangChange, setLang, type Lang } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 
 const LANGS: { code: Lang; label: string; title: string }[] = [
@@ -10,6 +10,7 @@ const LANGS: { code: Lang; label: string; title: string }[] = [
 /** Переключатель языка RU / KY, как у бэкенда. */
 export function LangToggle() {
   const [lang, set] = useState<Lang>(getLang);
+  useEffect(() => onLangChange(set), []);
   return (
     <div
       role="group"

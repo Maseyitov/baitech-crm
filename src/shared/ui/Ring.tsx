@@ -13,7 +13,9 @@ export function Ring({
   label?: string;
   className?: string;
 }) {
-  const r = size / 2 - 6;
+  const small = size < 60;
+  const sw = small ? 5 : 7;
+  const r = size / 2 - (small ? 4 : 6);
   const c = 2 * Math.PI * r;
   const v = value == null ? null : Math.max(0, Math.min(100, value));
   const text = v == null ? "—" : `${Math.round(v)}%`;
@@ -31,7 +33,7 @@ export function Ring({
           cy={size / 2}
           r={r}
           fill="none"
-          strokeWidth={7}
+          strokeWidth={sw}
           className="stroke-track"
         />
         {v != null && (
@@ -40,7 +42,7 @@ export function Ring({
             cy={size / 2}
             r={r}
             fill="none"
-            strokeWidth={7}
+            strokeWidth={sw}
             strokeLinecap="round"
             strokeDasharray={`${(c * v) / 100} ${c}`}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
@@ -53,7 +55,7 @@ export function Ring({
           y="50%"
           dy=".35em"
           textAnchor="middle"
-          className="fill-navy font-head text-[15px] font-bold"
+          className={cn("fill-navy font-head font-bold", small ? "text-[11px]" : "text-[15px]")}
         >
           {text}
         </text>

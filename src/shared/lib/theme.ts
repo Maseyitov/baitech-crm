@@ -27,6 +27,16 @@ export function setTheme(mode: ThemeMode) {
     /* хранилище недоступно: тема действует до перезагрузки */
   }
   applyTheme(mode);
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: mode }));
+}
+
+const THEME_EVENT = "baitech-theme-change";
+
+/** Подписка на смену темы: переключатель в шапке и в профиле показывают одно и то же. */
+export function onThemeChange(f: (mode: ThemeMode) => void) {
+  const h = (e: Event) => f((e as CustomEvent<ThemeMode>).detail);
+  window.addEventListener(THEME_EVENT, h);
+  return () => window.removeEventListener(THEME_EVENT, h);
 }
 
 /** Следит за сменой темы системы, пока выбран режим «авто». */

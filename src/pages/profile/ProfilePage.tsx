@@ -1,23 +1,63 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { Link } from "react-router";
 import dayjs from "dayjs";
-import { KeyRound, LogOut, Mail, Pencil, Phone, ShieldCheck, UserRound } from "lucide-react";
-import { useMe } from "@/entities/session";
+import {
+  AlarmClock,
+  Building2,
+  KeyRound,
+  ListChecks,
+  LogOut,
+  Mail,
+  MessagesSquare,
+  Pencil,
+  Phone,
+  type LucideIcon,
+} from "lucide-react";
+import { useDashboard } from "@/entities/dashboard";
+import { hasPermission, useMe } from "@/entities/session";
 import { labelOf, useMeta } from "@/entities/meta";
 import { ProfileForm } from "@/features/profile-edit";
 import { PasswordForm } from "@/features/password-change";
 import { useLogout } from "@/features/auth";
-import { Avatar, Badge, Button, Card, ConfirmDialog, Modal } from "@/shared/ui";
+import { cn } from "@/shared/lib/cn";
+import { Avatar, Badge, Button, ConfirmDialog, Modal } from "@/shared/ui";
+import { Block, MyAccess, MyProjects, MyTasks } from "./ui/Blocks";
+import { Prefs } from "./ui/Prefs";
 
-/** Плитка «подпись — значение», как .kv .item у бэкенда. */
-function Tile({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+/** Счётчик: подпись, число и иконка; ведёт в нужный раздел. */
+function Stat({
+  label,
+  value,
+  icon: Icon,
+  to,
+  bad,
+}: {
+  label: string;
+  value: number | undefined;
+  icon: LucideIcon;
+  to: string;
+  bad?: boolean;
+}) {
   return (
-    <div className="min-w-0 rounded-ctl border border-line bg-surface2 px-4 py-3">
-      <div className="mb-1 flex items-center gap-1.5 text-[11.5px] font-semibold tracking-wide text-muted uppercase">
-        {icon}
-        {label}
-      </div>
-      <div className="font-semibold break-words text-ink">{children}</div>
-    </div>
+    <Link
+      to={to}
+      className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-green"
+    >
+      <span className="min-w-0">
+        <span className="block truncate text-[13px] text-muted">{label}</span>
+        <b
+          className={cn(
+            "font-head text-[26px] leading-tight",
+            bad && value ? "text-bad" : "text-ink",
+          )}
+        >
+          {value ?? "—"}
+        </b>
+      </span>
+      <span className="grid size-10 flex-none place-items-center rounded-xl bg-accent-soft text-navy max-xl:hidden">
+        <Icon size={19} />
+      </span>
+    </Link>
   );
 }
 
@@ -34,62 +74,107 @@ export function ProfilePage() {
   const [password, setPassword] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const logout = useLogout();
+  const { data: c } = useDashboard();
   if (!user) return null;
 
   const role = meta?.roles?.length ? labelOf(meta.roles, user.role) : ROLE_RU[user.role];
   const titles = user.job_titles ?? [];
 
-  return (
-    <div className="max-w-5xl space-y-3.5">
-      <Card className="border-t-4 border-t-accent-line">
-        <div className="mb-4 flex flex-wrap items-center gap-4">
-          <Avatar name={user.full_name} seed={user.id} className="size-16 text-xl" />
-          <div className="min-w-0 flex-1">
-            <h1 className="font-head text-[22px] leading-tight font-bold">Мой профиль</h1>
-            <p className="text-sm text-muted">
-              В системе с {dayjs(user.date_joined).format("DD.MM.YYYY")}
-              {user.employee_type_name && ` · ${user.employee_type_name}`}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setEdit(true)}>
-              <Pencil size={15} /> Изменить данные
-            </Button>
-            <Button onClick={() => setPassword(true)}>
-              <KeyRound size={15} /> Сменить пароль
-            </Button>
-            <Button variant="danger" onClick={() => setLeaving(true)}>
-              <LogOut size={15} /> Выйти
-            </Button>
-          </div>
-        </div>
+  const pv = hasPermission(user, "projects.view");
+  const contacts = [user.email, user.phone].filter(Boolean);
 
-        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-          <Tile icon={<UserRound size={13} />} label="ФИО">
-            {user.full_name}
-          </Tile>
-          <Tile icon={<Mail size={13} />} label="Email">
-            <span className="text-[15px]">{user.email}</span>
-          </Tile>
-          <Tile icon={<Phone size={13} />} label="Телефон">
-            {user.phone ? (
-              <a href={`tel:${user.phone.replace(/\s/g, "")}`} className="hover:text-green">
-                {user.phone}
-              </a>
-            ) : (
-              <span className="font-normal text-muted">—</span>
-            )}
-          </Tile>
-          <Tile icon={<ShieldCheck size={13} />} label="Роль">
-            <span className="flex flex-wrap gap-1.5">
+  return (
+    <div className="mx-auto max-w-6xl space-y-3">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+        <div className="h-20 bg-linear-to-r from-[#0e2e5b] via-[#2f6fd0] to-[#1fa866] sm:h-24" />
+        <div className="flex flex-col items-center gap-3 px-4 pb-4 text-center sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-5 sm:px-6 sm:text-left">
+          <Avatar
+            name={user.full_name}
+            seed={user.id}
+            className="-mt-11 size-[88px] border-[5px] border-surface text-[28px] sm:-mt-12 sm:size-24 sm:self-start sm:text-[30px]"
+          />
+          <div className="min-w-0 flex-1 sm:min-w-[300px] sm:pt-3 sm:pb-1">
+            <h1 className="font-head text-[20px] leading-tight font-bold break-words sm:text-[22px]">
+              {user.full_name}
+            </h1>
+            <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
               <Badge tone="info">{role}</Badge>
+              {user.employee_type_name && <Badge>{user.employee_type_name}</Badge>}
               {titles.map((t) => (
                 <Badge key={t}>{t}</Badge>
               ))}
-            </span>
-          </Tile>
+            </div>
+            <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-muted sm:justify-start">
+              {contacts.length > 0 && (
+                <>
+                  <span className="inline-flex items-center gap-1">
+                    <Mail size={13} /> {user.email}
+                  </span>
+                  {user.phone && (
+                    <a
+                      href={`tel:${user.phone.replace(/\s/g, "")}`}
+                      className="inline-flex items-center gap-1 hover:text-green"
+                    >
+                      <Phone size={13} /> {user.phone}
+                    </a>
+                  )}
+                </>
+              )}
+              <span>в системе с {dayjs(user.date_joined).format("DD.MM.YYYY")}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2 sm:ml-auto sm:pb-1">
+            <Button variant="primary" onClick={() => setEdit(true)}>
+              <Pencil size={15} /> Изменить
+            </Button>
+            <Button onClick={() => setPassword(true)}>
+              <KeyRound size={15} /> Пароль
+            </Button>
+            <Button variant="danger" onClick={() => setLeaving(true)} aria-label="Выйти">
+              <LogOut size={15} /> <span className="max-sm:hidden">Выйти</span>
+            </Button>
+          </div>
         </div>
-      </Card>
+      </section>
+
+      {pv && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Мои задачи" value={c?.my_open_tasks} icon={ListChecks} to="/tasks/list" />
+          <Stat
+            label="Просрочено"
+            value={c?.my_late_tasks}
+            icon={AlarmClock}
+            to="/tasks/list"
+            bad
+          />
+          <Stat
+            label="Объекты в работе"
+            value={c?.projects_in_work}
+            icon={Building2}
+            to="/projects"
+          />
+          <Stat
+            label="Непрочитанные чаты"
+            value={c?.unread_chat}
+            icon={MessagesSquare}
+            to="/chats"
+          />
+        </div>
+      )}
+
+      {pv && (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <MyProjects me={user} />
+          <MyTasks me={user} />
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.6fr_1fr]">
+        <MyAccess me={user} />
+        <Block title="Язык и тема" className="max-xl:order-first">
+          <Prefs />
+        </Block>
+      </div>
 
       <Modal open={edit} onOpenChange={setEdit} title="Изменить данные" size="sm">
         <ProfileForm user={user} onDone={() => setEdit(false)} onCancel={() => setEdit(false)} />
