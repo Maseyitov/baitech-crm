@@ -28,6 +28,7 @@ import { Percent } from "./ui/Percent";
 import { SystemName } from "./ui/SystemName";
 
 export const remarkConfig: DictionaryConfig<Remark> = {
+  pick: "remark",
   noun: { one: "замечание", acc: "замечание" },
   // Записать замечание может любой с доступом к объектам; разбирают и закрывают — с trials.check.
   createPerm: "projects.view",
@@ -157,6 +158,7 @@ export const projectEventConfig: DictionaryConfig<ProjectEvent> = {
 };
 
 export const documentConfig: DictionaryConfig<ProjectDocument> = {
+  pick: "document",
   noun: { one: "документ", acc: "документ" },
   editPerm: "projects.edit",
   searchPlaceholder: "Название, номер, кому",
@@ -233,6 +235,7 @@ export const documentConfig: DictionaryConfig<ProjectDocument> = {
 };
 
 export const ptoConfig: DictionaryConfig<PtoItem> = {
+  pick: "pto",
   noun: { one: "документ ПТО", acc: "документ ПТО" },
   editPerm: "passport.edit",
   searchPlaceholder: "Название, система",

@@ -7,7 +7,6 @@ import {
   rewardQueries,
 } from "@/entities/finance";
 import { DictionaryTab, type Scope } from "@/widgets/dictionary";
-import { SectionTabs } from "@/widgets/section-tabs";
 import {
   actConfig,
   expenseConfig,
@@ -16,13 +15,11 @@ import {
   rewardConfig,
   snapshotConfig,
 } from "./configs";
-import { financeTabs } from "./tabs";
 
 export { FinanceOverview } from "./ui/Overview";
+export { RewardsPage } from "./ui/Rewards";
+export { ProfitPage } from "./ui/Profit";
 
-export const FinancePage = () => (
-  <SectionTabs base="/finance" tabs={financeTabs} noAccess="Нет доступа к финансам" />
-);
 
 export const ExpensesTab = ({ fixed }: Scope) => (
   <DictionaryTab config={expenseConfig} queries={expenseQueries} fixed={fixed} />

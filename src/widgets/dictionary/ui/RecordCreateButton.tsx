@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
+import { pickHref } from "@/shared/config/pick";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { hasPermission, useMe } from "@/entities/session";
@@ -33,7 +34,9 @@ export function RecordCreateButton<T extends { id: number }>({
   const { data: me } = useMe();
   // «+» в шапке ведёт на страницу с ?create=1: форма открывается сразу (кроме вложенных форм).
   const [searchParams, setSearchParams] = useSearchParams();
-  const [open, setOpen] = useState(() => !fixed && searchParams.get("create") === "1");
+  const [open, setOpen] = useState(
+    () => !fixed && !config.pick && searchParams.get("create") === "1",
+  );
   useEffect(() => {
     if (fixed || !searchParams.has("create")) return;
     const next = new URLSearchParams(searchParams);
@@ -41,6 +44,7 @@ export function RecordCreateButton<T extends { id: number }>({
     setSearchParams(next, { replace: true });
   }, [fixed, searchParams, setSearchParams]);
   const create = queries.useCreate();
+  const navigate = useNavigate();
   const perm = config.createPerm ?? config.editPerm;
   if (!perm || !hasPermission(me, perm)) return null;
 
@@ -54,7 +58,7 @@ export function RecordCreateButton<T extends { id: number }>({
       <Button
         variant={plain ? undefined : "primary"}
         className={compact ? "min-h-8 px-2.5 text-[13px] font-semibold" : undefined}
-        onClick={() => setOpen(true)}
+        onClick={() => (config.pick && !fixed ? navigate(pickHref(config.pick)) : setOpen(true))}
       >
         {!plain && <Plus size={16} />} {children}
       </Button>

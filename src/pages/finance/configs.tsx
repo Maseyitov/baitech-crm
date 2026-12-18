@@ -54,6 +54,7 @@ const projectColumn = <T extends { project: number }>() => ({
 });
 
 export const expenseConfig: DictionaryConfig<Expense> = {
+  pick: "expense",
   noun: { one: "расход", acc: "расход" },
   editPerm: "fin.expenses",
   searchPlaceholder: "Контрагент или комментарий",
@@ -118,6 +119,7 @@ export const expenseConfig: DictionaryConfig<Expense> = {
 };
 
 export const paymentConfig: DictionaryConfig<Payment> = {
+  pick: "payment",
   noun: { one: "поступление", acc: "поступление" },
   editPerm: "fin.payments",
   searchPlaceholder: "Основание или комментарий",
@@ -170,6 +172,7 @@ export const paymentConfig: DictionaryConfig<Payment> = {
 };
 
 export const actConfig: DictionaryConfig<Act> = {
+  pick: "act",
   noun: { one: "акт", acc: "акт" },
   editPerm: "fin.docs",
   searchPlaceholder: "Номер или период",
@@ -237,6 +240,7 @@ export const actConfig: DictionaryConfig<Act> = {
 };
 
 export const payKitConfig: DictionaryConfig<PayKit> = {
+  pick: "kit",
   noun: { one: "пакет документов", acc: "пакет документов" },
   editPerm: "fin.docs",
   searchPlaceholder: "Название или источник оплаты",
@@ -310,6 +314,7 @@ const rewardTerms = (r: Reward) =>
     ));
 
 export const rewardConfig: DictionaryConfig<Reward> = {
+  pick: "reward",
   noun: { one: "вознаграждение", acc: "вознаграждение" },
   editPerm: "fin.rewards",
   searchPlaceholder: "Роль или основание",

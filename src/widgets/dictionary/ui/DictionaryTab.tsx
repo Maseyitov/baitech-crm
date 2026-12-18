@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { hasPermission, useMe, usePermission } from "@/entities/session";
 import { getErrorMessage, statusOf } from "@/shared/api";
+import { pickHref } from "@/shared/config/pick";
 import type { crudQueries } from "@/shared/lib/crudQueries";
 import { DEFAULT_PAGE_SIZE, useListParams } from "@/shared/lib/useListParams";
 import { useLocalListParams } from "@/shared/lib/useLocalListParams";
@@ -74,7 +75,9 @@ export function DictionaryTab<T extends { id: number }>({
   // «+» в шапке ведёт сюда с ?create=1: форма добавления открывается сразу.
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState<T | "new" | null>(() =>
-    !fixed && searchParams.get("create") === "1" && writable && canCreate ? "new" : null,
+    !fixed && !config.pick && searchParams.get("create") === "1" && writable && canCreate
+      ? "new"
+      : null,
   );
   useEffect(() => {
     if (fixed || !searchParams.has("create")) return;
@@ -133,7 +136,12 @@ export function DictionaryTab<T extends { id: number }>({
         actions={
           writable &&
           canCreate && (
-            <Button variant="primary" onClick={() => setEditing("new")}>
+            <Button
+              variant="primary"
+              onClick={() =>
+                config.pick && !fixed ? navigate(pickHref(config.pick)) : setEditing("new")
+              }
+            >
               <Plus size={18} /> Добавить {config.noun.acc}
             </Button>
           )

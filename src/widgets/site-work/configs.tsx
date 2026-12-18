@@ -43,6 +43,7 @@ const projectColumn = {
 };
 
 export const taskConfig: DictionaryConfig<Task> = {
+  pick: "task",
   noun: { one: "задача", acc: "задачу" },
   editPerm: "plan.edit",
   searchPlaceholder: "Задача, система, участок",
@@ -123,6 +124,7 @@ export const taskConfig: DictionaryConfig<Task> = {
 };
 
 export const blockerConfig: DictionaryConfig<Blocker> = {
+  pick: "blocker",
   noun: { one: "блокер", acc: "блокер" },
   editPerm: "plan.edit",
   searchPlaceholder: "Что мешает, система, участок",

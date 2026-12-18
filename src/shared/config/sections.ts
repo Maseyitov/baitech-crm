@@ -140,13 +140,8 @@ export const navGroups: { title: string; items: Section[] }[] = [
         title: "Финансы",
         icon: Wallet,
         anyPerm: [...FIN, "fin.docs"],
-        match: [
-          "/finance/overview",
-          "/finance/expenses",
-          "/finance/payments",
-          "/finance/acts",
-          "/finance/pay-kits",
-        ],
+        // Сам /finance и старые адреса вкладок; «Вознаграждения» и «Прибыль» — свои пункты.
+        match: ["/finance/overview", "/finance/expenses", "/finance/payments"],
       },
       { path: "/finance/rewards", title: "Вознаграждения", icon: Gift, perm: "fin.rewards" },
       { path: "/finance/snapshots", title: "Прибыль", icon: PieChart, perm: "fin.profit" },
@@ -174,4 +169,5 @@ export const sections = navGroups.flatMap((g) => g.items);
 
 /** Подсвечен ли пункт меню на текущем адресе. */
 export const isSectionActive = (s: Section, pathname: string) =>
+  pathname === s.path ||
   (s.match ?? [s.path]).some((p) => pathname === p || pathname.startsWith(p + "/"));

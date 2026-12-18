@@ -10,7 +10,7 @@ import { cn } from "@/shared/lib/cn";
 import { Alert, Button, Card, Empty, Tabs } from "@/shared/ui";
 import { RecordEditButton } from "@/widgets/dictionary";
 import { projectConfig } from "./configs";
-import { bkBtn } from "./model/bk";
+import { bkBtn, useFormFromHash } from "./model/bk";
 import type { ProjectOutlet, ProjectTabDef } from "./model/context";
 
 /** Шапка «Главного» как у бэкенда (.obj-head): назад, название, код и заказчик, статус, кнопки. */
@@ -100,7 +100,8 @@ export function ProjectPage({ tabs }: { tabs: ProjectTabDef[] }) {
   const { data: p, isLoading, error } = projectQueries.useItem(id);
   const { data: me } = useMe();
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  useFormFromHash(hash, pathname);
 
   if (isLoading) return <Card className="h-24 animate-pulse" />;
   if (error || !p)

@@ -10,30 +10,12 @@ import { usePermission } from "@/entities/session";
 import { RecordCreateButton } from "@/widgets/dictionary";
 import { getErrorMessage } from "@/shared/api";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
-import { cn } from "@/shared/lib/cn";
 import { Alert, Card, HeadCard, Money } from "@/shared/ui";
 import { expenseConfig, paymentConfig } from "../configs";
+import { Kpi } from "./Kpi";
+import { num } from "./num";
 
 type Key = "revenue" | "received" | "receivable" | "expenses" | "profit";
-
-const num = (v: string | number | null | undefined) => Number(v ?? 0) || 0;
-
-function Kpi({ value, label, tone }: { value: number; label: string; tone?: "ok" | "bad" }) {
-  return (
-    <div className="flex min-w-0 flex-[1_1_40%] flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-line bg-surface p-3.5 shadow-card max-sm:flex-col max-sm:items-start max-sm:p-3 sm:flex-[1_1_180px]">
-      <b
-        className={cn(
-          "font-head text-[24px] leading-[1.1] font-[650] tabular-nums max-sm:text-[18px]",
-          tone === "ok" && "text-ok",
-          tone === "bad" && "text-bad",
-        )}
-      >
-        <Money value={value} />
-      </b>
-      <span className="text-[13px] text-muted">{label}</span>
-    </div>
-  );
-}
 
 /** «Финансы по объектам» — как finance/overview.html у бэкенда: итоги и таблица объектов. */
 export function FinanceOverview() {

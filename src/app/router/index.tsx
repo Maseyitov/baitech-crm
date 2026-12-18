@@ -15,16 +15,7 @@ import {
   ReferencesPage,
   SystemTypesTab,
 } from "@/pages/references";
-import {
-  ActsTab,
-  ExpensesTab,
-  FinanceOverview,
-  FinancePage,
-  PayKitsTab,
-  PaymentsTab,
-  RewardsTab,
-  SnapshotsTab,
-} from "@/pages/finance";
+import { FinanceOverview, ProfitPage, RewardsPage } from "@/pages/finance";
 import {
   ClientPage,
   ClientsTab,
@@ -76,6 +67,7 @@ import { sections } from "@/shared/config/sections";
 import { HelpPage } from "@/pages/help";
 import { hubRoutes } from "./hubs";
 import { projectRoute } from "./project";
+import { PickProjectPage } from "@/pages/pick";
 
 const pages: Record<string, React.ReactNode> = {
   "/projects": <ProjectsPage />,
@@ -115,15 +107,17 @@ export const router = createBrowserRouter([
               {
                 path: "/finance",
                 handle: { title: "Финансы" },
-                element: <FinancePage />,
+                // Как у бэкенда: «Финансы», «Вознаграждения» и «Прибыль» — отдельные страницы
+                // без вкладок; расходы и оплаты ведутся на странице объекта.
                 children: [
-                  { path: "overview", element: <FinanceOverview /> },
-                  { path: "expenses", element: <ExpensesTab /> },
-                  { path: "payments", element: <PaymentsTab /> },
-                  { path: "acts", element: <ActsTab /> },
-                  { path: "pay-kits", element: <PayKitsTab /> },
-                  { path: "rewards", element: <RewardsTab /> },
-                  { path: "snapshots", element: <SnapshotsTab /> },
+                  { index: true, element: <FinanceOverview /> },
+                  { path: "rewards", element: <RewardsPage /> },
+                  { path: "snapshots", element: <ProfitPage /> },
+                  { path: "overview", element: <Navigate to="/finance" replace /> },
+                  { path: "expenses", element: <Navigate to="/finance" replace /> },
+                  { path: "payments", element: <Navigate to="/finance" replace /> },
+                  { path: "acts", element: <Navigate to="/acts/list" replace /> },
+                  { path: "pay-kits", element: <Navigate to="/acts/pay-kits" replace /> },
                 ],
               },
               {
@@ -219,6 +213,7 @@ export const router = createBrowserRouter([
               { path: "/employees/:id", handle: { title: "Сотрудник" }, element: <EmployeePage /> },
               { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
               projectRoute,
+              { path: "/new/:kind", handle: { title: "Добавить" }, element: <PickProjectPage /> },
               { path: "/catalog/:id", handle: { title: "Товар" }, element: <ProductPage /> },
               { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
             ],

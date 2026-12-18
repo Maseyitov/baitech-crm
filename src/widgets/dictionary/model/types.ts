@@ -1,3 +1,4 @@
+import type { PickKind } from "@/shared/config/pick";
 import type { ReactNode } from "react";
 import type { Option } from "@/entities/meta";
 import type { Column } from "@/shared/ui";
@@ -83,6 +84,11 @@ export interface DictionaryConfig<T extends { id: number }> {
   /** Карточка записи по клику на строку. */
   details?: { title: (item: T) => string; render: (item: T) => ReactNode };
   formSize?: "md" | "lg";
+  /**
+   * Запись живёт внутри объекта: на общих страницах «Добавить» ведёт на выбор объекта
+   * (/new/<pick>), а форма открывается уже на странице объекта.
+   */
+  pick?: PickKind;
 }
 
 /** Список внутри карточки: поля с фиксированным значением (обычно project). */
