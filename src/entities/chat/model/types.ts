@@ -6,6 +6,9 @@ export interface Channel {
   name: string;
   section: ChannelSection;
   unread: number;
+  /** Последнее сообщение и его время — если сервер их отдаёт. */
+  last?: string;
+  lastAt?: string;
 }
 
 export interface Message {

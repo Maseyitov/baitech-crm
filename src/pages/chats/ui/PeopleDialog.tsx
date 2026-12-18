@@ -66,7 +66,7 @@ export function PeopleDialog({
                   }}
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-ctl px-2 py-2 text-left text-sm hover:bg-surface2"
                 >
-                  <Avatar name={personName(p)} />
+                  <Avatar name={personName(p)} seed={personName(p)} />
                   {personName(p)}
                 </button>
               ))}

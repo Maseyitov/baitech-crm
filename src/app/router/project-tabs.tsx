@@ -604,7 +604,7 @@ export function ChatBoard() {
     <>
       <HeaderExtra sub="Чат проекта. Видят только люди из команд, отправленных на этот объект (ответственные и участники команд)." />
       <Card className="h-[70vh] overflow-hidden p-0">
-        <ChatThread code={`obj:${p.id}`} />
+        <ChatThread code={`obj:${p.id}`} embedded />
       </Card>
     </>
   );

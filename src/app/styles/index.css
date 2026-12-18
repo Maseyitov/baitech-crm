@@ -590,8 +590,15 @@ input[type="radio"] {
 .dlg-content {
   max-height: calc(90dvh / var(--z));
 }
+/* Чат на всю высоту окна: шапка 60px + отступы main (сверху 24, снизу 40) */
 .chat-page {
-  height: calc((100dvh - 110px * var(--z)) / var(--z));
+  height: calc((100dvh - 124px * var(--z)) / var(--z));
+}
+/* Планшет и телефон: снизу ещё панель навигации (main даёт ей 84px отступа) */
+@media (max-width: 1023px) {
+  .chat-page {
+    height: calc(100dvh - 166px - env(safe-area-inset-bottom));
+  }
 }
 
 /* Телефоны: кнопки под палец, поля 16px — iPhone не приближает страницу при фокусе */
@@ -837,4 +844,14 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
   background: color-mix(in srgb, var(--color-green) 18%, transparent);
   color: inherit;
   border-radius: 4px;
+}
+
+/* Фон переписки: мягкая точечная сетка, как у холста сайта */
+.chat-bg {
+  background-color: var(--color-surface2);
+  background-image: radial-gradient(circle at 1px 1px, var(--color-dots) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+:root[data-theme="dark"] .chat-bg {
+  background-color: var(--color-bg);
 }

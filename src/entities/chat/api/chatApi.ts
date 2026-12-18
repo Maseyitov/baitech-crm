@@ -22,6 +22,17 @@ const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String
 
 const SECTIONS: ChannelSection[] = ["g", "o", "d"];
 
+function lastOf(c: Raw): Pick<Channel, "last" | "lastAt"> {
+  const m = isObj(c.last_message) ? c.last_message : isObj(c.last) ? c.last : null;
+  const text = m ? str(m.text) : str(c.last_text ?? (typeof c.last === "string" ? c.last : ""));
+  const who = m ? str(m.name ?? (isObj(m.author) ? m.author.full_name : "")) : "";
+  const at = m ? str(m.at ?? m.created_at) : str(c.last_at);
+  return {
+    ...(text && { last: who ? `${who.split(" ")[0]}: ${text}` : text }),
+    ...(at && { lastAt: at }),
+  };
+}
+
 export function toChannel(c: Raw): Channel {
   const code = str(c.code ?? c.id);
   const section = SECTIONS.includes(c.section as ChannelSection)
@@ -36,6 +47,7 @@ export function toChannel(c: Raw): Channel {
     name: str(c.name ?? c.title) || code,
     section,
     unread: Number(c.unread ?? c.unread_count ?? 0) || 0,
+    ...lastOf(c),
   };
 }
 

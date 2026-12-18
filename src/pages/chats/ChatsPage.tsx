@@ -18,15 +18,17 @@ export function ChatsPage() {
   if (!code && first && isDesktop) return <Navigate to={chatHref(first)} replace />;
 
   return (
-    <div className="chat-page grid min-h-[420px] overflow-hidden rounded-card border border-line bg-surface shadow-card md:grid-cols-[280px_1fr]">
+    <div className="chat-page grid min-h-[420px] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-card border border-line bg-surface shadow-card md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)]">
       <aside className={cn("min-h-0 border-line md:block md:border-r", code && "hidden")}>
         <ChannelList activeCode={code} />
       </aside>
-      <section className={cn("min-h-0", !code && "hidden md:block")}>
+      <section className={cn("min-h-0 min-w-0", !code && "hidden md:block")}>
         {code ? (
           <Thread key={code} code={code} />
         ) : (
-          <Empty title="Выберите чат">Слева общий чат, чаты объектов и личные переписки.</Empty>
+          <div className="chat-bg grid h-full place-items-center p-6">
+            <Empty title="Выберите чат">Слева общий чат, чаты объектов и личные переписки.</Empty>
+          </div>
         )}
       </section>
     </div>
