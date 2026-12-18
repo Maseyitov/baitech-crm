@@ -15,6 +15,10 @@ export default defineConfig(({ mode }) => {
     },
     // В разработке /api проксируется на бэкенд, чтобы не упираться в CORS.
     server: {
+      // Порт 3000 — его бэкенд разрешает в CORS. strictPort: если порт занят, Vite не уйдёт
+      // молча на 3001 (с другого порта бэкенд отвечал бы ошибкой CORS), а сообщит об этом.
+      port: 3000,
+      strictPort: true,
       proxy: {
         "/api": {
           target: env.API_PROXY_TARGET || "https://crm.baitech.kg",

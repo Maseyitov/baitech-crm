@@ -10,7 +10,12 @@ npm install
 npm run dev
 ```
 
+Сайт открывается на **http://localhost:3000** (порт закреплён: если он занят, Vite не стартует,
+а не уходит на другой порт — иначе бэкенд ответил бы ошибкой CORS).
+
 По умолчанию `/api` проксируется на `https://crm.baitech.kg`. Для локального бэкенда укажите в `.env` `API_PROXY_TARGET=http://localhost:8000`.
+С прокси браузер ходит только на `localhost:3000`, поэтому CORS не нужен. Если же указать в `.env`
+прямой адрес (`VITE_API_URL=http://localhost:8000/api`), бэкенд должен разрешать origin `http://localhost:3000`.
 
 Скрипты: `dev`, `build`, `lint`, `test`, `format`, `check` (типы + линтер + тесты одной командой).
 
