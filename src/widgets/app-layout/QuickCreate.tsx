@@ -8,7 +8,7 @@ import { hasPermission, useMe } from "@/entities/session";
  * «Объект → Далее» (/new/…), остальное — в раздел с сразу открытой формой (?create=1).
  */
 const items = [
-  { to: "/projects?create=1", label: "Объект", perm: "projects.create" },
+  { to: "/projects/new", label: "Объект", perm: "projects.create" },
   { to: "/new/task", label: "Задачу", perm: "projects.view" },
   { to: "/tasks/plan", label: "Работу в график", perm: "projects.view" },
   { to: "/new/blocker", label: "Препятствие", perm: "projects.view" },

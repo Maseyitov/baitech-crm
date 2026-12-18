@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { projectQueries } from "@/entities/project";
 import { DictionaryTab } from "@/widgets/dictionary";
 import { projectConfig } from "./configs";
@@ -7,6 +7,7 @@ import { ViewToggle } from "./ui/ViewToggle";
 
 export function ProjectsPage() {
   const [params] = useSearchParams();
+  if (params.get("create") === "1") return <Navigate to="/projects/new" replace />;
   return (
     <div className="space-y-3">
       <ViewToggle />
@@ -19,6 +20,7 @@ export function ProjectsPage() {
   );
 }
 export { ProjectPage } from "./ProjectPage";
+export { NewProjectPage } from "./NewProjectPage";
 export type { ProjectTabDef } from "./model/context";
 export { ProjectOverview } from "./ui/Overview";
 export { ProjectGpr } from "./ui/Gpr";

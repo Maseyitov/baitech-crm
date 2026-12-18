@@ -48,7 +48,7 @@ import {
   SystemsTab,
   TasksTab,
 } from "@/pages/site-work";
-import { ProjectsPage } from "@/pages/projects";
+import { NewProjectPage, ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 import { HelpPage } from "@/pages/help";
@@ -247,6 +247,7 @@ export const router = createBrowserRouter([
               },
               { path: "/employees/:id", handle: { title: "Сотрудник" }, element: <EmployeePage /> },
               { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
+              { path: "/projects/new", handle: { title: "Объекты" }, element: <NewProjectPage /> },
               projectRoute,
               { path: "/new/:kind", handle: { title: "Добавить" }, element: <PickProjectPage /> },
               {

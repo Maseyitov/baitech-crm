@@ -89,6 +89,8 @@ export interface DictionaryConfig<T extends { id: number }> {
    * (/new/<pick>), а форма открывается уже на странице объекта.
    */
   pick?: PickKind;
+  /** Своя страница создания (например, /projects/new) вместо модального окна. */
+  createHref?: string;
 }
 
 /** Список внутри карточки: поля с фиксированным значением (обычно project). */

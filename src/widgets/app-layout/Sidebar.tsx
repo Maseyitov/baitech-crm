@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { hasAnyPermission, hasPermission, useMe } from "@/entities/session";
 import { useUnreadChat } from "@/entities/chat";
 import { isSectionActive, navGroups, type Section } from "@/shared/config/sections";
+import { LangToggle } from "./LangToggle";
 import { cn } from "@/shared/lib/cn";
 import { isNewYearSeason } from "@/shared/lib/season";
 import logo from "@/shared/assets/logo-word-dark-bg.png";
@@ -130,6 +131,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           );
         })}
       </nav>
+      {/* На телефоне в шапке нет места — язык переключается здесь */}
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 px-2.5 pt-4 sm:hidden">
+        <span className="text-[13px] text-side-ink/70">Язык</span>
+        <LangToggle />
+      </div>
     </div>
   );
 }

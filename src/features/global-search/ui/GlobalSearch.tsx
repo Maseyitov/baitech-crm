@@ -47,7 +47,10 @@ function Hit({
   );
 }
 
-export function GlobalSearch() {
+export function GlobalSearch({
+  autoFocus,
+  onPick,
+}: { autoFocus?: boolean; onPick?: () => void } = {}) {
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -66,6 +69,7 @@ export function GlobalSearch() {
   const pick = () => {
     setValue("");
     close();
+    onPick?.();
   };
   const total = data ? data.projects.length + data.products.length + data.clients.length : 0;
   const show = open && value.trim().length >= MIN;
@@ -73,7 +77,7 @@ export function GlobalSearch() {
   return (
     <div
       ref={boxRef}
-      className="relative w-full max-w-[320px]"
+      className="relative w-full"
       onBlur={(e) => !boxRef.current?.contains(e.relatedTarget) && close()}
       onKeyDown={(e) => e.key === "Escape" && close()}
     >
@@ -83,6 +87,7 @@ export function GlobalSearch() {
       />
       <input
         type="search"
+        autoFocus={autoFocus}
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
@@ -109,7 +114,7 @@ export function GlobalSearch() {
       {show && (
         <div
           id={listId}
-          className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-[70vh] overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-card sm:min-w-[380px]"
+          className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-[70vh] overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-card"
         >
           {isError ? (
             <p className="px-3 py-3 text-sm text-bad">{getErrorMessage(error)}</p>

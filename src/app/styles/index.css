@@ -959,3 +959,14 @@ html {
     animation: none;
   }
 }
+
+/* Мобильная строка поиска в шапке */
+@keyframes search-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.search-in {
+  animation: search-in 0.2s ease-out;
+}

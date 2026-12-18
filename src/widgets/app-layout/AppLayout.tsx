@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 import { Dialog } from "radix-ui";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
 import { GlobalSearch } from "@/features/global-search";
@@ -9,6 +9,7 @@ import { isSectionActive, sections } from "@/shared/config/sections";
 import { Snow } from "@/shared/ui";
 import { BottomNav } from "./BottomNav";
 import { FullscreenButton, FullscreenPill } from "./Fullscreen";
+import { LangToggle } from "./LangToggle";
 import { QuickCreate } from "./QuickCreate";
 import { ThemeToggle } from "./ThemeToggle";
 import { TopProgress } from "./TopProgress";
@@ -39,6 +40,7 @@ const pageKey = (path: string) => {
 export function AppLayout() {
   const title = usePageTitle();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { pathname } = useLocation();
 
   return (
@@ -77,12 +79,41 @@ export function AppLayout() {
             <Menu size={22} />
           </button>
           <h1 className="truncate text-[17px]">{title}</h1>
-          <div className="flex flex-1 justify-end">
-            <div className="hidden w-full max-w-[300px] transition-[max-width] duration-300 focus-within:max-w-[440px] md:block">
+          {/* Слот поиска: занимает свободное место, а само поле прижато вправо —
+              при фокусе оно удлиняется влево, соседние кнопки не двигаются. */}
+          <div className="relative hidden h-10 min-w-0 flex-1 md:block">
+            <div className="absolute top-0 right-0 z-10 w-[min(100%,360px)] transition-[width] duration-300 ease-out focus-within:w-[min(560px,calc(100vw-470px))] lg:focus-within:w-[min(560px,calc(100vw-720px))]">
               <GlobalSearch />
             </div>
           </div>
+          <div className="flex-1 md:hidden" />
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="grid size-9 flex-none cursor-pointer place-items-center rounded-full border border-line text-muted hover:text-ink md:hidden"
+            aria-label="Поиск"
+          >
+            <Search size={17} />
+          </button>
+          {searchOpen && (
+            <div className="search-in absolute inset-0 z-30 flex items-center gap-2 bg-topbar px-3 backdrop-blur-md md:hidden">
+              <div className="min-w-0 flex-1">
+                <GlobalSearch autoFocus onPick={() => setSearchOpen(false)} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="grid size-10 flex-none cursor-pointer place-items-center rounded-full text-muted hover:bg-surface2 hover:text-ink"
+                aria-label="Закрыть поиск"
+              >
+                <X size={20} />
+              </button>
+            </div>
+          )}
           <QuickCreate />
+          <div className="hidden sm:block">
+            <LangToggle />
+          </div>
           <ThemeToggle />
           <FullscreenButton />
           <UserMenu />

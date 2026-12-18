@@ -75,7 +75,12 @@ export function DictionaryTab<T extends { id: number }>({
   // «+» в шапке ведёт сюда с ?create=1: форма добавления открывается сразу.
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState<T | "new" | null>(() =>
-    !fixed && !config.pick && searchParams.get("create") === "1" && writable && canCreate
+    !fixed &&
+    !config.pick &&
+    !config.createHref &&
+    searchParams.get("create") === "1" &&
+    writable &&
+    canCreate
       ? "new"
       : null,
   );
@@ -139,7 +144,11 @@ export function DictionaryTab<T extends { id: number }>({
             <Button
               variant="primary"
               onClick={() =>
-                config.pick && !fixed ? navigate(pickHref(config.pick)) : setEditing("new")
+                config.createHref && !fixed
+                  ? navigate(config.createHref)
+                  : config.pick && !fixed
+                    ? navigate(pickHref(config.pick))
+                    : setEditing("new")
               }
             >
               <Plus size={18} /> Добавить {config.noun.acc}

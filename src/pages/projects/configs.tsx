@@ -55,6 +55,7 @@ export const projectConfig: DictionaryConfig<Project> = {
       cell: (p) => <Money value={p.estimated_price} currency={p.currency} />,
     },
   ],
+  createHref: "/projects/new",
   fields: [
     {
       name: "name",

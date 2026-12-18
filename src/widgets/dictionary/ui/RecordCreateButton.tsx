@@ -35,7 +35,7 @@ export function RecordCreateButton<T extends { id: number }>({
   // «+» в шапке ведёт на страницу с ?create=1: форма открывается сразу (кроме вложенных форм).
   const [searchParams, setSearchParams] = useSearchParams();
   const [open, setOpen] = useState(
-    () => !fixed && !config.pick && searchParams.get("create") === "1",
+    () => !fixed && !config.pick && !config.createHref && searchParams.get("create") === "1",
   );
   useEffect(() => {
     if (fixed || !searchParams.has("create")) return;
@@ -58,7 +58,13 @@ export function RecordCreateButton<T extends { id: number }>({
       <Button
         variant={plain ? undefined : "primary"}
         className={compact ? "min-h-8 px-2.5 text-[13px] font-semibold" : undefined}
-        onClick={() => (config.pick && !fixed ? navigate(pickHref(config.pick)) : setOpen(true))}
+        onClick={() =>
+          config.createHref && !fixed
+            ? navigate(config.createHref)
+            : config.pick && !fixed
+              ? navigate(pickHref(config.pick))
+              : setOpen(true)
+        }
       >
         {!plain && <Plus size={16} />} {children}
       </Button>

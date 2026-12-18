@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import "@/app/styles/index.css";
 import { Providers } from "@/app/providers";
 import { applyTheme, watchSystemTheme } from "@/shared/lib/theme";
+import { startTranslator } from "@/shared/i18n";
 
 applyTheme();
 watchSystemTheme();
+startTranslator();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

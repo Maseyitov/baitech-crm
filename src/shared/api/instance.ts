@@ -1,3 +1,4 @@
+import { getLang } from "@/shared/i18n";
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { clearTokens, setTokens, tokenStore } from "./tokens";
 
@@ -11,6 +12,8 @@ export const api = axios.create({
 api.interceptors.request.use((config) => {
   const { access } = tokenStore.getState();
   if (access) config.headers.Authorization = `Bearer ${access}`;
+  // Сообщения сервера (ошибки, подписи статусов) — на выбранном языке интерфейса.
+  config.headers["Accept-Language"] = getLang();
   return config;
 });
 

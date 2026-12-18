@@ -16,6 +16,8 @@ export interface FormSpec {
   /** Подзаголовок группы полей над этим полем. */
   section?: string;
   placeholder?: string;
+  /** Пояснение под полем. */
+  hint?: string;
 }
 
 export type FormValues = Record<string, string | boolean>;

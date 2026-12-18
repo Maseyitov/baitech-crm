@@ -127,7 +127,7 @@ export const FormCard = forwardRef<
             return [
               head,
               <div key={f.name} className={span}>
-                <Field label={`${f.label}:`} error={errors[f.name]}>
+                <Field label={`${f.label}:`} error={errors[f.name]} hint={f.hint}>
                   {control}
                 </Field>
               </div>,
