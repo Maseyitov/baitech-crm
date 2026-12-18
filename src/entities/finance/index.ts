@@ -1,6 +1,6 @@
 export type { ProjectFinanceSummary } from "./model/types";
 export { financeApi } from "./api/financeApi";
-export { financeKeys, useProjectFinanceSummary } from "./model/queries";
+export { financeKeys, useFinanceSummaries, useProjectFinanceSummary } from "./model/queries";
 export type {
   Expense,
   Payment,

@@ -48,7 +48,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const unreadChat = useUnreadChat();
   const { data: me } = useMe();
   const { pathname } = useLocation();
-  // Раскрытые группы меню запоминаются между визитами; группа с открытым разделом раскрыта всегда.
+  // Раскрытые группы меню запоминаются между визитами. Группа открытого раздела раскрывается
+  // при переходе, но её можно свернуть вручную.
   const [opened, setOpened] = useState<Record<string, boolean>>(() => {
     try {
       return JSON.parse(localStorage.getItem(NAV_KEY) ?? "{}") as Record<string, boolean>;
@@ -62,12 +63,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       localStorage.setItem(NAV_KEY, JSON.stringify(next));
       return next;
     });
+  const [seenPath, setSeenPath] = useState(pathname);
   const visible = (s: Section) =>
     hasPermission(me, s.perm ?? []) && (!s.anyPerm || hasAnyPermission(me, s.anyPerm));
   // Группа без доступных пунктов не показывается вместе с заголовком.
   const groups = navGroups
     .map((g) => ({ ...g, items: g.items.filter(visible) }))
     .filter((g) => g.items.length > 0);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    const current = groups.find((g) => g.items.some((it) => isSectionActive(it, pathname)));
+    if (current && opened[current.title] === false)
+      setOpened((prev) => ({ ...prev, [current.title]: true }));
+  }
   return (
     <div className="flex h-full flex-col px-2.5 pt-3.5 pb-6">
       <div
@@ -84,7 +92,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="flex-1 space-y-1" aria-label="Разделы">
         {groups.map((group, i) => {
           const active = group.items.some((it) => isSectionActive(it, pathname));
-          const open = active || (opened[group.title] ?? i === 0);
+          const open = opened[group.title] ?? (active || i === 0);
           return (
             <div key={group.title}>
               <button

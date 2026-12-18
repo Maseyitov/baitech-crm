@@ -1,1 +1,0 @@
-export { OnecPage } from "./OnecPage";

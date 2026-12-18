@@ -5,6 +5,7 @@ import { getErrorMessage } from "@/shared/api";
 import { DEFAULT_PAGE_SIZE, useListParams } from "@/shared/lib/useListParams";
 import {
   Alert,
+  HeadCard,
   Badge,
   Button,
   DataTable,
@@ -17,6 +18,14 @@ import {
   type Column,
 } from "@/shared/ui";
 
+/** Детали одной строкой: «ключ: значение» через точку с запятой. */
+function brief(details: unknown): string {
+  if (typeof details !== "object" || details === null) return String(details);
+  return Object.entries(details as Record<string, unknown>)
+    .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
+    .join("; ");
+}
+
 function Details({ entry }: { entry: AuditEntry }) {
   const [open, setOpen] = useState(false);
   if (
@@ -24,11 +33,17 @@ function Details({ entry }: { entry: AuditEntry }) {
     (typeof entry.details === "object" && Object.keys(entry.details).length === 0)
   )
     return null;
+  const short = brief(entry.details);
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
-        Подробнее
-      </Button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        title="Показать подробности"
+        className="line-clamp-2 cursor-pointer text-left text-[13px] [overflow-wrap:anywhere] text-muted hover:text-ink"
+      >
+        {short}
+      </button>
       <Modal
         open={open}
         onOpenChange={setOpen}
@@ -55,7 +70,7 @@ export function AuditTab() {
       key: "at",
       header: "Когда",
       sort: "created_at",
-      cell: (e) => dayjs(e.created_at).format("DD.MM.YYYY HH:mm"),
+      cell: (e) => dayjs(e.created_at).format("DD.MM.YYYY HH:mm:ss"),
       className: "whitespace-nowrap tabular-nums",
     },
     {
@@ -82,7 +97,7 @@ export function AuditTab() {
     },
     {
       key: "target",
-      header: "Над чем",
+      header: "Над кем",
       cell: (e) => e.target_label || <span className="text-muted">—</span>,
     },
     {
@@ -93,14 +108,15 @@ export function AuditTab() {
     },
     {
       key: "details",
-      header: <span className="sr-only">Подробности</span>,
+      header: "Детали",
       cell: (e) => <Details entry={e} />,
-      className: "w-px",
+      className: "min-w-56 max-w-md",
     },
   ];
 
   return (
-    <div>
+    <div className="space-y-3.5">
+      <HeadCard title="Журнал действий" />
       <Toolbar>
         <SearchInput
           value={list.search}

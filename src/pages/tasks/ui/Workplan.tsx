@@ -95,9 +95,9 @@ export function Workplan() {
   return (
     <div className="space-y-3.5">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-0 flex-1 font-head text-[20px] font-bold">
-          График производственных работ
-        </h2>
+        <p className="min-w-0 flex-1 text-sm text-muted">
+          Ход работ по каждому объекту: сроки, готовность и отставание.
+        </p>
         <div
           role="group"
           aria-label="Вид"

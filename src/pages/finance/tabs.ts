@@ -1,5 +1,6 @@
 /** Вкладки «Финансов» и права на чтение каждой. */
 export const financeTabs = [
+  { to: "/finance/overview", label: "По объектам", perm: "fin.budget" },
   { to: "/finance/expenses", label: "Расходы", perm: "fin.expenses" },
   { to: "/finance/payments", label: "Поступления", perm: "fin.payments" },
   { to: "/finance/acts", label: "Акты", perm: "fin.docs" },

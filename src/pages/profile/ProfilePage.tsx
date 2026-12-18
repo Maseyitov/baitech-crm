@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
 import dayjs from "dayjs";
-import { KeyRound, Mail, Pencil, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { KeyRound, LogOut, Mail, Pencil, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { useMe } from "@/entities/session";
 import { labelOf, useMeta } from "@/entities/meta";
 import { ProfileForm } from "@/features/profile-edit";
 import { PasswordForm } from "@/features/password-change";
-import { Avatar, Badge, Button, Card, Modal } from "@/shared/ui";
+import { useLogout } from "@/features/auth";
+import { Avatar, Badge, Button, Card, ConfirmDialog, Modal } from "@/shared/ui";
 
 /** Плитка «подпись — значение», как .kv .item у бэкенда. */
 function Tile({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -21,7 +22,7 @@ function Tile({ icon, label, children }: { icon: ReactNode; label: string; child
 }
 
 const ROLE_RU: Record<string, string> = {
-  founder: "Учредитель",
+  founder: "Основатель",
   accountant: "Бухгалтер",
   employee: "Сотрудник",
 };
@@ -31,6 +32,8 @@ export function ProfilePage() {
   const { data: meta } = useMeta();
   const [edit, setEdit] = useState(false);
   const [password, setPassword] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const logout = useLogout();
   if (!user) return null;
 
   const role = meta?.roles?.length ? labelOf(meta.roles, user.role) : ROLE_RU[user.role];
@@ -54,6 +57,9 @@ export function ProfilePage() {
             </Button>
             <Button onClick={() => setPassword(true)}>
               <KeyRound size={15} /> Сменить пароль
+            </Button>
+            <Button variant="danger" onClick={() => setLeaving(true)}>
+              <LogOut size={15} /> Выйти
             </Button>
           </div>
         </div>
@@ -91,6 +97,19 @@ export function ProfilePage() {
       <Modal open={password} onOpenChange={setPassword} title="Смена пароля" size="sm">
         <PasswordForm onDone={() => setPassword(false)} onCancel={() => setPassword(false)} />
       </Modal>
+      <ConfirmDialog
+        open={leaving}
+        onOpenChange={setLeaving}
+        title="Выйти из системы?"
+        confirmLabel="Выйти"
+        danger
+        onConfirm={() => {
+          setLeaving(false);
+          logout();
+        }}
+      >
+        Чтобы снова войти, понадобятся email и пароль.
+      </ConfirmDialog>
     </div>
   );
 }

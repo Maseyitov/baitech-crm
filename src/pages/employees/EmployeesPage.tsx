@@ -3,10 +3,12 @@ import dayjs from "dayjs";
 import { Plus } from "lucide-react";
 import { useEmployees, type Employee } from "@/entities/employee";
 import { labelOf, useMeta } from "@/entities/meta";
-import { Can } from "@/entities/session";
+import { Can, usePermission } from "@/entities/session";
+import { ResetPasswordButton } from "@/features/employee-actions";
 import { getErrorMessage } from "@/shared/api";
 import { useListParams, DEFAULT_PAGE_SIZE } from "@/shared/lib/useListParams";
 import {
+  Hint,
   Alert,
   Avatar,
   Badge,
@@ -22,6 +24,7 @@ import {
 export function EmployeesPage() {
   const { data: meta } = useMeta();
   const navigate = useNavigate();
+  const canEdit = usePermission("employees.edit");
   const list = useListParams(["role", "is_active"] as const);
   // По умолчанию показываем только активных.
   const isActive = list.values.is_active || "true";
@@ -74,10 +77,30 @@ export function EmployeesPage() {
       cell: (e) => dayjs(e.date_joined).format("DD.MM.YYYY"),
       className: "whitespace-nowrap",
     },
+    ...(canEdit
+      ? [
+          {
+            key: "actions",
+            header: <span className="sr-only">Действия</span>,
+            // Клики внутри окна не должны открывать карточку строки.
+            cell: (e: Employee) => (
+              <span onClick={(ev) => ev.stopPropagation()} className="inline-flex">
+                <ResetPasswordButton employee={e} compact />
+              </span>
+            ),
+            className: "w-px whitespace-nowrap",
+          },
+        ]
+      : []),
   ];
 
   return (
-    <div>
+    <div className="space-y-3.5">
+      <Hint
+        id="employees"
+        what="Все люди, у которых есть вход в систему."
+        todo="«Роль» решает, что человек может делать. «Тип» — это его специальность (монтажник, СММ). Чтобы человек не мог войти, откройте его карточку и нажмите «Отключить»."
+      />
       <Toolbar
         actions={
           <Can perm="employees.create">

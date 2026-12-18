@@ -18,6 +18,7 @@ import {
 import {
   ActsTab,
   ExpensesTab,
+  FinanceOverview,
   FinancePage,
   PayKitsTab,
   PaymentsTab,
@@ -73,7 +74,6 @@ import { ProjectsPage } from "@/pages/projects";
 import { NotFoundPage } from "@/pages/not-found";
 import { sections } from "@/shared/config/sections";
 import { HelpPage } from "@/pages/help";
-import { OnecPage } from "@/pages/onec";
 import { hubRoutes } from "./hubs";
 import { projectRoute } from "./project";
 
@@ -84,7 +84,7 @@ const pages: Record<string, React.ReactNode> = {
   "/employees": <EmployeesPage />,
   "/catalog": <CatalogPage />,
   "/help": <HelpPage />,
-  "/onec": <OnecPage />,
+  "/audit": <AuditTab />,
 };
 
 const titleOf = (path: string) => sections.find((s) => s.path === path)?.title ?? "";
@@ -103,13 +103,13 @@ export const router = createBrowserRouter([
               { index: true, element: <Navigate to="/dashboard" replace /> },
               {
                 path: "/references",
-                handle: { title: "Справочники и журнал" },
+                handle: { title: "Справочники" },
                 element: <ReferencesPage />,
                 children: [
                   { path: "rates", element: <RatesTab /> },
                   { path: "system-types", element: <SystemTypesTab /> },
                   { path: "employee-types", element: <EmployeeTypesTab /> },
-                  { path: "audit", element: <AuditTab /> },
+                  { path: "audit", element: <Navigate to="/audit" replace /> },
                 ],
               },
               {
@@ -117,6 +117,7 @@ export const router = createBrowserRouter([
                 handle: { title: "Финансы" },
                 element: <FinancePage />,
                 children: [
+                  { path: "overview", element: <FinanceOverview /> },
                   { path: "expenses", element: <ExpensesTab /> },
                   { path: "payments", element: <PaymentsTab /> },
                   { path: "acts", element: <ActsTab /> },
