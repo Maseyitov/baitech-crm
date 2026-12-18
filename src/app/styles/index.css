@@ -332,6 +332,9 @@
   .ny-hat::after {
     display: none;
   }
+  .no-print {
+    display: none !important;
+  }
 }
 .ny-hat-lg::after {
   left: -6px;

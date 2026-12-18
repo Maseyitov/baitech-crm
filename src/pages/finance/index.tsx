@@ -20,7 +20,6 @@ export { FinanceOverview } from "./ui/Overview";
 export { RewardsPage } from "./ui/Rewards";
 export { ProfitPage } from "./ui/Profit";
 
-
 export const ExpensesTab = ({ fixed }: Scope) => (
   <DictionaryTab config={expenseConfig} queries={expenseQueries} fixed={fixed} />
 );

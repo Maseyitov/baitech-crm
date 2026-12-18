@@ -42,7 +42,7 @@ import {
   SupplyListsTab,
   SupplyPage,
 } from "@/pages/supply";
-import { CrewPage, CrewsTab, DeploymentsTab, TeamPaymentsTab, TeamsPage } from "@/pages/teams";
+import { CrewAct, CrewReport, TeamsPage } from "@/pages/teams";
 import { ChecksTab, PlanEventsTab, PlanItemsTab, WorkPlanPage } from "@/pages/work-plan";
 import {
   BlockersTab,
@@ -159,13 +159,22 @@ export const router = createBrowserRouter([
               },
               {
                 path: "/teams",
-                handle: { title: "Бригады" },
-                element: <TeamsPage />,
+                handle: { title: "Команда и бригады" },
                 children: [
-                  { path: "crews", element: <CrewsTab /> },
-                  { path: "crews/:id", handle: { title: "Команда" }, element: <CrewPage /> },
-                  { path: "deployments", element: <DeploymentsTab /> },
-                  { path: "payments", element: <TeamPaymentsTab /> },
+                  { index: true, element: <TeamsPage /> },
+                  {
+                    path: "crews/:id",
+                    handle: { title: "Объёмы и расчёты" },
+                    element: <CrewReport />,
+                  },
+                  {
+                    path: "crews/:id/act",
+                    handle: { title: "Акт закрытия работ" },
+                    element: <CrewAct />,
+                  },
+                  { path: "crews", element: <Navigate to="/teams" replace /> },
+                  { path: "deployments", element: <Navigate to="/teams" replace /> },
+                  { path: "payments", element: <Navigate to="/teams" replace /> },
                 ],
               },
               {
