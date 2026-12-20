@@ -62,7 +62,7 @@ function ProjectCard({
         {p.customer || "Заказчик не указан"}
       </span>
       <div className="my-1 flex flex-1 items-center gap-3.5">
-        <Ring value={summary?.readiness.v} />
+        <Ring value={summary?.readiness?.v} />
         <div className="grid min-w-0 grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[13.5px]">
           <small className="text-xs text-muted">Этап</small>
           <b className="line-clamp-2 min-w-0 break-words">{state?.stage || "—"}</b>

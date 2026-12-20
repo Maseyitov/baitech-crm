@@ -27,6 +27,18 @@ npm run check   # TypeScript, ESLint, тесты — всё должно про�
 npm run build   # готовая сборка в папке dist/
 ```
 
+## Безопасность во фронтенде
+
+- Токен (`Authorization: Bearer`) уходит только на адрес API, на чужие адреса — никогда.
+- Файлы открываются во вкладке только для безопасных типов (PDF, картинки, текст); HTML, SVG
+  и прочее скачивается, чтобы скрипт внутри файла не выполнился от имени сайта.
+- Выход или истёкшая сессия очищают все загруженные данные; вход и выход синхронизируются
+  между вкладками. После входа пользователь возвращается на страницу, которую открывал
+  (только внутренние адреса сайта).
+- Права проверяет бэкенд; фронтенд прячет кнопки и показывает «Нет доступа», если прав нет.
+- Ошибки сервера и обрыв связи всегда видны пользователю — пустой список не выдаётся за «ничего нет».
+- `npm audit` — 0 уязвимостей. Пользовательский текст нигде не вставляется как HTML.
+
 ## Сборка для бэкенда
 
 `npm run build` кладёт готовый сайт в `dist/`: `index.html` и папку `assets/` (JS, CSS, шрифты, картинки).
@@ -50,6 +62,16 @@ npm run build   # готовая сборка в папке dist/
    location /assets/ { root /srv/baitech-front; expires 1y; }
    location / { root /srv/baitech-front; try_files $uri /index.html; }
    ```
+   Защитные заголовки (проверены на всех страницах — сайт с ними работает без ошибок):
+   ```nginx
+   add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-wOzABW3alq8iSFZ3z0gZDy9pupsXqnVq06JaDRiV72U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+   add_header X-Content-Type-Options "nosniff" always;
+   add_header Referrer-Policy "same-origin" always;
+   add_header X-Frame-Options "DENY" always;
+   ```
+   `sha256-…` — отпечаток небольшого скрипта темы в `index.html`. Если этот скрипт поменяют,
+   отпечаток нужно пересчитать (браузер сам напишет новый в консоли). `connect-src 'self'`
+   подходит, когда API на том же адресе (`/api`); если API на другом домене — добавьте его туда.
 3. Вход — по JWT: `POST /api/v1/auth/login/`, токен в заголовке `Authorization: Bearer …`.
    Выбранный язык уходит в заголовке `Accept-Language` (`ru` или `ky`).
 

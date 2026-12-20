@@ -23,20 +23,45 @@ export async function fetchFile(url: string, { inline = false } = {}) {
   return { blob: res.data, filename: filenameFrom(res.headers["content-disposition"]) ?? fallback };
 }
 
-export async function downloadFile(url: string) {
-  const { blob, filename } = await fetchFile(url);
+function saveBlob(blob: Blob, filename: string) {
   const href = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement("a"), { href, download: filename });
   a.click();
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }
 
-/** Открывает файл (например PDF) в новой вкладке. */
+export async function downloadFile(url: string) {
+  const { blob, filename } = await fetchFile(url);
+  saveBlob(blob, filename);
+}
+
+/**
+ * Типы, которые безопасно показать во вкладке. Остальное (HTML, SVG, XML, неизвестное)
+ * только скачиваем: открытый из blob файл работает от имени сайта, и скрипт внутри
+ * загруженного HTML/SVG мог бы прочитать токены.
+ */
+export const isSafeInline = (type: string) => {
+  const t = type.split(";")[0]!.trim().toLowerCase();
+  return (
+    t === "application/pdf" ||
+    t === "text/plain" ||
+    /^image\/(png|jpe?g|gif|webp|bmp|avif)$/.test(t) ||
+    /^(video|audio)\/[\w.+-]+$/.test(t)
+  );
+};
+
+/** Открывает файл (например PDF) в новой вкладке; небезопасные типы — скачивает. */
 export async function openFile(url: string) {
   // Вкладку открываем сразу, до await, иначе браузер заблокирует всплывающее окно.
   const tab = window.open("", "_blank");
+  if (tab) tab.opener = null;
   try {
-    const { blob } = await fetchFile(url, { inline: true });
+    const { blob, filename } = await fetchFile(url, { inline: true });
+    if (!isSafeInline(blob.type)) {
+      tab?.close();
+      saveBlob(blob, filename);
+      return;
+    }
     const href = URL.createObjectURL(blob);
     if (tab) tab.location.href = href;
     else window.location.href = href;

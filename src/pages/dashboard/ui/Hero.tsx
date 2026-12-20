@@ -9,7 +9,8 @@ const greeting = (h: number) =>
   h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
 
 /** Кольцо в тёмной шапке: светится и прорисовывается от нуля (dx-ring у бэкенда). */
-function HeroRing({ value, label }: { value: number; label: string }) {
+/** value = null — данных нет (не загрузилось или нет прав): пустое кольцо с прочерком. */
+function HeroRing({ value, label }: { value: number | null; label: string }) {
   const r = 46;
   const c = 2 * Math.PI * r;
   return (
@@ -24,12 +25,12 @@ function HeroRing({ value, label }: { value: number; label: string }) {
           strokeWidth="6"
           strokeLinecap="round"
           className="ring-draw stroke-glow drop-shadow-[0_0_6px_rgb(31_209_127/0.7)]"
-          strokeDasharray={`${(c * value) / 100} ${c}`}
+          strokeDasharray={`${(c * (value ?? 0)) / 100} ${c}`}
           style={{ "--c": c } as CSSProperties}
         />
       </svg>
       <b className="absolute inset-x-0 top-[calc(50%-26px)] font-head text-[19px] font-bold text-white tabular-nums sm:top-[34px] sm:text-[22px]">
-        {value}%
+        {value === null ? "—" : `${value}%`}
       </b>
       <span className="mt-1.5 block text-[10.5px] leading-tight text-[#b9c8de] sm:text-[11.5px]">
         {label}
@@ -44,12 +45,15 @@ export function Hero({
   rework,
   review,
   rings,
+  unknown,
 }: {
   name: string;
   inWork: number;
   rework: number;
   review: number;
-  rings: { onSchedule: number; tasksOnTime: number; avgReady: number };
+  rings: { onSchedule: number | null; tasksOnTime: number | null; avgReady: number | null };
+  /** Сводка не загрузилась: не пишем «Всё под контролем». */
+  unknown?: boolean;
 }) {
   const now = dayjs(useClock()).locale("ru");
   return (
@@ -73,7 +77,9 @@ export function Hero({
         <p className="mt-3 max-w-[560px] text-[15px] text-[#b9c8de]">
           {inWork || rework || review
             ? `Объектов в работе: ${inWork}. Исправить: ${rework} · на проверке: ${review}.`
-            : "Всё под контролем."}
+            : unknown
+              ? "Сводка пока недоступна."
+              : "Всё под контролем."}
         </p>
         <div className="mt-5.5 flex flex-wrap gap-2.5">
           <Link

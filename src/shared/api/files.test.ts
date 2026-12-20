@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveFileUrl } from "./files";
+import { isSafeInline, resolveFileUrl } from "./files";
 
 describe("resolveFileUrl", () => {
   it("resolves a file path against the API host", () => {
@@ -12,5 +12,16 @@ describe("resolveFileUrl", () => {
     expect(resolveFileUrl("https://crm.baitech.kg/api/v1/files/a/1/file/")).toBe(
       "https://crm.baitech.kg/api/v1/files/a/1/file/",
     );
+  });
+});
+
+describe("isSafeInline", () => {
+  it("shows PDF, images and text in the browser", () => {
+    for (const t of ["application/pdf", "image/png", "image/jpeg", "text/plain; charset=utf-8"])
+      expect(isSafeInline(t)).toBe(true);
+  });
+  it("never opens types that can run scripts", () => {
+    for (const t of ["text/html", "image/svg+xml", "application/xhtml+xml", "text/xml", ""])
+      expect(isSafeInline(t)).toBe(false);
   });
 });

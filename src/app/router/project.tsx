@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ValidId } from "./ValidId";
 import type { RouteObject } from "react-router";
 import {
   BlockersBoard,
@@ -102,7 +103,11 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
 export const projectRoute: RouteObject = {
   path: "/projects/:id",
   handle: { title: "Объект" },
-  element: <ProjectPage tabs={tabs.map(({ path, label, perm }) => ({ path, label, perm }))} />,
+  element: (
+    <ValidId>
+      <ProjectPage tabs={tabs.map(({ path, label, perm }) => ({ path, label, perm }))} />
+    </ValidId>
+  ),
   children: tabs.map((t) =>
     t.path ? { path: t.path, element: t.element } : { index: true, element: t.element },
   ),

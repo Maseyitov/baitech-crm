@@ -31,6 +31,8 @@ type QtyIn = string | number | null | undefined;
 /** Количество в тысячных долях (BigInt), чтобы считать без float. Пусто — ноль. */
 const toMilli = (v: QtyIn) => {
   const t = (v == null ? "" : asQtyString(v)).trim().replace(",", ".");
+  // Не число (мусор от сервера) — ноль, а не падение страницы.
+  if (!/^[-+]?\d*(\.\d*)?$/.test(t)) return 0n;
   const negative = t.startsWith("-");
   const [int = "0", frac = ""] = t.replace(/^[-+]/, "").split(".");
   const n = BigInt(int || "0") * 1000n + BigInt((frac + "000").slice(0, 3));

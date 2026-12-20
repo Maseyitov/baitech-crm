@@ -2,6 +2,7 @@ import { lazyPage } from "./lazyPage";
 import { createBrowserRouter, Navigate } from "react-router";
 import { PageError } from "./PageError";
 import { RequireAuth } from "./RequireAuth";
+import { ValidId } from "./ValidId";
 import { GuestOnly } from "./GuestOnly";
 import { AppLayout } from "@/widgets/app-layout";
 import { LoginPage } from "@/pages/login";
@@ -137,7 +138,15 @@ export const router = createBrowserRouter([
                   { path: "funnel", element: <FunnelTab /> },
                   { path: "leads", element: <LeadsTab /> },
                   { path: "clients", element: <ClientsTab /> },
-                  { path: "clients/:id", handle: { title: "Клиент" }, element: <ClientPage /> },
+                  {
+                    path: "clients/:id",
+                    handle: { title: "Клиент" },
+                    element: (
+                      <ValidId>
+                        <ClientPage />
+                      </ValidId>
+                    ),
+                  },
                   { path: "offers", element: <OffersTab /> },
                   { path: "contracts", element: <ContractsTab /> },
                   { path: "estimate", element: <EstimateTab /> },
@@ -205,12 +214,20 @@ export const router = createBrowserRouter([
                   {
                     path: "crews/:id",
                     handle: { title: "Объёмы и расчёты" },
-                    element: <CrewReport />,
+                    element: (
+                      <ValidId>
+                        <CrewReport />
+                      </ValidId>
+                    ),
                   },
                   {
                     path: "crews/:id/act",
                     handle: { title: "Акт закрытия работ" },
-                    element: <CrewAct />,
+                    element: (
+                      <ValidId>
+                        <CrewAct />
+                      </ValidId>
+                    ),
                   },
                   { path: "crews", element: <Navigate to="/teams" replace /> },
                   { path: "deployments", element: <Navigate to="/teams" replace /> },
@@ -259,7 +276,15 @@ export const router = createBrowserRouter([
                 handle: { title: "Новый сотрудник" },
                 element: <EmployeeCreatePage />,
               },
-              { path: "/employees/:id", handle: { title: "Сотрудник" }, element: <EmployeePage /> },
+              {
+                path: "/employees/:id",
+                handle: { title: "Сотрудник" },
+                element: (
+                  <ValidId>
+                    <EmployeePage />
+                  </ValidId>
+                ),
+              },
               { path: "/chats/:code", handle: { title: "Чаты" }, element: <ChatsPage /> },
               { path: "/projects/new", handle: { title: "Объекты" }, element: <NewProjectPage /> },
               projectRoute,
@@ -277,9 +302,21 @@ export const router = createBrowserRouter([
               {
                 path: "/catalog/:id/edit",
                 handle: { title: "Каталог товаров" },
-                element: <ProductFormPage />,
+                element: (
+                  <ValidId>
+                    <ProductFormPage />
+                  </ValidId>
+                ),
               },
-              { path: "/catalog/:id", handle: { title: "Товар" }, element: <ProductPage /> },
+              {
+                path: "/catalog/:id",
+                handle: { title: "Товар" },
+                element: (
+                  <ValidId>
+                    <ProductPage />
+                  </ValidId>
+                ),
+              },
               { path: "/profile", handle: { title: "Профиль" }, element: <ProfilePage /> },
             ],
           },

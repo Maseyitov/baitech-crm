@@ -49,7 +49,7 @@ export function useDashboardData() {
   });
   const summaryOf = (id: number) => summaries[shown.findIndex((p) => p.id === id)]?.data;
   const ready = summaries
-    .map((s) => s.data?.readiness.v)
+    .map((s) => s.data?.readiness?.v)
     .filter((v): v is number => typeof v === "number");
   const avgReady = ready.length ? Math.round(ready.reduce((a, b) => a + b, 0) / ready.length) : 0;
 
@@ -77,10 +77,21 @@ export function useDashboardData() {
     reworkCount: rework.data?.count ?? 0,
     remarksOpen: remarks.data?.count,
     mySections: mySections.data?.count,
+    // null — посчитать нельзя (не загрузилось или нет прав): кольцо покажет прочерк, а не 0% / 100%.
     rings: {
-      onSchedule: planTotal ? Math.round(((planTotal - late) / planTotal) * 100) : 0,
-      tasksOnTime: open ? Math.round(((open - (c?.my_late_tasks ?? 0)) / open) * 100) : 100,
-      avgReady,
+      onSchedule:
+        !c || !allPlan.isSuccess
+          ? null
+          : planTotal
+            ? Math.round(((planTotal - late) / planTotal) * 100)
+            : 0,
+      tasksOnTime: !c
+        ? null
+        : open
+          ? Math.round(((open - (c.my_late_tasks ?? 0)) / open) * 100)
+          : 100,
+      avgReady: projects.isSuccess && summaries.every((s) => !s.isError) ? avgReady : null,
     },
+    unknown: counters.isError || !c,
   };
 }

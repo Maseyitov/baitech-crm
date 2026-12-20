@@ -36,3 +36,11 @@ describe("formatMoney с числами", () => {
     expect(formatMoney(NaN)).toBe("—");
   });
 });
+
+describe("compareMoney with bad input", () => {
+  it("treats empty or garbage values as zero instead of throwing", () => {
+    expect(compareMoney(undefined, "1.00")).toBe(-1);
+    expect(compareMoney("abc", "0")).toBe(0);
+    expect(compareMoney("5", null)).toBe(1);
+  });
+});

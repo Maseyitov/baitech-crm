@@ -26,7 +26,7 @@ function Bar({ value }: { value: number }) {
 
 function ObjectCard({ p, s }: { p: Project; s: ProjectSummary | undefined }) {
   const late = !!p.plan_end && p.plan_end < dayjs().format("YYYY-MM-DD");
-  const ready = s?.readiness.v;
+  const ready = s?.readiness?.v;
   return (
     <Link
       to={`/projects/${p.id}`}

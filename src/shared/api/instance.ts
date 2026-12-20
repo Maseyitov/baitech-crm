@@ -9,9 +9,24 @@ export const api = axios.create({
   headers: { "Accept-Language": "ru" },
 });
 
+/**
+ * Токен отправляем только на сервер API. Если ссылка на файл ведёт на чужой адрес
+ * (подставленный в данных), токен туда не уйдёт.
+ */
+export const isApiUrl = (url = "") => {
+  if (!/^([a-z][a-z\d+.-]*:)?\/\//i.test(url)) return true; // относительный путь — к API
+  try {
+    const api = new URL(API_URL, window.location.origin);
+    return new URL(url, api).origin === api.origin;
+  } catch {
+    return false;
+  }
+};
+
 api.interceptors.request.use((config) => {
   const { access } = tokenStore.getState();
-  if (access) config.headers.Authorization = `Bearer ${access}`;
+  if (access && isApiUrl(config.url)) config.headers.Authorization = `Bearer ${access}`;
+  else config.headers.delete("Authorization");
   // Сообщения сервера (ошибки, подписи статусов) — на выбранном языке интерфейса.
   config.headers["Accept-Language"] = getLang();
   return config;
@@ -45,8 +60,8 @@ api.interceptors.response.use(
     config._retry = true;
     try {
       refreshing ??= refreshAccess().finally(() => (refreshing = null));
-      const access = await refreshing;
-      config.headers.Authorization = `Bearer ${access}`;
+      await refreshing;
+      // Новый токен подставит перехватчик запроса (и только для адреса API).
       return api(config);
     } catch {
       clearTokens();

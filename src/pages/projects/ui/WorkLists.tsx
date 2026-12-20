@@ -28,13 +28,15 @@ import {
   taskStatuses,
 } from "@/entities/site";
 import { deliveryQueries, supplyRequestQueries } from "@/entities/supply";
-import { getErrorMessage } from "@/shared/api";
+import { getErrorMessage, openFile } from "@/shared/api";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { Alert, Badge, BkTable, Button, Card, CardTitle, DateInput, Td } from "@/shared/ui";
 import { BkList, InlineSelect } from "@/widgets/dictionary";
 import { designConfig, documentConfig, ptoConfig, taskConfig } from "@/widgets/site-work";
 import { useProject, useProjectScope } from "../model/context";
 import { AddTop, Kpis, Tile } from "./bk";
+
+const fileError = (e: unknown) => toast.error(getErrorMessage(e, "Не удалось получить файл"));
 
 type Opt = { code: string; label: string };
 const label = (o: Opt[], v: string) => o.find((x) => x.code === v)?.label ?? v;
@@ -133,9 +135,13 @@ export function PtoBoard() {
             cell: (i) => (
               <>
                 {i.file ? (
-                  <a href={i.file} target="_blank" rel="noreferrer" className="text-navy">
+                  <button
+                    type="button"
+                    className="text-left text-navy hover:underline"
+                    onClick={() => openFile(i.file!).catch(fileError)}
+                  >
                     <strong>{i.title}</strong>
-                  </a>
+                  </button>
                 ) : (
                   <strong>{i.title}</strong>
                 )}
@@ -217,9 +223,13 @@ export function DocumentsBoard() {
             cell: (r) => (
               <>
                 {r.file ? (
-                  <a href={r.file} target="_blank" rel="noreferrer" className="text-navy">
+                  <button
+                    type="button"
+                    className="text-left text-navy hover:underline"
+                    onClick={() => openFile(r.file!).catch(fileError)}
+                  >
                     <strong>{r.title}</strong>
-                  </a>
+                  </button>
                 ) : (
                   <strong>{r.title}</strong>
                 )}

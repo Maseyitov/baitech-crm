@@ -50,14 +50,16 @@ export const auditActions: Record<string, string> = {
 };
 
 /** Тон бейджа: тревожные события красные, отключения жёлтые. */
-export const auditTone = (action: string) =>
-  action === "login_failed" || action.endsWith("_deleted")
+export const auditTone = (raw: string | null | undefined) => {
+  const action = raw ?? "";
+  return action === "login_failed" || action.endsWith("_deleted")
     ? "bad"
     : action === "user_deactivated" || action === "password_reset" || action === "role_changed"
       ? "warn"
       : action.endsWith("_created") || action === "user_activated"
         ? "ok"
         : "neutral";
+};
 
 export const auditApi = {
   list: (params?: ListQuery) =>

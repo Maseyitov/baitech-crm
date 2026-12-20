@@ -73,7 +73,7 @@ function ProjectRow({ p }: { p: Project }) {
         {p.name}
       </Link>
       <StatusBadge options={projectStatuses} tones={projectTone} code={p.status} />
-      <Ring value={data?.readiness.v} size={44} />
+      <Ring value={data?.readiness?.v} size={44} />
     </Row>
   );
 }

@@ -16,8 +16,10 @@ export function ProfitPage() {
     p,
     s: summaries[i]?.data as ProjectFinanceSummary | undefined,
   }));
+  // Пока что-то не загрузилось (или не загрузится), итог неизвестен — не показываем ложный 0.
+  const known = projects.isSuccess && summaries.every((s) => s.isSuccess);
   const total = (k: keyof ProjectFinanceSummary) =>
-    rows.reduce((acc, r) => acc + num(r.s?.[k] as string | number | undefined), 0);
+    known ? rows.reduce((acc, r) => acc + num(r.s?.[k] as string | number | undefined), 0) : null;
   const m = (v: string | number | null | undefined) =>
     v == null ? <span className="text-muted">—</span> : <Money value={v} />;
 

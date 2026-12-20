@@ -20,16 +20,21 @@ export function formatMoney(raw: string | number | null | undefined, currency = 
 export const currencySign = (code: string | null | undefined) =>
   !code || code === "KGS" ? "сом" : code;
 
-const toCents = (raw: string | number) => {
-  const value = asMoneyString(raw);
-  const negative = value.trim().startsWith("-");
-  const [int = "0", frac = ""] = value.trim().replace(/^[-+]/, "").split(".");
+const toCents = (raw: string | number | null | undefined) => {
+  const value = raw == null ? "" : asMoneyString(raw).trim();
+  // Не число (пусто, мусор от сервера) — считаем нулём, а не роняем страницу.
+  if (!/^[-+]?\d*(\.\d*)?$/.test(value)) return 0n;
+  const negative = value.startsWith("-");
+  const [int = "0", frac = ""] = value.replace(/^[-+]/, "").split(".");
   const cents = BigInt(int || "0") * 100n + BigInt((frac + "00").slice(0, 2));
   return negative ? -cents : cents;
 };
 
 /** Сравнение денежных строк без float: −1, 0 или 1. */
-export function compareMoney(a: string | number, b: string | number) {
+export function compareMoney(
+  a: string | number | null | undefined,
+  b: string | number | null | undefined,
+) {
   const d = toCents(a) - toCents(b);
   return d === 0n ? 0 : d > 0n ? 1 : -1;
 }

@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 import { useIsAuthenticated, useMe } from "@/entities/session";
 import { getErrorMessage } from "@/shared/api";
 import { Button } from "@/shared/ui";
@@ -6,8 +6,10 @@ import { Button } from "@/shared/ui";
 export function RequireAuth() {
   const isAuthenticated = useIsAuthenticated();
   const me = useMe();
+  const location = useLocation();
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  // Запоминаем, куда шли: после входа вернём на эту страницу.
+  if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location }} />;
   if (me.isPending) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted">Загрузка…</div>;
   }

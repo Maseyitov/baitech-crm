@@ -53,7 +53,7 @@ export const doneShare = (i: PlanItem) => {
 export function byStage(items: PlanItem[]) {
   const groups = new Map<string, PlanItem[]>();
   for (const i of items) {
-    const k = i.stage.trim() || "Без этапа";
+    const k = i.stage?.trim() || "Без этапа";
     groups.set(k, [...(groups.get(k) ?? []), i]);
   }
   return [...groups];

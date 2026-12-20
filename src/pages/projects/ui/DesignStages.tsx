@@ -9,12 +9,14 @@ import {
   type DesignStageFiles,
 } from "@/entities/project";
 import { usePermission } from "@/entities/session";
-import { getErrorMessage } from "@/shared/api";
+import { downloadFile, getErrorMessage, openFile } from "@/shared/api";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
 import { Alert, Button, DateText } from "@/shared/ui";
 import { useProject } from "../model/context";
 import { bkBtn } from "../model/bk";
 import { AddTop, Hint } from "./bk";
+
+const fileError = (e: unknown) => toast.error(getErrorMessage(e, "Не удалось получить файл"));
 
 const groups = [
   { field: "pdf_file", label: "PDF" },
@@ -104,17 +106,20 @@ export function DesignStages() {
                           {fileName(url)}
                         </span>
                         {g.field === "pdf_file" && (
-                          <a href={url} target="_blank" rel="noreferrer">
-                            <Button variant="primary" className={bkBtn}>
-                              <Eye size={14} /> Просмотр
-                            </Button>
-                          </a>
-                        )}
-                        <a href={url} download>
-                          <Button className={bkBtn}>
-                            <Download size={14} /> Скачать
+                          <Button
+                            variant="primary"
+                            className={bkBtn}
+                            onClick={() => openFile(url).catch(fileError)}
+                          >
+                            <Eye size={14} /> Просмотр
                           </Button>
-                        </a>
+                        )}
+                        <Button
+                          className={bkBtn}
+                          onClick={() => downloadFile(url).catch(fileError)}
+                        >
+                          <Download size={14} /> Скачать
+                        </Button>
                       </div>
                     )}
                   </div>

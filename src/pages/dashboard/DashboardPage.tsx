@@ -89,6 +89,7 @@ export function DashboardPage() {
         rework={d.reworkCount}
         review={d.reviewCount}
         rings={d.rings}
+        unknown={d.unknown}
       />
       {d.counters.isError ? (
         <Card className="flex flex-wrap items-center justify-between gap-3">

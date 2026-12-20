@@ -7,7 +7,8 @@ import { planItemQueries } from "@/entities/plan";
 import { ProjectLink } from "@/entities/project";
 import { usePermission } from "@/entities/session";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
-import { Button, Card } from "@/shared/ui";
+import { getErrorMessage, statusOf } from "@/shared/api";
+import { Alert, Button, Card, Empty } from "@/shared/ui";
 import { n, qty } from "./ui/lib";
 
 const th =
@@ -17,13 +18,25 @@ const td = "border-b border-line px-3 py-2";
 /** «Акт закрытия работ» бригады для печати, как teams/act.html у бэкенда. */
 export function CrewAct() {
   const id = Number(useParams().id);
-  const crew = crewQueries.useItem(id).data;
+  const crewQ = crewQueries.useItem(id);
+  const crew = crewQ.data;
   const money = usePermission("fin.crewpay");
   const { nameOf } = useEmployeeDirectory();
   const rows = (planItemQueries.useList({ ...LOOKUP_PAGE, crew: id }).data?.results ?? []).filter(
     (i) => i.crew === id && n(i.closed) > 0,
   );
   const total = rows.reduce((s, i) => s + n(i.closed) * n(i.rate), 0);
+
+  if (crewQ.isError)
+    return (
+      <Card>
+        {statusOf(crewQ.error) === 404 ? (
+          <Empty title="Команда не найдена">Возможно, её удалили.</Empty>
+        ) : (
+          <Alert>{getErrorMessage(crewQ.error)}</Alert>
+        )}
+      </Card>
+    );
 
   return (
     <div className="space-y-3">

@@ -15,7 +15,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 export function ProjectSummary({ id }: { id: number }) {
   const { data, isLoading, isError } = useProjectSummary(id);
   if (isLoading) return <Card className="h-24 animate-pulse" />;
-  if (isError || !data) return null;
+  if (isError || !data?.readiness || !data.trials) return null;
   const t = data.trials;
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

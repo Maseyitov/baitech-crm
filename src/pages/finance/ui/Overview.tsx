@@ -28,7 +28,9 @@ export function FinanceOverview() {
     p,
     s: summaries[i]?.data as ProjectFinanceSummary | undefined,
   }));
-  const total = (k: Key) => rows.reduce((acc, r) => acc + num(r.s?.[k]), 0);
+  // Пока что-то не загрузилось (или не загрузится), итог неизвестен — не показываем ложный 0.
+  const known = projects.isSuccess && summaries.every((s) => s.isSuccess);
+  const total = (k: Key) => (known ? rows.reduce((acc, r) => acc + num(r.s?.[k]), 0) : null);
   const cols: [Key, string][] = [
     ["revenue", "Выручка"],
     ["received", "Получено"],

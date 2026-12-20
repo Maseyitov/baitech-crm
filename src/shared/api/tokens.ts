@@ -22,3 +22,14 @@ tokenStore.subscribe(({ access, refresh }) => {
 export const setTokens = (tokens: { access: string; refresh: string }) =>
   tokenStore.setState(tokens);
 export const clearTokens = () => tokenStore.setState({ access: null, refresh: null });
+
+// Вход и выход в другой вкладке: подхватываем токены оттуда, иначе эта вкладка
+// продолжит работать под старым пользователем и перезапишет чужие токены.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key !== null && e.key !== "access" && e.key !== "refresh") return;
+    const next = read();
+    const cur = tokenStore.getState();
+    if (next.access !== cur.access || next.refresh !== cur.refresh) tokenStore.setState(next);
+  });
+}
