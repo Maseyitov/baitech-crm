@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { toast } from "sonner";
 import dayjs from "dayjs";
 import { UserName, useEmployeeOptions } from "@/entities/employee";
@@ -35,7 +35,6 @@ import { BkList, InlineSelect, RecordCreateButton } from "@/widgets/dictionary";
 import { EstimateTotals, FinanceTotals } from "@/pages/projects";
 import { useProject, useProjectScope } from "@/pages/projects/model/context";
 import { AddTop, HeaderExtra, Hint } from "@/pages/projects/ui/bk";
-import { ChatThread } from "@/pages/chats";
 import { supplyConfig } from "@/pages/supply/configs";
 import { SupplyDetails } from "@/pages/supply/ui/SupplyDetails";
 import { stockMoveQueries, useStockBalance, warehouseQueries } from "@/entities/stock";
@@ -597,15 +596,8 @@ export function WarehouseBoard() {
   );
 }
 
-/** «Чат» объекта: подзаголовок в шапке и переписка. */
+/** Старая ссылка /projects/:id/chat ведёт в чат объекта в разделе «Чаты». */
 export function ChatBoard() {
-  const p = useProject();
-  return (
-    <>
-      <HeaderExtra sub="Чат проекта. Видят только люди из команд, отправленных на этот объект (ответственные и участники команд)." />
-      <Card className="h-[70vh] overflow-hidden p-0">
-        <ChatThread code={`obj:${p.id}`} embedded />
-      </Card>
-    </>
-  );
+  const { id } = useParams();
+  return <Navigate to={`/chats/${encodeURIComponent(`obj:${id}`)}`} replace />;
 }

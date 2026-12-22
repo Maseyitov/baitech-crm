@@ -6,58 +6,79 @@ import { Reveal } from "@/shared/ui";
 
 export interface Kpi {
   label: string;
-  value: number | undefined;
+  /** Число (null — ещё грузится или посчитать нельзя: прочерк). */
+  value: number | null;
+  /** Как показать число, например «4,2 млн». */
+  format?: (v: number) => string;
   icon: LucideIcon;
+  /** Цвет значка: green, info, warn, bad. */
+  tone: "green" | "info" | "warn" | "bad";
+  /** Строка под подписью. */
+  note?: string;
+  noteTone?: "ok" | "warn" | "bad" | "muted";
   to: string;
-  /** Красная плитка, если значение больше нуля. */
-  alert?: boolean;
 }
 
+const ICON = {
+  green: "bg-green/12 text-green",
+  info: "bg-info-soft text-info-ink",
+  warn: "bg-warn-soft text-warn-ink",
+  bad: "bg-bad-soft text-bad",
+};
+const NOTE = { ok: "text-ok", warn: "text-warn-ink", bad: "text-bad", muted: "text-muted" };
+
 function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
-  const v = useCountUp(kpi.value);
-  const hot = kpi.alert && !!kpi.value;
+  const counted = useCountUp(kpi.format ? undefined : (kpi.value ?? undefined));
   const Icon = kpi.icon;
+  const shown =
+    kpi.value === null ? "—" : kpi.format ? kpi.format(kpi.value) : (counted ?? kpi.value);
   return (
     <Reveal index={index}>
       <Link
         to={kpi.to}
         onPointerMove={spotlightMove}
-        className={cn(dxCard(true), "group flex h-full flex-col gap-0.5 px-4.5 py-4")}
+        className={cn(dxCard(true), "group flex h-full flex-col px-4 py-3.5")}
       >
         <span
           className={cn(
-            "mb-2 grid size-[34px] place-items-center rounded-[10px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-8",
-            hot
-              ? "animate-[dx-warn_2.4s_ease-in-out_infinite] bg-bad/12 text-bad"
-              : "bg-green/12 text-green",
+            "mb-2.5 grid size-[34px] place-items-center rounded-[11px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-8",
+            ICON[kpi.tone],
           )}
         >
-          <Icon size={18} />
+          <Icon size={17} />
         </span>
         <b
           className={cn(
-            "font-head text-[32px] leading-[1.05] font-bold tracking-[-0.02em] tabular-nums",
-            hot ? "text-bad" : "text-ink",
+            "font-head text-[24px] leading-[1.1] font-bold tracking-[-0.02em] tabular-nums",
+            kpi.tone === "bad" && kpi.value ? "text-bad" : "text-ink",
           )}
         >
-          {v ?? "—"}
+          {shown}
         </b>
-        <span className="text-[13px] text-muted">{kpi.label}</span>
+        <span className="text-[12.5px] leading-snug text-muted">{kpi.label}</span>
+        {kpi.note && (
+          <span className={cn("mt-1 text-[12px] font-semibold", NOTE[kpi.noteTone ?? "muted"])}>
+            {kpi.note}
+          </span>
+        )}
       </Link>
     </Reveal>
   );
 }
 
-/** Плитки показателей, как dx-kpis у бэкенда. Плитки без данных (нет прав) не показываются;
- * пока данные грузятся (loading), видны все плитки с прочерком. */
-export function Kpis({ items, loading }: { items: Kpi[]; loading?: boolean }) {
+/** Карточки под шапкой. Карточки без права не передаются вовсе. */
+export function Kpis({ items }: { items: Kpi[] }) {
   return (
-    <div className="flex flex-wrap gap-3 *:min-w-0 *:flex-[1_1_40%] sm:*:flex-[1_1_188px]">
-      {items
-        .filter((k) => loading || k.value !== undefined)
-        .map((k, i) => (
-          <Tile key={k.label} kpi={k} index={i} />
-        ))}
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-3",
+        items.length === 3 && "md:grid-cols-3",
+        items.length >= 4 && "lg:grid-cols-4",
+      )}
+    >
+      {items.map((k, i) => (
+        <Tile key={k.label} kpi={k} index={i} />
+      ))}
     </div>
   );
 }

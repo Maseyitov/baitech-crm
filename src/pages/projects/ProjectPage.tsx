@@ -2,7 +2,7 @@ import { useState } from "react";
 import dayjs from "dayjs";
 import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { ChevronLeft, MessageSquare } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { projectQueries, projectStatuses, type Project } from "@/entities/project";
 import { useMe } from "@/entities/session";
 import { getErrorMessage, statusOf } from "@/shared/api";
@@ -57,11 +57,6 @@ function ObjHead({
       <span className="text-[13px] whitespace-nowrap text-muted">
         на {dayjs(p.updated_at).format("DD.MM.YYYY")}
       </span>
-      <Link to="chat">
-        <Button className={bkBtn}>
-          <MessageSquare size={14} /> Чат
-        </Button>
-      </Link>
       <RecordEditButton
         config={projectConfig}
         queries={projectQueries}

@@ -92,7 +92,7 @@ function Item({ c, active }: { c: Channel; active: boolean }) {
 }
 
 export function ChannelList({ activeCode }: { activeCode?: string }) {
-  const { data, isPending, isError, error, refetch } = useChannels();
+  const { data, isPending, isError, error, refetch } = useChannels(true);
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
@@ -103,7 +103,9 @@ export function ChannelList({ activeCode }: { activeCode?: string }) {
     .filter((c) =>
       filter === "all" ? true : filter === "new" ? c.unread > 0 : c.section === filter,
     )
-    .filter((c) => !needle || c.name.toLowerCase().includes(needle));
+    .filter((c) => !needle || c.name.toLowerCase().includes(needle))
+    // Как в мессенджерах: чат с самым свежим сообщением — сверху; без сообщений — в конце.
+    .sort((a, b) => (Date.parse(b.lastAt ?? "") || 0) - (Date.parse(a.lastAt ?? "") || 0));
 
   const chips: { key: Filter; label: string }[] = [
     { key: "all", label: "Все" },

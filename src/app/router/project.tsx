@@ -70,7 +70,6 @@ const tabs: (ProjectTabDef & { element: ReactNode })[] = [
   { path: "finance", label: "Финансы", perm: "fin.expenses", element: <FinanceBoard /> },
   { path: "rewards", label: "Вознаграждения", perm: "fin.rewards", element: <RewardsBoard /> },
   { path: "client", label: "Кабинет заказчика", perm: PV, element: <ClientView /> },
-  { path: "chat", label: "Чат", perm: PV, element: <ChatBoard /> },
   { path: "comments", label: "Комментарии", perm: PV, element: <CommentsBoard /> },
   { path: "history", label: "История", perm: PV, element: <HistoryBoard /> },
   { path: "passport", label: "Паспорт", perm: PV, element: <PassportBoard /> },
@@ -108,7 +107,11 @@ export const projectRoute: RouteObject = {
       <ProjectPage tabs={tabs.map(({ path, label, perm }) => ({ path, label, perm }))} />
     </ValidId>
   ),
-  children: tabs.map((t) =>
-    t.path ? { path: t.path, element: t.element } : { index: true, element: t.element },
-  ),
+  children: [
+    ...tabs.map((t) =>
+      t.path ? { path: t.path, element: t.element } : { index: true, element: t.element },
+    ),
+    // Чат объекта открывается только из раздела «Чаты»; старые ссылки перенаправляем туда.
+    { path: "chat", element: <ChatBoard /> },
+  ],
 };
