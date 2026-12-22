@@ -85,10 +85,18 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           isNewYearSeason() && "ny-hat",
         )}
       >
-        <img src={logo} alt="БАЙТЕХ" className="h-[22px]" />
-        <small className="rounded bg-green px-1.5 py-0.5 font-head text-[11px] leading-tight font-bold tracking-[0.08em] text-white">
-          CRM
-        </small>
+        <Link
+          to="/profile"
+          onClick={onNavigate}
+          aria-label="Мой профиль"
+          title="Мой профиль"
+          className="flex items-end gap-2 rounded-md transition-opacity hover:opacity-85"
+        >
+          <img src={logo} alt="БАЙТЕХ" className="h-[22px]" />
+          <small className="rounded bg-green px-1.5 py-0.5 font-head text-[11px] leading-tight font-bold tracking-[0.08em] text-white">
+            CRM
+          </small>
+        </Link>
       </div>
       <nav className="flex-1 space-y-1" aria-label="Разделы">
         {groups.map((group, i) => {

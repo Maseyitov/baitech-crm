@@ -44,7 +44,7 @@ function Stat({
       className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-green"
     >
       <span className="min-w-0">
-        <span className="block truncate text-[13px] text-muted">{label}</span>
+        <span className="block text-[13px] leading-tight text-muted">{label}</span>
         <b
           className={cn(
             "font-head text-[26px] leading-tight",
@@ -137,30 +137,23 @@ export function ProfilePage() {
         </div>
       </section>
 
-      {pv && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Мои задачи" value={c?.my_open_tasks} icon={ListChecks} to="/tasks/list" />
-          <Stat
-            label="Просрочено"
-            value={c?.my_late_tasks}
-            icon={AlarmClock}
-            to="/tasks/list"
-            bad
-          />
-          <Stat
-            label="Объекты в работе"
-            value={c?.projects_in_work}
-            icon={Building2}
-            to="/projects"
-          />
-          <Stat
-            label="Непрочитанные чаты"
-            value={c?.unread_chat}
-            icon={MessagesSquare}
-            to="/chats"
-          />
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat
+          label="Активные объекты"
+          value={c?.projects_in_work}
+          icon={Building2}
+          to="/projects"
+        />
+        <Stat label="Мои задачи" value={c?.my_open_tasks} icon={ListChecks} to="/tasks/list" />
+        <Stat
+          label="Просроченные задачи"
+          value={c?.my_late_tasks}
+          icon={AlarmClock}
+          to="/tasks/list"
+          bad
+        />
+        <Stat label="Непрочитанные чаты" value={c?.unread_chat} icon={MessagesSquare} to="/chats" />
+      </div>
 
       {pv && (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">

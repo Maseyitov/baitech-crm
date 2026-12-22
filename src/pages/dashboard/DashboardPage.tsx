@@ -1,10 +1,7 @@
 import {
-  AlarmClock,
-  Building2,
   ClipboardCheck,
   ClockAlert,
   Flag,
-  ListChecks,
   OctagonX,
   PencilRuler,
   TrendingDown,
@@ -26,15 +23,6 @@ export function DashboardPage() {
   const name = firstName(d.me?.full_name);
 
   const kpis: Kpi[] = [
-    { label: "Активные объекты", value: c?.projects_in_work, icon: Building2, to: "/projects" },
-    { label: "Мои задачи", value: c?.my_open_tasks, icon: ListChecks, to: "/tasks/list" },
-    {
-      label: "Просроченные задачи",
-      value: c?.my_late_tasks,
-      icon: AlarmClock,
-      to: "/tasks/list",
-      alert: true,
-    },
     {
       label: "Работы отстают от графика",
       value: c?.late_plan_items,

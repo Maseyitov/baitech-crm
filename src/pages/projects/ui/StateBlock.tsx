@@ -1,40 +1,11 @@
-import type { ReactNode } from "react";
 import { Check } from "lucide-react";
-import { UserName } from "@/entities/employee";
 import { currentStage, DONE, projectStateQueries, stageQueries, TRACK } from "@/entities/site";
 import { cn } from "@/shared/lib/cn";
 import { LOOKUP_PAGE } from "@/shared/lib/lookup";
-import { DateText } from "@/shared/ui";
 import { RecordCreateButton, RecordEditButton } from "@/widgets/dictionary";
 import { stateConfig } from "@/widgets/site-work";
 
-function Node({ label, now, children }: { label: string; now?: boolean; children: ReactNode }) {
-  return (
-    <div className="relative min-w-0 pt-5 pr-2.5 max-md:pt-0 max-md:pb-3 max-md:pl-6">
-      <span
-        className={cn(
-          "absolute top-0 left-0 size-3.5 rounded-full border-2 border-white bg-green",
-          now && "stg-dot border-[#ffe08a] bg-[#ffb020]",
-        )}
-      />
-      <small className="block text-xs text-[#9db0cc]">{label}</small>
-      <div
-        className={cn(
-          "text-sm font-[550] break-words",
-          now &&
-            children !== "—" &&
-            "stg-blink inline-block rounded-md px-2 py-0.5 font-bold text-[#1b1300]",
-        )}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
-const orDash = (v: ReactNode) => v || <span className="text-[#8fa3c2] italic">нет сведений</span>;
-
-/** «Текущее состояние работ»: этапы объекта и на чём остановились (как на главной объекта у бэкенда). */
+/** «Текущее состояние работ»: 12 этапов объекта и на каком остановились. */
 export function StateBlock({ project }: { project: number }) {
   const { data: stages } = stageQueries.useList({ ...LOOKUP_PAGE, project });
   const { data: states } = projectStateQueries.useList({
@@ -45,7 +16,6 @@ export function StateBlock({ project }: { project: number }) {
   const s = states?.results[0];
   const byKey = new Map(stages?.results.map((x) => [x.key, x]));
   const nowIdx = currentStage(stages?.results ?? []);
-  const now = TRACK[nowIdx];
 
   return (
     <section className="rounded-2xl p-4 text-[#e6ecf3] shadow-[0_18px_40px_-24px_rgb(14_46_91/0.7)] bg-grid-navy sm:p-5">
@@ -74,7 +44,7 @@ export function StateBlock({ project }: { project: number }) {
       </div>
 
       <ol
-        className="mt-1.5 mb-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6"
+        className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6"
         aria-label="Этапы проекта"
       >
         {TRACK.map((k, i) => {
@@ -114,80 +84,6 @@ export function StateBlock({ project }: { project: number }) {
           );
         })}
       </ol>
-
-      {(now.what || now.done) && (
-        <div className="mb-3 grid gap-3.5 rounded-lg border-l-4 border-[#ffb020] bg-[#ffb020]/10 px-3 py-2.5 md:grid-cols-2">
-          <div>
-            <small className="block text-xs text-[#ffd98a]">Что делаем на этом этапе</small>
-            <p className="mt-0.5 text-sm">{now.what || "—"}</p>
-          </div>
-          <div>
-            <small className="block text-xs text-[#ffd98a]">По чему видно, что этап завершён</small>
-            <p className="mt-0.5 text-sm">{now.done || "—"}</p>
-          </div>
-        </div>
-      )}
-
-      <details className="mb-3 text-[13px]">
-        <summary className="cursor-pointer text-[#9db0cc]">Регламент всех этапов</summary>
-        <div className="overflow-x-auto">
-          <table className="mt-2 w-full border-collapse">
-            <thead>
-              <tr>
-                {["№", "Этап", "Что делаем", "По чему видно, что этап завершён"].map((h) => (
-                  <th key={h} className={rc}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {TRACK.map((k, i) => (
-                <tr key={k.key} className={cn(i === nowIdx && "bg-[#ffb020]/18")}>
-                  <td className={rc}>{i + 1}</td>
-                  <td className={rc}>
-                    <b>{k.label}</b>
-                  </td>
-                  <td className={rc}>{k.what || "—"}</td>
-                  <td className={rc}>{k.done || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-
-      <div className="relative mb-3 grid grid-cols-1 before:absolute before:top-1.5 before:bottom-1.5 before:left-1.5 before:w-0.5 before:bg-linear-to-b before:from-glow before:to-[#34568c] md:grid-cols-6 md:before:top-1.5 md:before:right-1.5 md:before:bottom-auto md:before:h-0.5 md:before:w-auto md:before:bg-linear-to-r">
-        <Node label="Система и участок">{s?.area || "—"}</Node>
-        <Node label="Последняя завершённая работа">{s?.last_done || "—"}</Node>
-        <Node label="Остановились на" now>
-          {s?.stopped_at || "—"}
-        </Node>
-        <Node label="Следующий шаг">{s?.next_step || "—"}</Node>
-        <Node label="Ответственный">{s?.resp ? <UserName id={s.resp} /> : "—"}</Node>
-        <Node label="Срок">{s?.due ? <DateText value={s.due} /> : "—"}</Node>
-      </div>
-      <div className="mb-2.5 grid gap-3 md:grid-cols-2">
-        <div>
-          <small className="block text-xs text-[#9db0cc]">Причина остановки</small>
-          {orDash(s?.reason)}
-        </div>
-        <div>
-          <small className="block text-xs text-[#9db0cc]">Что требуется для продолжения</small>
-          {orDash(s?.need)}
-        </div>
-      </div>
-      {s && (
-        <div className="flex flex-wrap gap-x-4.5 gap-y-1.5 text-[13px] text-[#b3c2da]">
-          <span>
-            Обновил(а) {s.updated_by ? <UserName id={s.updated_by} /> : "—"},{" "}
-            <DateText value={s.updated_at} time />
-          </span>
-          {s.source && <span>Источник: {s.source}</span>}
-        </div>
-      )}
     </section>
   );
 }
-
-const rc = "border-b border-[#34568c] px-2 py-1.5 text-left align-top";
