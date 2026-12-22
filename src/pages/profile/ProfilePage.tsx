@@ -18,8 +18,7 @@ import { ProfileForm } from "@/features/profile-edit";
 import { PasswordForm } from "@/features/password-change";
 import { useLogout } from "@/features/auth";
 import { Avatar, Badge, Button, ConfirmDialog, Modal } from "@/shared/ui";
-import { Block, MyAccess, MyProjects, MyTasks } from "./ui/Blocks";
-import { Prefs } from "./ui/Prefs";
+import { MyAccess, MyProjects, MyTasks } from "./ui/Blocks";
 import { Stat } from "./ui/Stat";
 import { WorkCounters } from "./ui/WorkCounters";
 
@@ -126,12 +125,7 @@ export function ProfilePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.6fr_1fr]">
-        <MyAccess me={user} />
-        <Block title="Язык и тема" className="max-xl:order-first">
-          <Prefs />
-        </Block>
-      </div>
+      <MyAccess me={user} />
 
       <Modal open={edit} onOpenChange={setEdit} title="Изменить данные" size="sm">
         <ProfileForm user={user} onDone={() => setEdit(false)} onCancel={() => setEdit(false)} />
