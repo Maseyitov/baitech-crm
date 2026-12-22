@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import dayjs from "dayjs";
 import {
   AlarmClock,
@@ -11,7 +10,6 @@ import {
   MessagesSquare,
   Pencil,
   Phone,
-  type LucideIcon,
 } from "lucide-react";
 import { useDashboard } from "@/entities/dashboard";
 import { hasPermission, useMe } from "@/entities/session";
@@ -19,47 +17,11 @@ import { labelOf, useMeta } from "@/entities/meta";
 import { ProfileForm } from "@/features/profile-edit";
 import { PasswordForm } from "@/features/password-change";
 import { useLogout } from "@/features/auth";
-import { cn } from "@/shared/lib/cn";
 import { Avatar, Badge, Button, ConfirmDialog, Modal } from "@/shared/ui";
 import { Block, MyAccess, MyProjects, MyTasks } from "./ui/Blocks";
 import { Prefs } from "./ui/Prefs";
-
-/** Счётчик: подпись, число и иконка; ведёт в нужный раздел. */
-function Stat({
-  label,
-  value,
-  icon: Icon,
-  to,
-  bad,
-}: {
-  label: string;
-  value: number | undefined;
-  icon: LucideIcon;
-  to: string;
-  bad?: boolean;
-}) {
-  return (
-    <Link
-      to={to}
-      className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-green"
-    >
-      <span className="min-w-0">
-        <span className="block text-[13px] leading-tight text-muted">{label}</span>
-        <b
-          className={cn(
-            "font-head text-[26px] leading-tight",
-            bad && value ? "text-bad" : "text-ink",
-          )}
-        >
-          {value ?? "—"}
-        </b>
-      </span>
-      <span className="grid size-10 flex-none place-items-center rounded-xl bg-accent-soft text-navy max-xl:hidden">
-        <Icon size={19} />
-      </span>
-    </Link>
-  );
-}
+import { Stat } from "./ui/Stat";
+import { WorkCounters } from "./ui/WorkCounters";
 
 const ROLE_RU: Record<string, string> = {
   founder: "Основатель",
@@ -154,6 +116,8 @@ export function ProfilePage() {
         />
         <Stat label="Непрочитанные чаты" value={c?.unread_chat} icon={MessagesSquare} to="/chats" />
       </div>
+
+      {pv && <WorkCounters me={user.id} />}
 
       {pv && (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">

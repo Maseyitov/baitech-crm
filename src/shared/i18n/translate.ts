@@ -2,6 +2,7 @@ import { KY } from "./ky";
 import { getLang, onLangChange, type Lang } from "./lang";
 
 const ATTRS = ["placeholder", "title", "aria-label"] as const;
+const UNITS: Record<string, string> = { млн: "млн", тыс: "миң", млрд: "млрд" };
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "PRE"]);
 
 /** Перевод одной строки: точное совпадение и частые формы «Поле:», «+ …», «← …», «… · 3». */
@@ -33,6 +34,9 @@ function tr(s: string): string | null {
   if (m && KY[m[1]!]) return `${KY[m[1]!]}: ${tr(m[2]!) ?? m[2]}`;
   m = /^(.+?)\s*·\s*(\d+)$/.exec(s);
   if (m && KY[m[1]!]) return `${KY[m[1]!]} · ${m[2]}`;
+  // «4,7 млн сом», «600 тыс» — сумма с сокращением
+  m = /^([+−-]?[\d\s,.]+)\s(млн|тыс|млрд)(\s+сом)?$/.exec(s);
+  if (m) return `${m[1]} ${UNITS[m[2]!]}${m[3] ?? ""}`;
   m = /^(.+?)\s*\*$/.exec(s);
   if (m && KY[m[1]!]) return `${KY[m[1]!]} *`;
   return null;

@@ -1,103 +1,118 @@
-import {
-  ClipboardCheck,
-  ClockAlert,
-  Flag,
-  OctagonX,
-  PencilRuler,
-  TrendingDown,
-} from "lucide-react";
+import { useState } from "react";
+import { Building2, CircleCheckBig, FileSignature, HandCoins } from "lucide-react";
+import { hasPermission } from "@/entities/session";
 import { getErrorMessage } from "@/shared/api";
-import { Button, Card } from "@/shared/ui";
-import { useDashboardData } from "./model/useDashboardData";
-import { ActivityRow } from "./ui/Activity";
-import { AttentionRow } from "./ui/Attention";
-import { Hero } from "./ui/Hero";
 import { firstName } from "@/shared/lib/person";
+import { Button, Card } from "@/shared/ui";
+import { shortMoney, useMoneyFlow, type Period } from "./model/money";
+import { useDashboardData } from "./model/useDashboardData";
+import { Hero } from "./ui/Hero";
 import { Kpis, type Kpi } from "./ui/Kpis";
+import { Money } from "./ui/Money";
 import { Objects } from "./ui/Objects";
+import { Side } from "./ui/Side";
 
-/** Главная — как дашборд бэкенда: шапка с кольцами, плитки, активность, объекты, внимание. */
+/** Главная: шапка, карточки, деньги компании, объекты; справа календарь, задачи, важное. */
 export function DashboardPage() {
   const d = useDashboardData();
-  const c = d.counters.data;
-  const name = firstName(d.me?.full_name);
+  const [period, setPeriod] = useState<Period>("month");
+  const canMoney = hasPermission(d.me, "fin.payments") && hasPermission(d.me, "fin.expenses");
+  const money = useMoneyFlow(canMoney, period);
+  // Шапка всегда сравнивает месяц с прошлым, даже если в блоке денег выбран год.
+  const month = useMoneyFlow(canMoney, "month");
+  const m = month.flow;
 
-  const kpis: Kpi[] = [
-    {
-      label: "Работы отстают от графика",
-      value: c?.late_plan_items,
-      icon: TrendingDown,
-      to: "/tasks/plan",
-      alert: true,
-    },
-    {
-      label: "Открытые препятствия",
-      value: c?.open_blockers,
-      icon: OctagonX,
-      to: "/tasks/blockers",
-      alert: true,
-    },
-    ...(d.pv
-      ? [
-          {
-            label: "Открытые замечания",
-            value: d.remarksOpen,
-            icon: Flag,
-            to: "/remarks/list",
-            alert: true,
-          },
-          {
-            label: "Объёмы на проверку",
-            value: d.review ? d.reviewCount : undefined,
-            icon: ClipboardCheck,
-            to: "/work-plan/items",
-          },
-          {
-            label: "Мои разделы проекта",
-            value: d.mySections,
-            icon: PencilRuler,
-            to: "/design/sections",
-          },
-          {
-            label: "Проекты просрочены",
-            value: d.active.length || d.overdue ? d.overdue : 0,
-            icon: ClockAlert,
-            to: "/projects",
-            alert: true,
-          },
-        ]
-      : []),
-  ];
+  const kpis: Kpi[] = [];
+  if (d.pv) {
+    kpis.push(
+      {
+        label: "Объекты в работе",
+        value: d.projects.isSuccess ? d.rows.length : null,
+        icon: Building2,
+        tone: "info",
+        note: d.lateCount ? `Отстают от графика: ${d.lateCount}` : "Все идут по графику",
+        noteTone: d.lateCount ? "bad" : "ok",
+        to: "/projects",
+      },
+      {
+        label: "Сданы в этом году",
+        value: d.doneThisYear ?? null,
+        icon: CircleCheckBig,
+        tone: "green",
+        to: "/projects",
+      },
+    );
+  }
+  if (d.acts !== undefined)
+    kpis.push({
+      label: "Акты не подписаны",
+      value: d.acts?.count ?? null,
+      icon: FileSignature,
+      tone: "warn",
+      note: d.acts?.count ? `${shortMoney(d.acts.sum)} сом` : undefined,
+      noteTone: "warn",
+      to: "/acts",
+    });
+  if (d.debt !== undefined)
+    kpis.push({
+      label: "Дебиторка — ждём оплату",
+      value: d.debt?.sum ?? null,
+      format: (v) => `${shortMoney(v)}`,
+      icon: HandCoins,
+      tone: d.debt?.sum ? "bad" : "green",
+      note: d.debt ? `Объектов: ${d.debt.objects}` : undefined,
+      to: "/finance",
+    });
+
+  const updatedAt = Math.max(d.projects.dataUpdatedAt, d.counters.dataUpdatedAt);
 
   return (
-    <div className="flex max-w-[1280px] flex-col gap-4.5">
-      <Hero
-        name={name}
-        inWork={c?.projects_in_work ?? d.active.length}
-        rework={d.reworkCount}
-        review={d.reviewCount}
-        rings={d.rings}
-        unknown={d.unknown}
-      />
-      {d.counters.isError ? (
-        <Card className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-bad">
-            {getErrorMessage(d.counters.error, "Не удалось загрузить сводку")}
-          </p>
-          <Button size="sm" onClick={() => d.counters.refetch()}>
-            Повторить
-          </Button>
-        </Card>
-      ) : (
-        <Kpis items={kpis} loading={d.kpiLoading} />
-      )}
-      {d.pv && (
-        <>
-          <ActivityRow me={d.me?.id} />
-          <Objects items={d.shown} summaryOf={d.summaryOf} />
-          <AttentionRow review={d.review} />
-        </>
-      )}
+    <div className="grid max-w-[1440px] gap-3.5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="flex min-w-0 flex-col gap-3.5 [&>*]:shrink-0">
+        <Hero
+          name={firstName(d.me?.full_name)}
+          inWork={d.pv && d.projects.isSuccess ? d.rows.length : undefined}
+          late={d.lateCount}
+          avgReady={d.avgReady}
+          income={
+            canMoney
+              ? m
+                ? {
+                    value: m.income,
+                    change: m.prevIncome
+                      ? Math.round(((m.income - m.prevIncome) / m.prevIncome) * 100)
+                      : null,
+                  }
+                : null
+              : undefined
+          }
+          updatedAt={updatedAt}
+        />
+        {d.pv && d.projects.isError && (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-bad">
+              {getErrorMessage(d.projects.error, "Не удалось загрузить объекты")}
+            </p>
+            <Button size="sm" onClick={() => d.projects.refetch()}>
+              Повторить
+            </Button>
+          </Card>
+        )}
+        {kpis.length > 0 && <Kpis items={kpis} />}
+        {canMoney && (
+          <Money
+            flow={money.flow}
+            loading={money.isLoading}
+            error={money.error}
+            onRetry={money.refetch}
+            period={period}
+            onPeriod={setPeriod}
+            margins={d.margins}
+          />
+        )}
+        {d.pv && d.projects.isSuccess && <Objects rows={d.rows} problems={d.problemCount} />}
+      </div>
+      <Side me={d.me?.id} projects={d.rows.map((r) => r.p)} pv={d.pv} />
     </div>
   );
 }

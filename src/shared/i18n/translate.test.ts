@@ -19,4 +19,9 @@ describe("translate", () => {
     expect(translate("СКС офиса «Манас»", "ky")).toBe("СКС офиса «Манас»");
     expect(translate("DEMO-5", "ky")).toBe("DEMO-5");
   });
+
+  it("переводит сокращённые суммы", () => {
+    expect(translate("600 тыс", "ky")).toBe("600 миң");
+    expect(translate("4,7 млн сом", "ky")).toBe("4,7 млн сом");
+  });
 });
