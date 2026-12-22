@@ -40,7 +40,7 @@ function DaySep({ at }: { at: string }) {
 
 export function Thread({ code, embedded = false }: { code: string; embedded?: boolean }) {
   const { data: me } = useMe();
-  const { data: channels } = useChannels();
+  const { data: channels } = useChannels(true);
   const location = useLocation();
   const channel: Channel = channels?.find((c) => c.code === code) ?? {
     code,

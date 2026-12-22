@@ -10,10 +10,23 @@ export const chatKeys = {
   messages: (code: string, q = "") => ["chat", "messages", code, q] as const,
 };
 
-const POLL_MS = 5_000;
+/** Как часто спрашиваем новые сообщения в открытом чате. */
+const POLL_MS = 2_500;
+/** Список чатов: на странице «Чаты» — часто, в остальном сайте (счётчик в меню) — реже. */
+const LIST_LIVE_MS = 4_000;
+const LIST_IDLE_MS = 20_000;
 
-export const useChannels = () =>
-  useQuery({ queryKey: chatKeys.channels, queryFn: chatApi.channels, refetchInterval: 30_000 });
+/**
+ * Список чатов. live — пользователь на странице «Чаты»: обновляем часто, чтобы новые личные
+ * переписки и сообщения появлялись сами, как в мессенджерах. Обновление тихое: без загрузки на экране.
+ */
+export const useChannels = (live = false) =>
+  useQuery({
+    queryKey: chatKeys.channels,
+    queryFn: chatApi.channels,
+    refetchInterval: live ? LIST_LIVE_MS : LIST_IDLE_MS,
+    refetchOnWindowFocus: true,
+  });
 
 export const useUnreadChat = () => {
   const { data } = useChannels();
@@ -41,17 +54,29 @@ export const useChannelMessages = (code: string, q = "") => {
   const ready = query.isSuccess;
   useEffect(() => {
     if (!code || q || !ready) return;
+    let busy = false;
     const timer = setInterval(async () => {
-      if (document.hidden) return;
+      if (document.hidden || busy) return;
+      busy = true;
       const current = queryClient.getQueryData<Message[]>(key) ?? [];
       try {
         const fresh = await chatApi.messages(code, { after: current.at(-1)?.id });
         if (fresh.length) queryClient.setQueryData<Message[]>(key, (old) => merge(old, fresh));
       } catch {
         // сеть пропала — попробуем на следующем тике
+      } finally {
+        busy = false;
       }
     }, POLL_MS);
-    return () => clearInterval(timer);
+    // Вернулись на вкладку — сразу подтягиваем пропущенное, не дожидаясь тика.
+    const wake = () => {
+      if (!document.hidden) void queryClient.invalidateQueries({ queryKey: chatKeys.channels });
+    };
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key выводится из code и q
   }, [code, q, ready, queryClient]);
 
@@ -62,8 +87,11 @@ export const useSendMessage = (code: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: { text: string; reply_to?: number | null }) => chatApi.send(code, data),
-    onSuccess: (msg) =>
-      queryClient.setQueryData<Message[]>(chatKeys.messages(code), (old) => merge(old, [msg])),
+    onSuccess: (msg) => {
+      queryClient.setQueryData<Message[]>(chatKeys.messages(code), (old) => merge(old, [msg]));
+      // Новая личная переписка создаётся первым сообщением — список чатов надо обновить сразу.
+      void queryClient.invalidateQueries({ queryKey: chatKeys.channels });
+    },
   });
 };
 
