@@ -166,6 +166,25 @@ function ago(at: string) {
   return d.format(d.isSame(dayjs(), "day") ? "HH:mm" : "DD.MM.YYYY HH:mm");
 }
 
+/**
+ * Цвет точки события. Вида события сервер не отдаёт, поэтому смотрим на признак денег и текст:
+ * красный — препятствие или замечание, оранжевый — просрочка или доработка,
+ * зелёный — деньги, приёмка, сдача; синий — остальное.
+ */
+function eventTone(e: { text: string; money: boolean }) {
+  const t = e.text.toLowerCase();
+  if (/препятстви|замечани/.test(t)) return "bg-bad";
+  if (/просроч|отста|доработк|отклон|возвра/.test(t)) return "bg-warn";
+  if (e.money || /оплат|поступ|принят|приня|сдан|подписан|закрыт/.test(t)) return "bg-green";
+  return "bg-info";
+}
+const TONE_TITLE: Record<string, string> = {
+  "bg-bad": "Проблема",
+  "bg-warn": "Требует внимания",
+  "bg-green": "Деньги или приёмка",
+  "bg-info": "Ход работ",
+};
+
 /** «Важное»: последние события по объектам. */
 function Important() {
   const { data } = eventQueries.useList({ ordering: "-at", page_size: 5 });
@@ -186,7 +205,8 @@ function Important() {
           className="flex gap-2.5 border-b border-line py-2.5 text-[13px] last:border-0"
         >
           <i
-            className={cn("mt-1.5 size-2 flex-none rounded-full", e.money ? "bg-green" : "bg-info")}
+            className={cn("mt-1.5 size-2 flex-none rounded-full", eventTone(e))}
+            title={TONE_TITLE[eventTone(e)]}
           />
           <span className="min-w-0 break-words">
             {e.text}
