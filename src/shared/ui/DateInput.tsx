@@ -130,7 +130,9 @@ export const DateInput = forwardRef<HTMLInputElement, Props>(function DateInput(
 
   useEffect(() => {
     if (!open || !focusDay) return;
-    grid.current?.querySelector<HTMLButtonElement>(`[data-day="${focusDay}"]`)?.focus();
+    grid.current
+      ?.querySelector<HTMLButtonElement>(`[data-day="${focusDay}"]`)
+      ?.focus({ preventScroll: true });
   }, [open, focusDay, view]);
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
