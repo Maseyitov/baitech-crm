@@ -632,6 +632,16 @@ body {
  */
 html body[data-scroll-locked] {
   margin-right: 0 !important;
+  /*
+   * Radix прячет прокрутку через overflow: hidden у body. Но из-за overflow-x у html body
+   * тогда сам становится контейнером прокрутки, и липкие шапка и меню «уезжали» вверх
+   * на величину прокрутки страницы. Блокируем прокрутку у html, а body оставляем как есть.
+   */
+  overflow: visible !important;
+  overflow-x: clip !important;
+}
+html:has(> body[data-scroll-locked]) {
+  overflow: hidden;
 }
 
 @media (max-width: 640px) {

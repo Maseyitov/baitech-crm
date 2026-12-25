@@ -57,7 +57,7 @@ function Menu({
         left: Math.max(8, Math.min(x, innerWidth - r.width - 8)),
         top: Math.max(8, Math.min(y, innerHeight - r.height - 8)),
       });
-      el.querySelector("button")?.focus();
+      el.querySelector("button")?.focus({ preventScroll: true });
     }
     const close = (e: Event) => {
       if (e instanceof KeyboardEvent && e.key !== "Escape") return;

@@ -76,7 +76,9 @@ function StatusMenu({
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
-    ref.current?.querySelector<HTMLButtonElement>("button[aria-checked='true']")?.focus();
+    ref.current
+      ?.querySelector<HTMLButtonElement>("button[aria-checked='true']")
+      ?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", esc);
