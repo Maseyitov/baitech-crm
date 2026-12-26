@@ -10,6 +10,7 @@ import { Snow } from "@/shared/ui";
 import { BottomNav } from "./BottomNav";
 import { FullscreenButton, FullscreenPill } from "./Fullscreen";
 import { LangToggle } from "./LangToggle";
+import { Notifications } from "./Notifications";
 import { QuickCreate } from "./QuickCreate";
 import { ThemeToggle } from "./ThemeToggle";
 import { TopProgress } from "./TopProgress";
@@ -70,10 +71,10 @@ export function AppLayout() {
       </Dialog.Root>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-[60px] items-center gap-2.5 border-b border-line bg-topbar px-3 py-2 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex min-h-[60px] items-center gap-1.5 border-b border-line bg-topbar px-3 py-2 backdrop-blur-md sm:gap-2.5 sm:px-6">
           <button
             onClick={() => setMenuOpen(true)}
-            className="grid size-11 cursor-pointer place-items-center rounded-ctl hover:bg-surface2 lg:hidden"
+            className="grid size-11 cursor-pointer place-items-center rounded-ctl hover:bg-surface2 max-sm:hidden lg:hidden"
             aria-label="Открыть меню"
           >
             <Menu size={22} />
@@ -111,6 +112,7 @@ export function AppLayout() {
             </div>
           )}
           <QuickCreate />
+          <Notifications />
           <div className="hidden sm:block">
             <LangToggle />
           </div>
